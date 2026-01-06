@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Aerospace Engineering Portfolio Design System
+   All colors MUST be HSL. Professional dark theme with aerospace aesthetics.
+*/
+
+@layer base {
+  :root {
+    /* Core Dark Aerospace Theme */
+    --background: 220 25% 5%;
+    --foreground: 210 20% 95%;
+
+    --card: 220 20% 8%;
+    --card-foreground: 210 15% 92%;
+
+    --popover: 220 20% 8%;
+    --popover-foreground: 210 15% 92%;
+
+    /* Aerospace Blue Primary */
+    --primary: 205 85% 55%;
+    --primary-foreground: 220 25% 5%;
+
+    /* Professional Navy Secondary */
+    --secondary: 220 15% 12%;
+    --secondary-foreground: 210 20% 95%;
+
+    /* Subtle Gray Muted */
+    --muted: 220 10% 15%;
+    --muted-foreground: 215 10% 65%;
+
+    /* Cyan Accent for Tech Feel */
+    --accent: 185 75% 45%;
+    --accent-foreground: 220 25% 5%;
+
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 210 20% 95%;
+
+    --border: 220 15% 18%;
+    --input: 220 15% 12%;
+    --ring: 205 85% 55%;
+
+    --radius: 0.75rem;
+
+    /* Custom Aerospace Tokens */
+    --aerospace-primary: 205 85% 55%;
+    --aerospace-secondary: 185 75% 45%;
+    --aerospace-dark: 220 25% 5%;
+    --aerospace-surface: 220 20% 8%;
+    --aerospace-surface-hover: 220 15% 12%;
+    
+    /* Gradients */
+    --gradient-aerospace: linear-gradient(135deg, hsl(205 85% 55%), hsl(185 75% 45%));
+    --gradient-dark: linear-gradient(180deg, hsl(220 25% 5%), hsl(220 20% 8%));
+    --gradient-surface: linear-gradient(135deg, hsl(220 20% 8%), hsl(220 15% 12%));
+    
+    /* Shadows */
+    --shadow-aerospace: 0 10px 40px -10px hsl(205 85% 55% / 0.3);
+    --shadow-elegant: 0 20px 60px -10px hsl(220 25% 5% / 0.5);
+    --shadow-card: 0 8px 32px -4px hsl(220 25% 5% / 0.4);
+    
+    /* Animation */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+    /* Sidebar (keeping existing) */
+    --sidebar-background: 220 20% 8%;
+    --sidebar-foreground: 210 15% 92%;
+    --sidebar-primary: 205 85% 55%;
+    --sidebar-primary-foreground: 220 25% 5%;
+    --sidebar-accent: 220 15% 12%;
+    --sidebar-accent-foreground: 210 15% 92%;
+    --sidebar-border: 220 15% 18%;
+    --sidebar-ring: 205 85% 55%;
+  }
+}
+
+/* 3D Photo Effects */
+@layer components {
+  .photo-3d-container {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+  }
+  
+  .photo-3d-container:hover {
+    transform: rotateY(-5deg) rotateX(5deg);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
