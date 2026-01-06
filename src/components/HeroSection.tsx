@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Download, ArrowRight, Mail, Linkedin, Github } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export function HeroSection() {
   const profilePhoto = "/lovable-uploads/56af87b9-253e-49a5-b1f5-acad62b022e6.png";
@@ -38,11 +39,14 @@ export function HeroSection() {
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 pt-4">
               <Button 
+                asChild
                 size="lg" 
                 className="bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-semibold px-8 py-4 rounded-lg transition-all duration-300 hover:scale-105 hover:shadow-lg group"
               >
-                View My Work
-                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                <Link to="/portfolio">
+                  View My Work
+                  <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </Button>
               
               <Button 

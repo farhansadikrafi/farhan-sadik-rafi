@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Github } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const projects = [
   {
@@ -115,12 +116,15 @@ export function ProjectsSection() {
 
         <div className="text-center mt-12">
           <Button 
+            asChild
             variant="outline" 
             size="lg" 
             className="group border-sky-400 text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20"
           >
-            View All Projects
-            <ExternalLink className="ml-2 group-hover:translate-x-1 transition-transform" />
+            <Link to="/portfolio">
+              View All Projects
+              <ExternalLink className="ml-2 group-hover:translate-x-1 transition-transform" />
+            </Link>
           </Button>
         </div>
       </div>
