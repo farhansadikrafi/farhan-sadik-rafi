@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Download, ArrowRight, Mail, Linkedin, Github } from "lucide-react";
+import { Download, ArrowRight, Mail, Linkedin, GraduationCap } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export function HeroSection() {
@@ -62,27 +62,31 @@ export function HeroSection() {
 
             {/* Social Links */}
             <div className="flex gap-4 pt-6">
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="text-slate-400 hover:text-sky-400 hover:bg-sky-400/10 transition-all duration-300 hover:scale-110 rounded-lg"
+              <a
+                href="https://www.linkedin.com/in/farhan-rafi-a0a0b8261"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                className="p-2 text-slate-400 hover:text-sky-400 hover:bg-sky-400/10 transition-all duration-300 hover:scale-110 rounded-lg cursor-pointer"
               >
                 <Linkedin className="h-6 w-6" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="text-slate-400 hover:text-sky-400 hover:bg-sky-400/10 transition-all duration-300 hover:scale-110 rounded-lg"
+              </a>
+              <a
+                href="https://www.researchgate.net/profile/Farhan-Rafi-8"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="ResearchGate"
+                className="p-2 text-slate-400 hover:text-emerald-400 hover:bg-emerald-400/10 transition-all duration-300 hover:scale-110 rounded-lg cursor-pointer"
               >
-                <Github className="h-6 w-6" />
-              </Button>
-              <Button 
-                variant="ghost" 
-                size="icon" 
-                className="text-slate-400 hover:text-sky-400 hover:bg-sky-400/10 transition-all duration-300 hover:scale-110 rounded-lg"
+                <GraduationCap className="h-6 w-6" />
+              </a>
+              <a
+                href="mailto:farhan.rafi.sp@gmail.com"
+                aria-label="Email"
+                className="p-2 text-slate-400 hover:text-teal-400 hover:bg-teal-400/10 transition-all duration-300 hover:scale-110 rounded-lg cursor-pointer"
               >
                 <Mail className="h-6 w-6" />
-              </Button>
+              </a>
             </div>
           </div>
 
