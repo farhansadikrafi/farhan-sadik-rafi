@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Mail, MapPin, Phone, Linkedin, Github, Send, Download } from "lucide-react";
+import { Mail, MapPin, Phone, Linkedin, Github, Send, Download, Loader2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
 
 const contactInfo = [
   {
@@ -33,6 +36,60 @@ const contactInfo = [
 ];
 
 export function ContactSection() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const { toast } = useToast();
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { id, value } = e.target;
+    setFormData((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
+      toast({
+        title: "Missing fields",
+        description: "Please fill in all fields before sending.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("send-contact-email", {
+        body: formData,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Message sent!",
+        description: "Thank you for reaching out. I'll get back to you soon.",
+      });
+
+      // Reset form
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (error: any) {
+      console.error("Error sending message:", error);
+      toast({
+        title: "Failed to send message",
+        description: error.message || "Something went wrong. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <section className="py-20 bg-slate-900">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
@@ -111,47 +168,74 @@ export function ContactSection() {
                 I'll get back to you as soon as possible
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="grid grid-cols-2 gap-4">
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name" className="text-slate-300">Name</Label>
+                    <Input 
+                      id="name"
+                      value={formData.name}
+                      onChange={handleInputChange}
+                      placeholder="Your name" 
+                      className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="text-slate-300">Email</Label>
+                    <Input 
+                      id="email" 
+                      type="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      placeholder="your.email@example.com" 
+                      className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                      disabled={isLoading}
+                    />
+                  </div>
+                </div>
                 <div className="space-y-2">
-                  <Label htmlFor="name" className="text-slate-300">Name</Label>
+                  <Label htmlFor="subject" className="text-slate-300">Subject</Label>
                   <Input 
-                    id="name" 
-                    placeholder="Your name" 
+                    id="subject"
+                    value={formData.subject}
+                    onChange={handleInputChange}
+                    placeholder="What's this about?" 
                     className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                    disabled={isLoading}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="email" className="text-slate-300">Email</Label>
-                  <Input 
-                    id="email" 
-                    type="email" 
-                    placeholder="your.email@example.com" 
+                  <Label htmlFor="message" className="text-slate-300">Message</Label>
+                  <Textarea 
+                    id="message"
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    placeholder="Tell me about your project or inquiry..." 
+                    rows={5}
                     className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                    disabled={isLoading}
                   />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="subject" className="text-slate-300">Subject</Label>
-                <Input 
-                  id="subject" 
-                  placeholder="What's this about?" 
-                  className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="message" className="text-slate-300">Message</Label>
-                <Textarea 
-                  id="message" 
-                  placeholder="Tell me about your project or inquiry..." 
-                  rows={5}
-                  className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
-                />
-              </div>
-              <Button className="w-full group bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white">
-                <Send className="mr-2 group-hover:translate-x-1 transition-transform" />
-                Send Message
-              </Button>
+                <Button 
+                  type="submit"
+                  disabled={isLoading}
+                  className="w-full group bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="mr-2 group-hover:translate-x-1 transition-transform" />
+                      Send Message
+                    </>
+                  )}
+                </Button>
+              </form>
             </CardContent>
           </Card>
         </div>
