@@ -4,34 +4,34 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Mail, MapPin, Phone, Linkedin, Github, Send, Download, Loader2 } from "lucide-react";
+import { Mail, MapPin, Phone, Linkedin, MessageCircle, Send, Download, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
 const contactInfo = [
   {
-    icon: Mail,
-    title: "Email",
-    description: "farhan.rafi@example.com",
-    href: "mailto:farhan.rafi@example.com"
-  },
-  {
     icon: Phone,
     title: "Phone",
-    description: "+1 (555) 123-4567",
-    href: "tel:+15551234567"
+    description: "01612684172",
+    href: "tel:+8801612684172"
+  },
+  {
+    icon: Mail,
+    title: "Email",
+    description: "farhan.rafi.sp@gmail.com",
+    href: "mailto:farhan.rafi.sp@gmail.com"
   },
   {
     icon: MapPin,
     title: "Location",
-    description: "Available Worldwide",
+    description: "Dhaka, Bangladesh",
     href: "#"
   },
   {
     icon: Linkedin,
     title: "LinkedIn",
-    description: "linkedin.com/in/farhanrafi",
-    href: "https://linkedin.com/in/farhanrafi"
+    description: "linkedin.com/in/farhan-rafi-a0a0b8261",
+    href: "https://www.linkedin.com/in/farhan-rafi-a0a0b8261"
   }
 ];
 
@@ -132,29 +132,41 @@ export function ContactSection() {
               <h3 className="text-xl font-semibold text-white">Connect & Download</h3>
               <div className="flex flex-wrap gap-4">
                 <Button 
+                  asChild
                   className="bg-blue-600 hover:bg-blue-700 text-white transition-all duration-300 hover:scale-110"
                 >
-                  <Linkedin className="h-5 w-5 mr-2" />
-                  LinkedIn
+                  <a href="https://www.linkedin.com/in/farhan-rafi-a0a0b8261" target="_blank" rel="noopener noreferrer">
+                    <Linkedin className="h-5 w-5 mr-2" />
+                    LinkedIn
+                  </a>
                 </Button>
                 <Button 
-                  className="bg-gray-800 hover:bg-gray-700 text-white transition-all duration-300 hover:scale-110"
+                  asChild
+                  className="bg-green-600 hover:bg-green-700 text-white transition-all duration-300 hover:scale-110"
                 >
-                  <Github className="h-5 w-5 mr-2" />
-                  GitHub
+                  <a href="https://wa.me/8801612684172" target="_blank" rel="noopener noreferrer">
+                    <MessageCircle className="h-5 w-5 mr-2" />
+                    WhatsApp
+                  </a>
                 </Button>
                 <Button 
+                  asChild
                   className="bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white transition-all duration-300 hover:scale-110"
                 >
-                  <Mail className="h-5 w-5 mr-2" />
-                  Email
+                  <a href="mailto:farhan.rafi.sp@gmail.com">
+                    <Mail className="h-5 w-5 mr-2" />
+                    Email
+                  </a>
                 </Button>
                 <Button 
+                  asChild
                   variant="outline"
                   className="border-sky-400 text-sky-400 hover:bg-sky-400/10 transition-all duration-300 hover:scale-110"
                 >
-                  <Download className="h-5 w-5 mr-2" />
-                  Resume
+                  <a href="/Farhan_Sadik_Rafi_Resume.pdf" target="_blank" rel="noopener noreferrer">
+                    <Download className="h-5 w-5 mr-2" />
+                    Resume
+                  </a>
                 </Button>
               </div>
             </div>
