@@ -1,95 +1,33 @@
 import { useRef, useMemo, useEffect, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 
-// Turbine wireframe component
-function TurbineWireframe({ mousePosition }: { mousePosition: { x: number; y: number } }) {
+// High-tech CFD Streamlines - Sharp, thin airflow visualization
+function CFDStreamlines({ mousePosition }: { mousePosition: { x: number; y: number } }) {
   const groupRef = useRef<THREE.Group>(null);
-  const linesRef = useRef<THREE.LineSegments>(null);
-
-  // Create turbine blade geometry
-  const geometry = useMemo(() => {
-    const points: THREE.Vector3[] = [];
-    const bladeCount = 12;
-    const rings = 8;
-    
-    // Create turbine rings
-    for (let ring = 0; ring < rings; ring++) {
-      const radius = 0.5 + ring * 0.3;
-      const segments = 32;
-      for (let i = 0; i <= segments; i++) {
-        const angle = (i / segments) * Math.PI * 2;
-        points.push(new THREE.Vector3(
-          Math.cos(angle) * radius,
-          Math.sin(angle) * radius,
-          ring * 0.15 - 0.5
-        ));
-      }
-    }
-    
-    // Create blade spokes
-    for (let blade = 0; blade < bladeCount; blade++) {
-      const angle = (blade / bladeCount) * Math.PI * 2;
-      for (let ring = 0; ring < rings - 1; ring++) {
-        const r1 = 0.5 + ring * 0.3;
-        const r2 = 0.5 + (ring + 1) * 0.3;
-        points.push(new THREE.Vector3(
-          Math.cos(angle) * r1,
-          Math.sin(angle) * r1,
-          ring * 0.15 - 0.5
-        ));
-        points.push(new THREE.Vector3(
-          Math.cos(angle + 0.05) * r2,
-          Math.sin(angle + 0.05) * r2,
-          (ring + 1) * 0.15 - 0.5
-        ));
-      }
-    }
-    
-    const geo = new THREE.BufferGeometry().setFromPoints(points);
-    return geo;
-  }, []);
-
-  useFrame((state) => {
-    if (groupRef.current) {
-      groupRef.current.rotation.z += 0.002;
-      groupRef.current.rotation.x = mousePosition.y * 0.3;
-      groupRef.current.rotation.y = mousePosition.x * 0.3;
-    }
-  });
-
-  return (
-    <group ref={groupRef} position={[3, 0, -2]}>
-      <lineSegments ref={linesRef}>
-        <bufferGeometry attach="geometry" {...geometry} />
-        <lineBasicMaterial attach="material" color="#0ea5e9" opacity={0.4} transparent />
-      </lineSegments>
-    </group>
-  );
-}
-
-// CFD Flow Lines - simulating airflow visualization
-function CFDFlowLines({ mousePosition }: { mousePosition: { x: number; y: number } }) {
-  const linesRef = useRef<THREE.Group>(null);
   const particlesRef = useRef<THREE.Points>(null);
   
-  const flowLines = useMemo(() => {
+  // Create sharp, precise streamlines
+  const streamlines = useMemo(() => {
     const lines: THREE.Vector3[][] = [];
-    const lineCount = 20;
+    const lineCount = 35;
     
     for (let i = 0; i < lineCount; i++) {
       const line: THREE.Vector3[] = [];
-      const y = (i - lineCount / 2) * 0.4;
-      const z = Math.random() * 2 - 1;
+      const yOffset = (i - lineCount / 2) * 0.35;
+      const zOffset = Math.sin(i * 0.5) * 1.5;
       
-      for (let x = -8; x <= 8; x += 0.5) {
-        const turbulence = Math.sin(x * 0.5 + i * 0.3) * 0.3;
-        const vortex = Math.cos(x * 0.3) * 0.2;
+      for (let x = -12; x <= 12; x += 0.3) {
+        // CFD-style turbulence simulation
+        const turbulence = Math.sin(x * 0.4 + i * 0.2) * 0.25 * Math.exp(-Math.abs(x) * 0.03);
+        const vortex = Math.cos(x * 0.25 + i * 0.15) * 0.15;
+        const wake = Math.sin(x * 0.8) * 0.1 * Math.exp(-Math.abs(x - 2) * 0.1);
+        
         line.push(new THREE.Vector3(
           x,
-          y + turbulence + vortex,
-          z + Math.sin(x * 0.2) * 0.5
+          yOffset + turbulence + vortex + wake,
+          zOffset + Math.sin(x * 0.15 + i * 0.1) * 0.6
         ));
       }
       lines.push(line);
@@ -97,34 +35,37 @@ function CFDFlowLines({ mousePosition }: { mousePosition: { x: number; y: number
     return lines;
   }, []);
 
-  // Particle system for flow visualization
+  // Flow particles for depth
   const particles = useMemo(() => {
-    const count = 500;
+    const count = 800;
     const positions = new Float32Array(count * 3);
     const velocities = new Float32Array(count);
+    const sizes = new Float32Array(count);
     
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = Math.random() * 16 - 8;
-      positions[i * 3 + 1] = Math.random() * 8 - 4;
-      positions[i * 3 + 2] = Math.random() * 4 - 2;
-      velocities[i] = 0.02 + Math.random() * 0.03;
+      positions[i * 3] = Math.random() * 24 - 12;
+      positions[i * 3 + 1] = Math.random() * 10 - 5;
+      positions[i * 3 + 2] = Math.random() * 6 - 3;
+      velocities[i] = 0.015 + Math.random() * 0.025;
+      sizes[i] = Math.random() * 0.5 + 0.5;
     }
     
-    return { positions, velocities, count };
+    return { positions, velocities, sizes, count };
   }, []);
 
   useFrame((state) => {
-    if (linesRef.current) {
-      linesRef.current.rotation.y = mousePosition.x * 0.1;
-      linesRef.current.rotation.x = mousePosition.y * 0.05;
+    if (groupRef.current) {
+      groupRef.current.rotation.y = mousePosition.x * 0.08;
+      groupRef.current.rotation.x = mousePosition.y * 0.04;
+      groupRef.current.position.z = Math.sin(state.clock.elapsedTime * 0.3) * 0.2;
     }
     
     if (particlesRef.current) {
       const positions = particlesRef.current.geometry.attributes.position.array as Float32Array;
       for (let i = 0; i < particles.count; i++) {
         positions[i * 3] += particles.velocities[i];
-        if (positions[i * 3] > 8) {
-          positions[i * 3] = -8;
+        if (positions[i * 3] > 12) {
+          positions[i * 3] = -12;
         }
       }
       particlesRef.current.geometry.attributes.position.needsUpdate = true;
@@ -132,8 +73,9 @@ function CFDFlowLines({ mousePosition }: { mousePosition: { x: number; y: number
   });
 
   return (
-    <group ref={linesRef}>
-      {flowLines.map((line, i) => (
+    <group ref={groupRef}>
+      {/* Sharp CFD streamlines */}
+      {streamlines.map((line, i) => (
         <line key={i}>
           <bufferGeometry>
             <bufferAttribute
@@ -144,13 +86,15 @@ function CFDFlowLines({ mousePosition }: { mousePosition: { x: number; y: number
             />
           </bufferGeometry>
           <lineBasicMaterial 
-            color={i % 2 === 0 ? "#0ea5e9" : "#14b8a6"} 
-            opacity={0.3 + (i % 3) * 0.1} 
+            color={i % 3 === 0 ? "#0ea5e9" : i % 3 === 1 ? "#06b6d4" : "#14b8a6"} 
+            opacity={0.15 + (i % 4) * 0.05} 
             transparent 
+            linewidth={1}
           />
         </line>
       ))}
       
+      {/* Flow particles */}
       <points ref={particlesRef}>
         <bufferGeometry>
           <bufferAttribute
@@ -161,10 +105,10 @@ function CFDFlowLines({ mousePosition }: { mousePosition: { x: number; y: number
           />
         </bufferGeometry>
         <pointsMaterial 
-          size={0.03} 
+          size={0.02} 
           color="#0ea5e9" 
           transparent 
-          opacity={0.6}
+          opacity={0.5}
           sizeAttenuation
         />
       </points>
@@ -172,48 +116,66 @@ function CFDFlowLines({ mousePosition }: { mousePosition: { x: number; y: number
   );
 }
 
-// 3D Vector Grid
-function VectorGrid({ mousePosition }: { mousePosition: { x: number; y: number } }) {
+// Satellite Network / Technical Grid
+function TechnicalGrid({ mousePosition }: { mousePosition: { x: number; y: number } }) {
   const gridRef = useRef<THREE.Group>(null);
+  const nodesRef = useRef<THREE.Points>(null);
   
-  const gridLines = useMemo(() => {
+  // Create precise grid with nodes
+  const grid = useMemo(() => {
     const lines: { start: THREE.Vector3; end: THREE.Vector3 }[] = [];
-    const size = 12;
-    const divisions = 20;
+    const size = 16;
+    const divisions = 24;
     const step = size / divisions;
     
-    // Horizontal lines
     for (let i = 0; i <= divisions; i++) {
-      const y = -size / 2 + i * step;
+      const pos = -size / 2 + i * step;
+      // Horizontal
       lines.push({
-        start: new THREE.Vector3(-size / 2, y, 0),
-        end: new THREE.Vector3(size / 2, y, 0)
+        start: new THREE.Vector3(-size / 2, pos, 0),
+        end: new THREE.Vector3(size / 2, pos, 0)
+      });
+      // Vertical
+      lines.push({
+        start: new THREE.Vector3(pos, -size / 2, 0),
+        end: new THREE.Vector3(pos, size / 2, 0)
       });
     }
-    
-    // Vertical lines
-    for (let i = 0; i <= divisions; i++) {
-      const x = -size / 2 + i * step;
-      lines.push({
-        start: new THREE.Vector3(x, -size / 2, 0),
-        end: new THREE.Vector3(x, size / 2, 0)
-      });
-    }
-    
     return lines;
+  }, []);
+
+  // Grid intersection nodes
+  const nodes = useMemo(() => {
+    const positions: number[] = [];
+    const size = 16;
+    const divisions = 24;
+    const step = size / divisions;
+    
+    for (let i = 0; i <= divisions; i += 2) {
+      for (let j = 0; j <= divisions; j += 2) {
+        if (Math.random() > 0.7) {
+          positions.push(
+            -size / 2 + i * step,
+            -size / 2 + j * step,
+            0
+          );
+        }
+      }
+    }
+    return new Float32Array(positions);
   }, []);
 
   useFrame((state) => {
     if (gridRef.current) {
-      gridRef.current.rotation.x = -0.5 + mousePosition.y * 0.2;
-      gridRef.current.rotation.y = mousePosition.x * 0.2;
-      gridRef.current.position.z = -4 + Math.sin(state.clock.elapsedTime * 0.5) * 0.2;
+      gridRef.current.rotation.x = -0.6 + mousePosition.y * 0.15;
+      gridRef.current.rotation.y = mousePosition.x * 0.15;
+      gridRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 0.2) * 0.02;
     }
   });
 
   return (
-    <group ref={gridRef} position={[0, 0, -5]}>
-      {gridLines.map((line, i) => (
+    <group ref={gridRef} position={[0, -2, -8]}>
+      {grid.map((line, i) => (
         <line key={i}>
           <bufferGeometry>
             <bufferAttribute
@@ -228,63 +190,152 @@ function VectorGrid({ mousePosition }: { mousePosition: { x: number; y: number }
           </bufferGeometry>
           <lineBasicMaterial 
             color="#0c4a6e" 
-            opacity={0.4} 
+            opacity={0.25} 
             transparent 
           />
         </line>
       ))}
+      
+      {/* Glowing nodes */}
+      <points ref={nodesRef}>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={nodes.length / 3}
+            array={nodes}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <pointsMaterial 
+          size={0.08} 
+          color="#0ea5e9" 
+          transparent 
+          opacity={0.8}
+          sizeAttenuation
+        />
+      </points>
     </group>
   );
 }
 
-// Glowing orbs for ambient lighting effect
-function GlowingOrbs() {
+// Rotating turbine wireframe - engineering precision
+function TurbineCore({ mousePosition }: { mousePosition: { x: number; y: number } }) {
+  const groupRef = useRef<THREE.Group>(null);
+
+  const geometry = useMemo(() => {
+    const points: THREE.Vector3[] = [];
+    const bladeCount = 16;
+    const rings = 10;
+    
+    // Precision turbine rings
+    for (let ring = 0; ring < rings; ring++) {
+      const radius = 0.3 + ring * 0.25;
+      const segments = 48;
+      for (let i = 0; i <= segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        points.push(new THREE.Vector3(
+          Math.cos(angle) * radius,
+          Math.sin(angle) * radius,
+          ring * 0.12 - 0.5
+        ));
+      }
+    }
+    
+    // Sharp blade spokes
+    for (let blade = 0; blade < bladeCount; blade++) {
+      const angle = (blade / bladeCount) * Math.PI * 2;
+      for (let ring = 0; ring < rings - 1; ring++) {
+        const r1 = 0.3 + ring * 0.25;
+        const r2 = 0.3 + (ring + 1) * 0.25;
+        const twist = ring * 0.03;
+        points.push(new THREE.Vector3(
+          Math.cos(angle + twist) * r1,
+          Math.sin(angle + twist) * r1,
+          ring * 0.12 - 0.5
+        ));
+        points.push(new THREE.Vector3(
+          Math.cos(angle + twist + 0.04) * r2,
+          Math.sin(angle + twist + 0.04) * r2,
+          (ring + 1) * 0.12 - 0.5
+        ));
+      }
+    }
+    
+    return new THREE.BufferGeometry().setFromPoints(points);
+  }, []);
+
+  useFrame((state) => {
+    if (groupRef.current) {
+      groupRef.current.rotation.z += 0.003;
+      groupRef.current.rotation.x = 0.3 + mousePosition.y * 0.2;
+      groupRef.current.rotation.y = mousePosition.x * 0.2;
+    }
+  });
+
+  return (
+    <group ref={groupRef} position={[4.5, 0.5, -3]} scale={1.2}>
+      <lineSegments>
+        <bufferGeometry attach="geometry" {...geometry} />
+        <lineBasicMaterial attach="material" color="#0ea5e9" opacity={0.35} transparent />
+      </lineSegments>
+      
+      {/* Core glow */}
+      <mesh position={[0, 0, 0]}>
+        <sphereGeometry args={[0.15, 16, 16]} />
+        <meshBasicMaterial color="#06b6d4" transparent opacity={0.6} />
+      </mesh>
+    </group>
+  );
+}
+
+// Ambient floating elements
+function AmbientElements() {
   return (
     <>
-      <Float speed={2} rotationIntensity={0.5} floatIntensity={1}>
-        <mesh position={[-4, 2, -3]}>
-          <sphereGeometry args={[0.1, 16, 16]} />
-          <meshBasicMaterial color="#0ea5e9" transparent opacity={0.8} />
+      <Float speed={1.5} rotationIntensity={0.2} floatIntensity={0.8}>
+        <mesh position={[-6, 3, -4]}>
+          <sphereGeometry args={[0.06, 16, 16]} />
+          <meshBasicMaterial color="#0ea5e9" transparent opacity={0.7} />
         </mesh>
       </Float>
-      <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.8}>
-        <mesh position={[5, -1, -2]}>
-          <sphereGeometry args={[0.08, 16, 16]} />
-          <meshBasicMaterial color="#14b8a6" transparent opacity={0.7} />
+      <Float speed={2} rotationIntensity={0.3} floatIntensity={1}>
+        <mesh position={[6, -2, -3]}>
+          <sphereGeometry args={[0.04, 16, 16]} />
+          <meshBasicMaterial color="#14b8a6" transparent opacity={0.6} />
         </mesh>
       </Float>
-      <Float speed={2.5} rotationIntensity={0.4} floatIntensity={1.2}>
-        <mesh position={[2, 3, -4]}>
+      <Float speed={1.2} rotationIntensity={0.15} floatIntensity={0.6}>
+        <mesh position={[-3, -3, -5]}>
           <sphereGeometry args={[0.05, 16, 16]} />
-          <meshBasicMaterial color="#06b6d4" transparent opacity={0.6} />
+          <meshBasicMaterial color="#06b6d4" transparent opacity={0.5} />
         </mesh>
       </Float>
     </>
   );
 }
 
-// Main scene component
+// Main scene
 function Scene({ mousePosition }: { mousePosition: { x: number; y: number } }) {
   return (
     <>
-      <ambientLight intensity={0.2} />
-      <pointLight position={[10, 10, 10]} intensity={0.5} color="#0ea5e9" />
-      <pointLight position={[-10, -10, 5]} intensity={0.3} color="#14b8a6" />
+      <ambientLight intensity={0.15} />
+      <pointLight position={[10, 10, 10]} intensity={0.4} color="#0ea5e9" />
+      <pointLight position={[-10, -5, 5]} intensity={0.2} color="#14b8a6" />
       
       <Stars 
-        radius={100} 
-        depth={50} 
-        count={2000} 
-        factor={4} 
+        radius={120} 
+        depth={60} 
+        count={1500} 
+        factor={3} 
         saturation={0} 
         fade 
-        speed={0.5}
+        speed={0.3}
       />
       
-      <VectorGrid mousePosition={mousePosition} />
-      <CFDFlowLines mousePosition={mousePosition} />
-      <TurbineWireframe mousePosition={mousePosition} />
-      <GlowingOrbs />
+      <TechnicalGrid mousePosition={mousePosition} />
+      <CFDStreamlines mousePosition={mousePosition} />
+      <TurbineCore mousePosition={mousePosition} />
+      <AmbientElements />
     </>
   );
 }
@@ -295,12 +346,12 @@ export function Aerospace3DBackground() {
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        setMousePosition({ x, y });
-      }
+      const x = (e.clientX / window.innerWidth - 0.5) * 2;
+      const y = (e.clientY / window.innerHeight - 0.5) * 2;
+      setMousePosition(prev => ({
+        x: prev.x + (x - prev.x) * 0.05,
+        y: prev.y + (y - prev.y) * 0.05
+      }));
     };
 
     window.addEventListener('mousemove', handleMouseMove);
@@ -311,26 +362,28 @@ export function Aerospace3DBackground() {
     <div 
       ref={containerRef}
       className="absolute inset-0 w-full h-full"
-      style={{ background: 'linear-gradient(135deg, #0f172a 0%, #0c1929 50%, #0a1628 100%)' }}
+      style={{ 
+        background: 'radial-gradient(ellipse at 30% 20%, #0c1929 0%, #080f1a 50%, #050a12 100%)' 
+      }}
     >
       <Canvas
-        camera={{ position: [0, 0, 5], fov: 60 }}
+        camera={{ position: [0, 0, 6], fov: 55 }}
         gl={{ antialias: true, alpha: true }}
         style={{ width: '100%', height: '100%' }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
       >
         <Scene mousePosition={mousePosition} />
       </Canvas>
       
-      {/* Gradient overlays for depth */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-900/80 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-r from-slate-900/40 via-transparent to-slate-900/40 pointer-events-none" />
+      {/* Subtle depth gradients */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#050a12]/90 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#050a12]/30 via-transparent to-[#050a12]/30 pointer-events-none" />
       
-      {/* Vignette effect */}
+      {/* Premium vignette */}
       <div 
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: 'radial-gradient(ellipse at center, transparent 0%, rgba(15, 23, 42, 0.4) 100%)'
+          background: 'radial-gradient(ellipse at center, transparent 30%, rgba(5, 10, 18, 0.5) 100%)'
         }}
       />
     </div>
