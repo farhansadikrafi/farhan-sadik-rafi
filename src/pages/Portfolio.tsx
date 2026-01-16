@@ -3,15 +3,17 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Calendar, ExternalLink, Github } from "lucide-react";
+import { FileText, Calendar, ExternalLink, Github, Award } from "lucide-react";
+
+const featuredResearch = {
+  title: "A Mathematical Model for Capillary Evaporation and Cooling in Micropillar Arrays Under Ambient Conditions",
+  abstract: "This work introduces an innovative thermally driven heat removal system using vertically arrayed micropillars. By leveraging capillary action and the high latent heat of vaporization, the system manages extreme thermal power densities (up to 1,500 W/cm²). Using multi-scale modeling in COMSOL/ANSYS, the research optimizes micropillar geometry (20μm diameter) to exceed aerospace industry standards for heat flux management and improve Overall Size, Weight, and Power (SWaP) efficiency.",
+  publishedDate: "January 2026",
+  paperUrl: "https://arc.aiaa.org/doi/10.2514/6.2025-10528",
+  conference: "AIAA Conference Paper",
+};
 
 const researchPapers = [
-  {
-    title: "Biomimetic Wing Design: Aerodynamic Analysis of Whale Fin-Inspired Aircraft Surfaces",
-    abstract: "This research investigates the aerodynamic properties of tubercle-inspired leading edges derived from humpback whale pectoral fins. Through computational fluid dynamics simulations and wind tunnel validation, we demonstrate improved stall characteristics and enhanced lift-to-drag ratios at high angles of attack.",
-    publishedDate: "March 2024",
-    paperUrl: "#",
-  },
   {
     title: "Optimization of Hybrid UAV Transition Dynamics Using Machine Learning Control Systems",
     abstract: "A novel approach to managing the complex transition phase between hover and forward flight in hybrid VTOL aircraft. Our machine learning-based control system reduces transition time by 40% while maintaining stability margins, validated through extensive flight testing.",
@@ -94,7 +96,49 @@ export default function Portfolio() {
             </p>
           </div>
 
-          {/* Research Cards */}
+          {/* Featured Research Card - Premium Styling */}
+          <Card className="group bg-slate-900/90 border-2 border-sky-500/30 hover:border-sky-400/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-[0_0_30px_rgba(14,165,233,0.15)] hover:shadow-[0_0_50px_rgba(14,165,233,0.25)]">
+            {/* Animated glowing border effect */}
+            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-sky-500/20 via-teal-500/20 to-sky-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+            
+            {/* Gradient accent border on top */}
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-400 via-teal-400 to-sky-400"></div>
+            
+            <CardHeader className="pb-4 relative">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <div className="flex items-center gap-2 text-sky-400 text-sm">
+                  <Calendar className="w-4 h-4" />
+                  <span>{featuredResearch.publishedDate}</span>
+                </div>
+                <Badge className="bg-gradient-to-r from-sky-600 to-teal-600 text-white border-none flex items-center gap-1.5 px-3 py-1">
+                  <Award className="w-3.5 h-3.5" />
+                  {featuredResearch.conference}
+                </Badge>
+              </div>
+              <CardTitle className="text-white text-xl lg:text-2xl leading-tight group-hover:text-sky-400 transition-colors font-semibold">
+                {featuredResearch.title}
+              </CardTitle>
+            </CardHeader>
+            
+            <CardContent className="relative">
+              <CardDescription className="text-slate-300 leading-relaxed mb-6 text-sm lg:text-base">
+                {featuredResearch.abstract}
+              </CardDescription>
+              
+              <Button 
+                asChild
+                className="bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white group/btn shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-all duration-300"
+              >
+                <a href={featuredResearch.paperUrl} target="_blank" rel="noopener noreferrer">
+                  <FileText className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
+                  Read Paper
+                  <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Other Research Cards */}
           <div className="grid lg:grid-cols-2 gap-8">
             {researchPapers.map((paper, index) => (
               <Card 
@@ -115,7 +159,7 @@ export default function Portfolio() {
                 </CardHeader>
                 
                 <CardContent>
-                  <CardDescription className="text-slate-400 leading-relaxed mb-6">
+                  <CardDescription className="text-slate-400 leading-relaxed mb-6 text-sm">
                     {paper.abstract}
                   </CardDescription>
                   
