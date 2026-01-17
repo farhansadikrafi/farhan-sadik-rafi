@@ -7,12 +7,20 @@ import { Footer } from "@/components/Footer";
 
 const Index = () => {
   return (
-    <main className="font-montserrat">
-      <HeroSection />
-      <AboutSection />
-      <SkillsSection />
+    <main className="font-montserrat scroll-smooth">
+      <section id="home">
+        <HeroSection />
+      </section>
+      <section id="about">
+        <AboutSection />
+      </section>
+      <section id="skills">
+        <SkillsSection />
+      </section>
       <ProjectsSection />
-      <ContactSection />
+      <section id="contact">
+        <ContactSection />
+      </section>
       <Footer />
     </main>
   );
