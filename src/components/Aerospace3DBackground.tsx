@@ -74,19 +74,19 @@ function CFDStreamlines({ mousePosition }: { mousePosition: { x: number; y: numb
 
   return (
     <group ref={groupRef}>
-      {/* Sharp CFD streamlines */}
+      {/* Sharp CFD streamlines - reduced opacity */}
       {streamlines.map((linePoints, i) => (
         <Line
           key={i}
           points={linePoints}
           color={i % 3 === 0 ? "#0ea5e9" : i % 3 === 1 ? "#06b6d4" : "#14b8a6"}
-          opacity={0.15 + (i % 4) * 0.05}
+          opacity={0.08 + (i % 4) * 0.03}
           transparent
           lineWidth={1}
         />
       ))}
       
-      {/* Flow particles */}
+      {/* Flow particles - reduced opacity */}
       <points ref={particlesRef}>
         <bufferGeometry>
           <bufferAttribute
@@ -98,7 +98,7 @@ function CFDStreamlines({ mousePosition }: { mousePosition: { x: number; y: numb
           size={0.02} 
           color="#0ea5e9" 
           transparent 
-          opacity={0.5}
+          opacity={0.3}
           sizeAttenuation
         />
       </points>
@@ -170,13 +170,13 @@ function TechnicalGrid({ mousePosition }: { mousePosition: { x: number; y: numbe
           key={i}
           points={[gridLine.start, gridLine.end]}
           color="#0c4a6e"
-          opacity={0.25}
+          opacity={0.15}
           transparent
           lineWidth={1}
         />
       ))}
       
-      {/* Glowing nodes */}
+      {/* Glowing nodes - reduced opacity */}
       <points ref={nodesRef}>
         <bufferGeometry>
           <bufferAttribute
@@ -188,7 +188,7 @@ function TechnicalGrid({ mousePosition }: { mousePosition: { x: number; y: numbe
           size={0.08} 
           color="#0ea5e9" 
           transparent 
-          opacity={0.8}
+          opacity={0.4}
           sizeAttenuation
         />
       </points>
@@ -240,7 +240,7 @@ function TurbineCore({ mousePosition }: { mousePosition: { x: number; y: number 
     }
     
     const geo = new THREE.BufferGeometry().setFromPoints(points);
-    const mat = new THREE.LineBasicMaterial({ color: "#0ea5e9", opacity: 0.35, transparent: true });
+    const mat = new THREE.LineBasicMaterial({ color: "#0ea5e9", opacity: 0.2, transparent: true });
     return new THREE.LineSegments(geo, mat);
   }, []);
 
@@ -340,7 +340,7 @@ export function Aerospace3DBackground() {
       ref={containerRef}
       className="absolute inset-0 w-full h-full"
       style={{ 
-        background: 'radial-gradient(ellipse at 30% 20%, #0c1929 0%, #080f1a 50%, #050a12 100%)' 
+        background: 'radial-gradient(ellipse at 30% 20%, #0a1628 0%, #020617 50%, #020617 100%)' 
       }}
     >
       <Canvas
