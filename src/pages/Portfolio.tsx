@@ -8,7 +8,7 @@ import { FileText, Calendar, ExternalLink, Github, Award } from "lucide-react";
 const featuredResearch = {
   title: "A Mathematical Model for Capillary Evaporation and Cooling in Micropillar Arrays Under Ambient Conditions",
   abstract: "This work introduces an innovative thermally driven heat removal system using vertically arrayed micropillars. By leveraging capillary action and the high latent heat of vaporization, the system manages extreme thermal power densities (up to 1,500 W/cm²). Using multi-scale modeling in COMSOL/ANSYS, the research optimizes micropillar geometry (20μm diameter) to exceed aerospace industry standards for heat flux management and improve Overall Size, Weight, and Power (SWaP) efficiency.",
-  publishedDate: "January 2026",
+  publishedDate: "12 Dec 2025",
   paperUrl: "https://arc.aiaa.org/doi/10.2514/6.2025-105282",
   conference: "AIAA Conference Paper",
 };
