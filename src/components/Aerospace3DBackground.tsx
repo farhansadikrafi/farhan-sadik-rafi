@@ -1,6 +1,6 @@
 import { useRef, useMemo, useEffect, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Stars } from '@react-three/drei';
+import { Canvas, useFrame, extend } from '@react-three/fiber';
+import { Float, Stars, Line } from '@react-three/drei';
 import * as THREE from 'three';
 
 // High-tech CFD Streamlines - Sharp, thin airflow visualization
@@ -75,23 +75,15 @@ function CFDStreamlines({ mousePosition }: { mousePosition: { x: number; y: numb
   return (
     <group ref={groupRef}>
       {/* Sharp CFD streamlines */}
-      {streamlines.map((line, i) => (
-        <line key={i}>
-          <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              count={line.length}
-              array={new Float32Array(line.flatMap(v => [v.x, v.y, v.z]))}
-              itemSize={3}
-            />
-          </bufferGeometry>
-          <lineBasicMaterial 
-            color={i % 3 === 0 ? "#0ea5e9" : i % 3 === 1 ? "#06b6d4" : "#14b8a6"} 
-            opacity={0.15 + (i % 4) * 0.05} 
-            transparent 
-            linewidth={1}
-          />
-        </line>
+      {streamlines.map((linePoints, i) => (
+        <Line
+          key={i}
+          points={linePoints}
+          color={i % 3 === 0 ? "#0ea5e9" : i % 3 === 1 ? "#06b6d4" : "#14b8a6"}
+          opacity={0.15 + (i % 4) * 0.05}
+          transparent
+          lineWidth={1}
+        />
       ))}
       
       {/* Flow particles */}
@@ -99,9 +91,7 @@ function CFDStreamlines({ mousePosition }: { mousePosition: { x: number; y: numb
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            count={particles.count}
-            array={particles.positions}
-            itemSize={3}
+            args={[particles.positions, 3]}
           />
         </bufferGeometry>
         <pointsMaterial 
@@ -175,25 +165,15 @@ function TechnicalGrid({ mousePosition }: { mousePosition: { x: number; y: numbe
 
   return (
     <group ref={gridRef} position={[0, -2, -8]}>
-      {grid.map((line, i) => (
-        <line key={i}>
-          <bufferGeometry>
-            <bufferAttribute
-              attach="attributes-position"
-              count={2}
-              array={new Float32Array([
-                line.start.x, line.start.y, line.start.z,
-                line.end.x, line.end.y, line.end.z
-              ])}
-              itemSize={3}
-            />
-          </bufferGeometry>
-          <lineBasicMaterial 
-            color="#0c4a6e" 
-            opacity={0.25} 
-            transparent 
-          />
-        </line>
+      {grid.map((gridLine, i) => (
+        <Line
+          key={i}
+          points={[gridLine.start, gridLine.end]}
+          color="#0c4a6e"
+          opacity={0.25}
+          transparent
+          lineWidth={1}
+        />
       ))}
       
       {/* Glowing nodes */}
@@ -201,9 +181,7 @@ function TechnicalGrid({ mousePosition }: { mousePosition: { x: number; y: numbe
         <bufferGeometry>
           <bufferAttribute
             attach="attributes-position"
-            count={nodes.length / 3}
-            array={nodes}
-            itemSize={3}
+            args={[nodes, 3]}
           />
         </bufferGeometry>
         <pointsMaterial 
@@ -222,7 +200,7 @@ function TechnicalGrid({ mousePosition }: { mousePosition: { x: number; y: numbe
 function TurbineCore({ mousePosition }: { mousePosition: { x: number; y: number } }) {
   const groupRef = useRef<THREE.Group>(null);
 
-  const geometry = useMemo(() => {
+  const lineSegments = useMemo(() => {
     const points: THREE.Vector3[] = [];
     const bladeCount = 16;
     const rings = 10;
@@ -261,7 +239,9 @@ function TurbineCore({ mousePosition }: { mousePosition: { x: number; y: number 
       }
     }
     
-    return new THREE.BufferGeometry().setFromPoints(points);
+    const geo = new THREE.BufferGeometry().setFromPoints(points);
+    const mat = new THREE.LineBasicMaterial({ color: "#0ea5e9", opacity: 0.35, transparent: true });
+    return new THREE.LineSegments(geo, mat);
   }, []);
 
   useFrame((state) => {
@@ -274,10 +254,7 @@ function TurbineCore({ mousePosition }: { mousePosition: { x: number; y: number 
 
   return (
     <group ref={groupRef} position={[4.5, 0.5, -3]} scale={1.2}>
-      <lineSegments>
-        <bufferGeometry attach="geometry" {...geometry} />
-        <lineBasicMaterial attach="material" color="#0ea5e9" opacity={0.35} transparent />
-      </lineSegments>
+      <primitive object={lineSegments} />
       
       {/* Core glow */}
       <mesh position={[0, 0, 0]}>
