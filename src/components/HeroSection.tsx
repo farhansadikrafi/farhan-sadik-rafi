@@ -17,42 +17,55 @@ export function HeroSection() {
           
           {/* Left Side - Floating Holographic Text */}
           <div className="space-y-8 animate-fade-in order-2 lg:order-1">
-            {/* Main Headline - Holographic Style */}
+            {/* Main Headline - Premium Typography */}
             <div className="space-y-6">
-              <h1 className="text-5xl lg:text-7xl font-bold font-montserrat leading-tight">
-                <span className="text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">I'm </span>
-                <span className="bg-gradient-to-r from-sky-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(14,165,233,0.5)]">
-                  Farhan Sadik Rafi
-                </span>
-                <span className="text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.3)]">, an</span>
-                <br />
-                <span className="bg-gradient-to-r from-sky-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(14,165,233,0.5)]">
-                  Aeronautical Engineer
+              <h1 className="text-5xl lg:text-7xl font-bold font-montserrat leading-[1.1] tracking-tight">
+                <span className="text-foreground/95 drop-shadow-[0_0_25px_rgba(255,255,255,0.2)]">I'm </span>
+                <span className="relative inline-block">
+                  <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient-x drop-shadow-[0_0_40px_hsl(var(--primary)/0.6)]">
+                    Farhan Sadik Rafi
+                  </span>
+                  {/* Subtle glow underline */}
+                  <span className="absolute -bottom-1 left-0 w-full h-[2px] bg-gradient-to-r from-primary via-accent to-primary opacity-60 blur-[2px]"></span>
                 </span>
               </h1>
               
-              <p className="text-xl text-slate-300/90 max-w-2xl leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)]">
-                Passionate about aerospace technology, aircraft design, and innovative engineering solutions.
+              {/* Title with Enhanced Glow Effect */}
+              <div className="relative inline-block">
+                <h2 className="text-3xl lg:text-4xl font-semibold font-montserrat tracking-wide">
+                  <span className="relative bg-gradient-to-r from-[hsl(205,85%,55%)] via-[hsl(185,75%,50%)] to-[hsl(205,85%,55%)] bg-clip-text text-transparent drop-shadow-[0_0_30px_hsl(var(--primary)/0.5)] animate-text-glow">
+                    Aeronautical Engineer
+                  </span>
+                </h2>
+                {/* Ambient glow behind text */}
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 blur-2xl -z-10 scale-150"></div>
+              </div>
+              
+              {/* Updated Bio with Premium Typography */}
+              <p className="text-lg lg:text-xl text-muted-foreground/90 max-w-2xl leading-[1.8] tracking-wide drop-shadow-[0_2px_15px_rgba(0,0,0,0.9)]">
+                Specializing in high-performance aircraft design, CFD simulations, and cutting-edge thermal management systems. Bridging the gap between mathematical precision and innovative aerospace solutions.
               </p>
             </div>
 
-            {/* CTA Buttons - Floating Style */}
+            {/* CTA Buttons - Futuristic Style with Shimmer */}
             <div className="flex flex-col sm:flex-row gap-4 pt-2">
               <Button 
                 asChild
                 size="lg" 
-                className="bg-gradient-to-r from-sky-500/90 to-teal-500/90 hover:from-sky-500 hover:to-teal-500 text-white font-semibold px-8 py-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-[0_0_40px_rgba(14,165,233,0.4)] hover:shadow-[0_0_60px_rgba(14,165,233,0.6)] border border-sky-400/30 group"
+                className="relative overflow-hidden bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold px-8 py-6 rounded-sm transition-all duration-300 hover:scale-105 shadow-[0_0_40px_hsl(var(--primary)/0.4)] hover:shadow-[0_0_60px_hsl(var(--primary)/0.6)] border border-primary/30 group before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:translate-x-[-200%] hover:before:translate-x-[200%] before:transition-transform before:duration-700"
               >
                 <Link to="/portfolio">
-                  View My Work
-                  <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                  <span className="relative z-10 flex items-center">
+                    View My Work
+                    <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
+                  </span>
                 </Link>
               </Button>
               
               <Button 
                 variant="outline" 
                 size="lg"
-                className="border-sky-400/40 text-sky-400 hover:bg-sky-400/10 hover:border-sky-400/60 px-8 py-4 rounded-lg transition-all duration-300 hover:scale-105 shadow-[0_0_20px_rgba(14,165,233,0.2)] hover:shadow-[0_0_30px_rgba(14,165,233,0.3)] bg-transparent group"
+                className="border-primary/40 text-primary hover:bg-primary/10 hover:border-primary/60 px-8 py-6 rounded-sm transition-all duration-300 hover:scale-105 shadow-[0_0_20px_hsl(var(--primary)/0.2)] hover:shadow-[0_0_30px_hsl(var(--primary)/0.3)] bg-background/5 backdrop-blur-sm group"
                 onClick={() => window.open('/Farhan_Sadik_Rafi_Resume.pdf', '_blank')}
               >
                 <Download className="mr-2 group-hover:scale-110 transition-transform" />
@@ -60,32 +73,32 @@ export function HeroSection() {
               </Button>
             </div>
 
-            {/* Social Links - Floating Icons */}
-            <div className="flex gap-4 pt-4">
+            {/* Social Links - Minimalistic & Perfectly Aligned */}
+            <div className="flex items-center gap-6 pt-4">
               <a
                 href="https://www.linkedin.com/in/farhan-rafi-a0a0b8261"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn"
-                className="p-3 text-slate-300/80 hover:text-sky-400 transition-all duration-300 hover:scale-125 cursor-pointer hover:drop-shadow-[0_0_15px_rgba(14,165,233,0.8)]"
+                className="p-3 text-muted-foreground hover:text-primary transition-all duration-500 ease-out hover:scale-110 cursor-pointer hover:drop-shadow-[0_0_20px_hsl(var(--primary)/0.8)]"
               >
-                <Linkedin className="h-7 w-7" />
+                <Linkedin className="h-6 w-6" />
               </a>
               <a
                 href="https://www.researchgate.net/profile/Farhan-Rafi-8"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="ResearchGate"
-                className="p-3 text-slate-300/80 hover:text-emerald-400 transition-all duration-300 hover:scale-125 cursor-pointer hover:drop-shadow-[0_0_15px_rgba(16,185,129,0.8)]"
+                className="p-3 text-muted-foreground hover:text-accent transition-all duration-500 ease-out hover:scale-110 cursor-pointer hover:drop-shadow-[0_0_20px_hsl(var(--accent)/0.8)]"
               >
-                <GraduationCap className="h-7 w-7" />
+                <GraduationCap className="h-6 w-6" />
               </a>
               <a
                 href="mailto:farhan.rafi.sp@gmail.com"
                 aria-label="Email"
-                className="p-3 text-slate-300/80 hover:text-teal-400 transition-all duration-300 hover:scale-125 cursor-pointer hover:drop-shadow-[0_0_15px_rgba(20,184,166,0.8)]"
+                className="p-3 text-muted-foreground hover:text-primary transition-all duration-500 ease-out hover:scale-110 cursor-pointer hover:drop-shadow-[0_0_20px_hsl(var(--primary)/0.8)]"
               >
-                <Mail className="h-7 w-7" />
+                <Mail className="h-6 w-6" />
               </a>
             </div>
           </div>
@@ -96,14 +109,14 @@ export function HeroSection() {
               {/* Holographic Photo Display */}
               <div className="relative w-80 h-80 lg:w-96 lg:h-96">
                 {/* Deep holographic glow layers */}
-                <div className="absolute inset-0 bg-gradient-to-r from-sky-500/20 to-teal-500/20 rounded-full blur-[80px] transform scale-150 animate-pulse" style={{ animationDuration: '4s' }}></div>
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/15 to-blue-500/15 rounded-full blur-[60px] transform scale-130"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 rounded-full blur-[80px] transform scale-150 animate-pulse" style={{ animationDuration: '4s' }}></div>
+                <div className="absolute inset-0 bg-gradient-to-br from-accent/15 to-primary/15 rounded-full blur-[60px] transform scale-130"></div>
                 
                 {/* Holographic ring effect */}
-                <div className="absolute inset-[-2px] rounded-full bg-gradient-to-br from-sky-400/30 via-transparent to-teal-400/30"></div>
+                <div className="absolute inset-[-2px] rounded-full bg-gradient-to-br from-primary/30 via-transparent to-accent/30"></div>
                 
                 {/* Main Photo - Floating in space */}
-                <div className="relative w-full h-full rounded-full overflow-hidden border border-sky-400/20 transform transition-all duration-700 hover:scale-[1.05] group-hover:border-sky-400/40 shadow-[0_0_60px_rgba(14,165,233,0.25),inset_0_0_30px_rgba(14,165,233,0.1)]">
+                <div className="relative w-full h-full rounded-full overflow-hidden border border-primary/20 transform transition-all duration-700 hover:scale-[1.05] group-hover:border-primary/40 shadow-[0_0_60px_hsl(var(--primary)/0.25),inset_0_0_30px_hsl(var(--primary)/0.1)]">
                   <img 
                     src={profilePhoto} 
                     alt="Farhan Sadik Rafi - Aeronautical Engineer"
@@ -114,29 +127,32 @@ export function HeroSection() {
                   />
                   
                   {/* Holographic overlay shimmer */}
-                  <div className="absolute inset-0 bg-gradient-to-tr from-sky-500/5 via-transparent to-teal-500/5"></div>
+                  <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-accent/5"></div>
                 </div>
                 
-                {/* Floating Status Badge - Holographic */}
+                {/* Floating Status Badge - Glass Morphism */}
                 <div className="absolute -bottom-6 left-1/2 transform -translate-x-1/2">
                   <div className="relative">
                     {/* Holographic glow */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-sky-500 to-teal-500 rounded-full blur-xl opacity-50 animate-[pulse_3s_ease-in-out_infinite]"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary to-accent rounded-full blur-xl opacity-50 animate-[pulse_3s_ease-in-out_infinite]"></div>
                     
-                    <div className="relative bg-gradient-to-r from-sky-500/80 via-cyan-500/80 to-teal-500/80 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-[0_0_30px_rgba(14,165,233,0.4)] border border-white/10">
+                    {/* Glass morphism badge */}
+                    <div className="relative bg-background/20 backdrop-blur-md text-foreground px-6 py-3 rounded-full text-sm font-semibold shadow-[0_0_30px_hsl(var(--primary)/0.4)] border border-primary/40">
                       <span className="relative z-10 flex items-center gap-2">
-                        <span className="w-2 h-2 bg-white rounded-full animate-[pulse_2s_ease-in-out_infinite] shadow-[0_0_10px_rgba(255,255,255,0.8)]"></span>
-                        Innovating Aerospace Solutions
+                        <span className="w-2 h-2 bg-primary rounded-full animate-[pulse_2s_ease-in-out_infinite] shadow-[0_0_10px_hsl(var(--primary)/0.8)]"></span>
+                        <span className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent font-medium">
+                          Innovating Aerospace Solutions
+                        </span>
                       </span>
                     </div>
                   </div>
                 </div>
                 
                 {/* Floating holographic particles */}
-                <div className="absolute -top-8 -right-8 w-3 h-3 bg-sky-400 rounded-full animate-ping shadow-[0_0_20px_rgba(14,165,233,0.8)]"></div>
-                <div className="absolute -bottom-6 -left-8 w-2 h-2 bg-teal-400 rounded-full animate-pulse shadow-[0_0_15px_rgba(20,184,166,0.8)]" style={{ animationDelay: '1s' }}></div>
-                <div className="absolute top-10 -left-6 w-1.5 h-1.5 bg-cyan-300 rounded-full animate-pulse opacity-80" style={{ animationDelay: '2s' }}></div>
-                <div className="absolute bottom-20 -right-4 w-2 h-2 bg-sky-300 rounded-full animate-pulse opacity-70" style={{ animationDelay: '0.5s' }}></div>
+                <div className="absolute -top-8 -right-8 w-3 h-3 bg-primary rounded-full animate-ping shadow-[0_0_20px_hsl(var(--primary)/0.8)]"></div>
+                <div className="absolute -bottom-6 -left-8 w-2 h-2 bg-accent rounded-full animate-pulse shadow-[0_0_15px_hsl(var(--accent)/0.8)]" style={{ animationDelay: '1s' }}></div>
+                <div className="absolute top-10 -left-6 w-1.5 h-1.5 bg-primary/80 rounded-full animate-pulse opacity-80" style={{ animationDelay: '2s' }}></div>
+                <div className="absolute bottom-20 -right-4 w-2 h-2 bg-primary/70 rounded-full animate-pulse opacity-70" style={{ animationDelay: '0.5s' }}></div>
               </div>
             </div>
           </div>
@@ -145,8 +161,8 @@ export function HeroSection() {
 
       {/* Scroll Indicator - Holographic */}
       <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-20">
-        <div className="w-6 h-10 border border-sky-400/40 rounded-full flex justify-center shadow-[0_0_15px_rgba(14,165,233,0.3)]">
-          <div className="w-1 h-3 bg-sky-400 rounded-full mt-2 animate-pulse shadow-[0_0_10px_rgba(14,165,233,0.6)]"></div>
+        <div className="w-6 h-10 border border-primary/40 rounded-full flex justify-center shadow-[0_0_15px_hsl(var(--primary)/0.3)]">
+          <div className="w-1 h-3 bg-primary rounded-full mt-2 animate-pulse shadow-[0_0_10px_hsl(var(--primary)/0.6)]"></div>
         </div>
       </div>
     </section>
