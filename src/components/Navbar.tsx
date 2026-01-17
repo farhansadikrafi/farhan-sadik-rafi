@@ -1,23 +1,86 @@
-import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Plane, Menu, X } from "lucide-react";
 
 const navLinks = [
-  { name: "Home", href: "/" },
-  { name: "Portfolio", href: "/portfolio" },
-  { name: "About", href: "/#about" },
-  { name: "Skills", href: "/#skills" },
-  { name: "Contact", href: "/#contact" },
+  { name: "Home", href: "/", section: "home" },
+  { name: "Portfolio", href: "/portfolio", section: null },
+  { name: "About", href: "/#about", section: "about" },
+  { name: "Skills", href: "/#skills", section: "skills" },
+  { name: "Contact", href: "/#contact", section: "contact" },
 ];
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>("home");
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const isActive = (href: string) => {
-    if (href === "/") return location.pathname === "/";
-    if (href === "/portfolio") return location.pathname === "/portfolio";
+  // Track active section based on scroll position
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      setActiveSection(null);
+      return;
+    }
+
+    const handleScroll = () => {
+      const sections = ["home", "about", "skills", "contact"];
+      const scrollPosition = window.scrollY + 100;
+
+      for (const sectionId of sections) {
+        const element = document.getElementById(sectionId);
+        if (element) {
+          const { offsetTop, offsetHeight } = element;
+          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+            setActiveSection(sectionId);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll(); // Initial check
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [location.pathname]);
+
+  const handleNavClick = (e: React.MouseEvent, link: typeof navLinks[0]) => {
+    setIsOpen(false); // Close mobile menu
+
+    // If it's the portfolio page, use regular navigation
+    if (link.href === "/portfolio") {
+      return; // Let Link handle it
+    }
+
+    // For hash links or home
+    if (link.section) {
+      e.preventDefault();
+      
+      if (location.pathname !== "/") {
+        // Navigate to home first, then scroll
+        navigate("/");
+        setTimeout(() => {
+          const element = document.getElementById(link.section!);
+          if (element) {
+            element.scrollIntoView({ behavior: "smooth" });
+          }
+        }, 100);
+      } else {
+        // Already on home, just scroll
+        const element = document.getElementById(link.section);
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    }
+  };
+
+  const isActive = (link: typeof navLinks[0]) => {
+    if (link.href === "/portfolio") return location.pathname === "/portfolio";
+    if (location.pathname === "/" && link.section) {
+      return activeSection === link.section;
+    }
     return false;
   };
 
@@ -42,9 +105,10 @@ export function Navbar() {
               <Link
                 key={link.name}
                 to={link.href}
+                onClick={(e) => handleNavClick(e, link)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
-                  isActive(link.href)
-                    ? "text-sky-400 bg-sky-400/10"
+                  isActive(link)
+                    ? "text-sky-400 bg-sky-400/10 border-b-2 border-sky-400"
                     : "text-slate-300 hover:text-sky-400 hover:bg-sky-400/10"
                 }`}
               >
@@ -66,16 +130,16 @@ export function Navbar() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden py-4 border-t border-slate-800">
+          <div className="md:hidden py-4 border-t border-slate-800 animate-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
                   to={link.href}
-                  onClick={() => setIsOpen(false)}
+                  onClick={(e) => handleNavClick(e, link)}
                   className={`px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
-                    isActive(link.href)
-                      ? "text-sky-400 bg-sky-400/10"
+                    isActive(link)
+                      ? "text-sky-400 bg-sky-400/10 border-l-2 border-sky-400"
                       : "text-slate-300 hover:text-sky-400 hover:bg-sky-400/10"
                   }`}
                 >
