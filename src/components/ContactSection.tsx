@@ -25,7 +25,7 @@ const contactInfo = [
     icon: MapPin,
     title: "Location",
     description: "Dhaka, Bangladesh",
-    href: "#"
+    href: "https://www.google.com/maps/search/?api=1&query=Dhaka,+Bangladesh"
   },
   {
     icon: Linkedin,
