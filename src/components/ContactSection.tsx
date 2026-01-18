@@ -109,21 +109,39 @@ export function ContactSection() {
             <div>
               <h3 className="text-2xl font-semibold text-white mb-8">Get In Touch</h3>
               <div className="grid gap-6">
-                {contactInfo.map((info, index) => (
-                  <Card key={info.title} className="group bg-slate-800/50 border-slate-700 hover:border-sky-400/50 transition-all duration-300 hover:transform hover:scale-105">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-4">
-                        <div className="p-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-teal-500/20 group-hover:from-sky-500/30 group-hover:to-teal-500/30 transition-all duration-300">
-                          <info.icon className="h-6 w-6 text-sky-400" />
+                {contactInfo.map((info) => {
+                  const isExternal = info.href.startsWith("http");
+                  const isClickable = info.href !== "#";
+                  
+                  const cardContent = (
+                    <Card className="group bg-slate-800/50 border-slate-700 hover:border-sky-400/50 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer">
+                      <CardContent className="p-6">
+                        <div className="flex items-center gap-4">
+                          <div className="p-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-teal-500/20 group-hover:from-sky-500/30 group-hover:to-teal-500/30 transition-all duration-300">
+                            <info.icon className="h-6 w-6 text-sky-400" />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-white">{info.title}</h4>
+                            <p className="text-slate-400">{info.description}</p>
+                          </div>
                         </div>
-                        <div>
-                          <h4 className="font-semibold text-white">{info.title}</h4>
-                          <p className="text-slate-400">{info.description}</p>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      </CardContent>
+                    </Card>
+                  );
+
+                  return isClickable ? (
+                    <a
+                      key={info.title}
+                      href={info.href}
+                      target={isExternal ? "_blank" : undefined}
+                      rel={isExternal ? "noopener noreferrer" : undefined}
+                    >
+                      {cardContent}
+                    </a>
+                  ) : (
+                    <div key={info.title}>{cardContent}</div>
+                  );
+                })}
               </div>
             </div>
 
