@@ -33,7 +33,6 @@ export function HeroSection() {
                 className="text-5xl lg:text-7xl font-bold font-montserrat leading-[1.1] tracking-tight"
                 style={{ textShadow: '0px 2px 4px rgba(0,0,0,0.5)' }}
               >
-                <span className="text-white">I'm </span>
                 <span 
                   className="bg-gradient-to-r from-sky-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent"
                   style={{ 
@@ -41,7 +40,7 @@ export function HeroSection() {
                     WebkitTextStroke: '0.5px rgba(255,255,255,0.1)'
                   }}
                 >
-                  Farhan Sadik Rafi
+                  Aeronautical Engineer
                 </span>
               </h1>
               
@@ -179,7 +178,7 @@ export function HeroSection() {
                       <span className="flex items-center gap-2">
                         <span className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse shadow-[0_0_8px_rgba(6,182,212,0.8)]"></span>
                         <span className="text-sm font-semibold text-white whitespace-nowrap">
-                          Innovating Aerospace Solutions
+                          Farhan Sadik Rafi
                         </span>
                       </span>
                     </div>
