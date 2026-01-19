@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, MapPin, Phone, Linkedin, MessageCircle, Send, Download, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { Contact3DBackground } from "./Contact3DBackground";
 
 const contactInfo = [
   {
@@ -91,14 +92,24 @@ export function ContactSection() {
   };
 
   return (
-    <section className="py-20 bg-slate-900">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+    <section className="relative py-20 overflow-hidden">
+      {/* 3D Background */}
+      <Contact3DBackground />
+      
+      {/* Content Overlay */}
+      <div className="relative z-10 max-w-6xl mx-auto px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-4xl lg:text-5xl font-bold font-montserrat text-white mb-6">
+          <h2 
+            className="text-4xl lg:text-5xl font-bold font-montserrat text-white mb-6"
+            style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+          >
             Contact & Social Links
           </h2>
           <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
-          <p className="text-lg text-slate-300 mt-6 max-w-2xl mx-auto">
+          <p 
+            className="text-lg text-slate-300 mt-6 max-w-2xl mx-auto"
+            style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}
+          >
             Let's discuss aerospace engineering opportunities and innovative projects
           </p>
         </div>
