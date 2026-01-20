@@ -27,44 +27,32 @@ export function HeroSection() {
           
           {/* Left Side - Text Content with Enhanced Visibility */}
           <div className="space-y-8 animate-fade-in order-2 lg:order-1">
-            {/* Main Headline - Sharp Text Shadows */}
-            <div className="space-y-4">
+            {/* Main Headline - Elegant & Professional */}
+            <div className="space-y-6">
               <h1 
-                className="text-5xl lg:text-7xl font-bold font-montserrat leading-[1.1] tracking-tight"
-                style={{ textShadow: '0px 2px 4px rgba(0,0,0,0.5)' }}
+                className="text-2xl lg:text-4xl font-light font-montserrat leading-[1.4] tracking-[0.06em]"
+                style={{ textShadow: '0px 4px 16px rgba(0,0,0,0.5)' }}
               >
+                <span className="text-slate-200/95">
+                  Dedicated to Advancing
+                </span>
+                <br />
                 <span 
-                  className="bg-gradient-to-r from-sky-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-sky-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent font-normal"
                   style={{ 
-                    filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))',
-                    WebkitTextStroke: '0.5px rgba(255,255,255,0.1)'
+                    filter: 'drop-shadow(0 4px 12px rgba(6,182,212,0.3))'
                   }}
                 >
-                  Aeronautical Engineer
+                  Aerospace Science & Thermal Innovation
                 </span>
               </h1>
               
-              {/* Title on its own line with distinct gradient */}
-              <h2 
-                className="text-3xl lg:text-4xl font-semibold font-montserrat tracking-wide"
-                style={{ textShadow: '0px 2px 4px rgba(0,0,0,0.5)' }}
-              >
-                <span 
-                  className="bg-gradient-to-r from-[#0284c7] via-[#06b6d4] to-[#14b8a6] bg-clip-text text-transparent"
-                  style={{ 
-                    filter: 'drop-shadow(0 0 20px rgba(6,182,212,0.6)) drop-shadow(0 2px 4px rgba(0,0,0,0.5))'
-                  }}
-                >
-                  Aeronautical Engineer
-                </span>
-              </h2>
-              
-              {/* Professional Bio - Sharp and Readable */}
+              {/* Professional Bio - Humble & Refined */}
               <p 
-                className="text-lg lg:text-xl text-slate-300 max-w-2xl leading-[1.8] tracking-wide pt-4"
-                style={{ textShadow: '0px 1px 3px rgba(0,0,0,0.8)' }}
+                className="text-base lg:text-lg text-slate-300/90 max-w-2xl leading-[2] tracking-[0.02em] pt-4 font-light"
+                style={{ textShadow: '0px 2px 10px rgba(0,0,0,0.6)' }}
               >
-                Specializing in high-performance aircraft design, CFD simulations, and cutting-edge thermal management systems. Bridging the gap between mathematical precision and innovative aerospace solutions.
+                As an Aeronautical Engineer, I am driven by a deep commitment to excellence in aircraft design and aerodynamic research. My work focuses on bridging the gap between theoretical physics and practical engineering, with a particular interest in biomimetic solutions and advanced thermal management. I strive to contribute to the future of aviation through rigorous mathematical modeling and a passion for sustainable, high-performance technology.
               </p>
             </div>
 
