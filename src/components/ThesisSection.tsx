@@ -108,7 +108,7 @@ export function ThesisSection() {
                 size="lg"
                 className="tracking-wide"
               >
-                <Link to="/portfolio">
+                <Link to="/portfolio#featured-research">
                   View My Work
                   <ArrowRight className="h-4 w-4" />
                 </Link>
