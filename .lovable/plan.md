@@ -1,113 +1,29 @@
+## Add Thesis to Portfolio Page
 
+The "View My Work" button on the landing page already links to `/portfolio`. The remaining work is to ensure the Thesis is prominently featured on that Portfolio page alongside the existing research papers and projects.
 
-## Add Thesis & Featured Projects Section
+### Changes
 
-### Overview
-Create a dedicated "Thesis & Featured Work" section on the homepage between the About and Skills sections, showcasing your B.Sc. thesis prominently with a "View My Work" button linking to the full portfolio.
+**File: `src/pages/Portfolio.tsx`**
 
----
+1. **Add a new "Featured Thesis" card at the top of the Featured Research section** (above the existing AIAA capillary evaporation paper), so the thesis is the first thing visitors see.
 
-### Part 1: Create New ThesisSection Component
+   Card content:
+   - Badge: "B.Sc. Thesis — MIST"
+   - Title: *Analyzing Aero-Structural Behavior of Conventional Aircraft Wings Through Computational Approach and Experimental Validation*
+   - Abstract: the same abstract used in `ThesisSection.tsx`
+   - Highlight badges: CFD Analysis, FEA Simulation, Bio-Inspired Design, Wind Tunnel Validation
+   - Primary button: **View Thesis** → opens `/thesis/Farhan_Thesis_2025.pdf` in a new tab
+   - Secondary button: **Download PDF** (same href, with `download` attribute)
 
-**New File: `src/components/ThesisSection.tsx`**
+2. **Visual treatment** — match the existing premium "Featured Research" card style (slate-900/90 background, sky/teal glowing border, gradient top accent bar, hover glow). Use a `GraduationCap` icon to differentiate it from the conference paper.
 
-**Design:**
-- Full-width section with aerospace-themed gradient background
-- Premium card featuring the thesis with glowing border effect (similar to Featured Research on Portfolio page)
-- Key highlights displayed as badges
+3. **Section header tweak** — rename the section description to make clear it now contains both the thesis and published papers (e.g., "Undergraduate thesis and published research contributions to the aerospace field").
 
-**Content Structure:**
-```
-HEADLINE:
-"Analyzing Aero-Structural Behavior of Conventional Aircraft Wings
-Through Computational Approach and Experimental Validation"
+4. **Smooth scroll on arrival** — add `id="featured-research"` to the Featured Research section so the landing-page button can optionally deep-link to it. Update the `View My Work` button in `src/components/ThesisSection.tsx` to navigate to `/portfolio#featured-research`, and add a small `useEffect` in `Portfolio.tsx` to scroll to the hash on mount.
 
-ABSTRACT:
-"Aircraft wings are essential for lift generation and control during flight..."
+### Files touched
+- `src/pages/Portfolio.tsx` — add featured thesis card, hash-scroll effect, section id
+- `src/components/ThesisSection.tsx` — update `View My Work` link to `/portfolio#featured-research`
 
-KEY HIGHLIGHTS (badges):
-- CFD Analysis
-- FEA Simulation  
-- Bio-Inspired Design
-- Wind Tunnel Validation
-- MIST B.Sc. Thesis
-
-BUTTONS:
-- "View Thesis" (links to PDF - copied to public folder)
-- "View My Work" (links to /portfolio page)
-```
-
----
-
-### Part 2: Copy Thesis PDF to Project
-
-**Action:** Copy the uploaded thesis PDF to `public/thesis/` folder for download/viewing
-
-**Path:** `public/thesis/Farhan_Thesis_2025.pdf`
-
-This allows visitors to download/view the full thesis document.
-
----
-
-### Part 3: Update Index Page
-
-**File: `src/pages/Index.tsx`**
-
-Add the new ThesisSection between About and Skills:
-
-```tsx
-<section id="thesis">
-  <ThesisSection />
-</section>
-```
-
-**New order:**
-1. HeroSection
-2. AboutSection
-3. **ThesisSection** (NEW)
-4. SkillsSection
-5. ProjectsSection
-6. ContactSection
-7. Footer
-
----
-
-### Part 4: Visual Design Details
-
-**Card Styling:**
-- Dark slate background with subtle gradient overlay
-- Glowing sky-blue/teal border on hover (matching Portfolio page style)
-- Gradient accent line at top
-- Soft shadow effects
-
-**Typography:**
-- Thesis title: Large, elegant font with tracking
-- Abstract: Clean, readable with proper line-height
-- Humble academic presentation
-
-**Key Highlights Section:**
-Display the methodology as small badges showing:
-- Computational Fluid Dynamics
-- Finite Element Analysis
-- Bio-Inspired Modifications
-- Experimental Validation
-
----
-
-### Part 5: Update Navigation (Optional)
-
-**File: `src/components/Navbar.tsx`**
-
-Add "Thesis" to navigation links if desired, so users can scroll directly to this section.
-
----
-
-### Summary
-
-| Component | Description |
-|-----------|-------------|
-| ThesisSection.tsx | New premium section showcasing thesis |
-| Thesis PDF | Copied to public/thesis/ for viewing |
-| Index.tsx | Updated to include ThesisSection |
-| Styling | Matches premium Portfolio aesthetic |
-
+No new components, no backend changes, no new dependencies.

@@ -1,9 +1,19 @@
+import { useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Calendar, ExternalLink, Github, Award } from "lucide-react";
+import { FileText, Calendar, ExternalLink, Github, Award, GraduationCap, Download } from "lucide-react";
+
+const featuredThesis = {
+  title: "Analyzing Aero-Structural Behavior of Conventional Aircraft Wings Through Computational Approach and Experimental Validation",
+  abstract: "Aircraft wings are essential for lift generation and control during flight. This thesis presents a comprehensive investigation of aero-structural characteristics of conventional aircraft wings using Computational Fluid Dynamics (CFD) and Finite Element Analysis (FEA). A special emphasis is given to bio-inspired modifications to enhance aerodynamic efficiency and structural integrity. Experimental validation is conducted through wind tunnel testing to confirm simulation outcomes and design improvements.",
+  date: "2025",
+  badge: "B.Sc. Thesis — MIST",
+  pdfUrl: "/thesis/Farhan_Thesis_2025.pdf",
+  highlights: ["CFD Analysis", "FEA Simulation", "Bio-Inspired Design", "Wind Tunnel Validation"],
+};
 
 const featuredResearch = {
   title: "A Mathematical Model for Capillary Evaporation and Cooling in Micropillar Arrays Under Ambient Conditions",
@@ -62,6 +72,15 @@ const projects = [
 ];
 
 export default function Portfolio() {
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.location.hash) {
+      const id = window.location.hash.slice(1);
+      const el = document.getElementById(id);
+      if (el) {
+        setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
+      }
+    }
+  }, []);
   return (
     <div className="min-h-screen bg-slate-900">
       <Navbar />
@@ -79,7 +98,7 @@ export default function Portfolio() {
       </div>
 
       {/* Featured Research Section */}
-      <section className="py-16 relative">
+      <section id="featured-research" className="py-16 relative scroll-mt-24">
         {/* Distinctive background */}
         <div className="absolute inset-0 bg-slate-800/50"></div>
         <div className="absolute inset-0 bg-gradient-to-r from-sky-500/5 via-transparent to-teal-500/5"></div>
@@ -92,9 +111,72 @@ export default function Portfolio() {
             </h2>
             <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
             <p className="text-slate-400 mt-4 max-w-xl mx-auto">
-              Academic publications and research contributions to the aerospace field
+              Undergraduate thesis and published research contributions to the aerospace field
             </p>
           </div>
+
+          {/* Featured Thesis Card */}
+          <Card className="group bg-slate-900/90 border-2 border-teal-500/30 hover:border-teal-400/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-[0_0_30px_rgba(20,184,166,0.15)] hover:shadow-[0_0_50px_rgba(20,184,166,0.25)]">
+            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-teal-500/20 via-sky-500/20 to-teal-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-400 via-sky-400 to-teal-400"></div>
+
+            <CardHeader className="pb-4 relative">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <div className="flex items-center gap-2 text-teal-400 text-sm">
+                  <Calendar className="w-4 h-4" />
+                  <span>{featuredThesis.date}</span>
+                </div>
+                <Badge className="bg-gradient-to-r from-teal-600 to-sky-600 text-white border-none flex items-center gap-1.5 px-3 py-1">
+                  <GraduationCap className="w-3.5 h-3.5" />
+                  {featuredThesis.badge}
+                </Badge>
+              </div>
+              <CardTitle className="text-white text-xl lg:text-2xl leading-tight group-hover:text-teal-300 transition-colors font-semibold">
+                {featuredThesis.title}
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent className="relative">
+              <CardDescription className="text-slate-300 leading-relaxed mb-6 text-sm lg:text-base">
+                {featuredThesis.abstract}
+              </CardDescription>
+
+              <div className="flex flex-wrap gap-2 mb-6">
+                {featuredThesis.highlights.map((h) => (
+                  <Badge
+                    key={h}
+                    variant="outline"
+                    className="text-xs border-teal-500/40 text-teal-200 bg-teal-500/5"
+                  >
+                    {h}
+                  </Badge>
+                ))}
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  asChild
+                  className="bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 transition-all duration-300"
+                >
+                  <a href={featuredThesis.pdfUrl} target="_blank" rel="noopener noreferrer">
+                    <FileText className="w-4 h-4 mr-2" />
+                    View Thesis
+                    <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
+                  </a>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="border-teal-500/50 text-teal-300 hover:bg-teal-500/10 hover:text-teal-200"
+                >
+                  <a href={featuredThesis.pdfUrl} download>
+                    <Download className="w-4 h-4 mr-2" />
+                    Download PDF
+                  </a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Featured Research Card - Premium Styling */}
           <Card className="group bg-slate-900/90 border-2 border-sky-500/30 hover:border-sky-400/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-[0_0_30px_rgba(14,165,233,0.15)] hover:shadow-[0_0_50px_rgba(14,165,233,0.25)]">
