@@ -231,6 +231,105 @@ export default function Portfolio() {
         </div>
       </section>
 
+      {/* Professional Experience Section */}
+      <section id="experience" className="py-16 relative scroll-mt-24">
+        <div className="absolute inset-0 bg-slate-900"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-teal-500/5 via-transparent to-sky-500/5"></div>
+
+        <div className="relative max-w-6xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
+              Professional Experience
+            </h2>
+            <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
+            <p className="text-slate-400 mt-4 max-w-xl mx-auto">
+              Hands-on industry exposure in aviation and space technology
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {experiences.map((exp, idx) => {
+              const isSky = exp.accent === "sky";
+              const borderClass = isSky
+                ? "border-sky-500/30 hover:border-sky-400/60 shadow-[0_0_30px_rgba(14,165,233,0.15)] hover:shadow-[0_0_50px_rgba(14,165,233,0.25)]"
+                : "border-teal-500/30 hover:border-teal-400/60 shadow-[0_0_30px_rgba(20,184,166,0.15)] hover:shadow-[0_0_50px_rgba(20,184,166,0.25)]";
+              const stripClass = isSky
+                ? "bg-gradient-to-r from-sky-400 via-teal-400 to-sky-400"
+                : "bg-gradient-to-r from-teal-400 via-sky-400 to-teal-400";
+              const glowClass = isSky
+                ? "from-sky-500/20 via-teal-500/20 to-sky-500/20"
+                : "from-teal-500/20 via-sky-500/20 to-teal-500/20";
+              const iconColor = isSky ? "text-sky-400" : "text-teal-400";
+              const titleHover = isSky ? "group-hover:text-sky-300" : "group-hover:text-teal-300";
+              const badgeGrad = isSky
+                ? "from-sky-600 to-teal-600"
+                : "from-teal-600 to-sky-600";
+              const btnGrad = isSky
+                ? "from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 shadow-sky-500/25 hover:shadow-sky-500/40"
+                : "from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 shadow-teal-500/25 hover:shadow-teal-500/40";
+
+              return (
+                <Card
+                  key={exp.company}
+                  className={`group bg-slate-900/90 border-2 ${borderClass} transition-all duration-500 overflow-hidden relative animate-fade-in`}
+                  style={{ animationDelay: `${idx * 120}ms` }}
+                >
+                  <div className={`absolute inset-0 rounded-lg bg-gradient-to-r ${glowClass} opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl`}></div>
+                  <div className={`absolute top-0 left-0 right-0 h-1.5 ${stripClass}`}></div>
+
+                  <CardHeader className="pb-4 relative">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className={`p-2 rounded-lg bg-slate-800/80 ${iconColor}`}>
+                        <Briefcase className="w-5 h-5" />
+                      </div>
+                      <CardTitle className={`text-white text-lg lg:text-xl leading-tight ${titleHover} transition-colors font-semibold`}>
+                        {exp.company}
+                      </CardTitle>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge className={`bg-gradient-to-r ${badgeGrad} text-white border-none px-3 py-1`}>
+                        {exp.role}
+                      </Badge>
+                      <div className="flex items-center gap-1.5 text-slate-400 text-xs">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>{exp.duration}</span>
+                      </div>
+                      {exp.certificate && (
+                        <Badge variant="outline" className="border-emerald-500/40 text-emerald-300 bg-emerald-500/10 flex items-center gap-1">
+                          <BadgeCheck className="w-3.5 h-3.5" />
+                          Certificate Obtained
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500 mt-2 italic">{exp.subRole}</p>
+                  </CardHeader>
+
+                  <CardContent className="relative">
+                    <CardDescription className="text-slate-300 leading-relaxed mb-6 text-sm lg:text-base">
+                      {exp.details}
+                    </CardDescription>
+
+                    <div className="flex justify-center">
+                      <Button
+                        asChild
+                        className={`bg-gradient-to-r ${btnGrad} text-white shadow-lg transition-all duration-300`}
+                      >
+                        <a href={exp.url} target="_blank" rel="noopener noreferrer">
+                          <Globe className="w-4 h-4 mr-2" />
+                          Visit Website
+                          <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
+                        </a>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* Technical Projects Section */}
       <section className="py-16 bg-slate-900">
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
