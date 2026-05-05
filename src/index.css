@@ -73,6 +73,10 @@
     --sidebar-accent-foreground: 210 15% 92%;
     --sidebar-border: 220 15% 18%;
     --sidebar-ring: 205 85% 55%;
+
+    /* Professional Navy + Steel Blue tokens */
+    --navy: 210 100% 12%;
+    --steel-blue: 207 44% 49%;
   }
 }
 
