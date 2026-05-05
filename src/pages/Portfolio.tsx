@@ -62,6 +62,31 @@ const projects = [
   },
 ];
 
+const experiences = [
+  {
+    company: "US-Bangla Airlines",
+    role: "Undergraduate Intern",
+    subRole: "Mandatory University Internship",
+    duration: "1 Month",
+    details:
+      "Gained hands-on experience in aircraft maintenance and airline operations within a leading private airline in Bangladesh. Focused on practical application of aeronautical engineering principles.",
+    url: "https://usbair.com/",
+    accent: "sky" as const,
+    certificate: false,
+  },
+  {
+    company: "Bangladesh Satellite Company Limited (BSCL)",
+    role: "Engineering Intern",
+    subRole: "Satellite Communications & Space Technology",
+    duration: "1 Month",
+    details:
+      "Completed a specialized internship at the national satellite regulatory and operating body. Focused on satellite communications and space technology operations.",
+    url: "https://bscl.portal.gov.bd/",
+    accent: "teal" as const,
+    certificate: true,
+  },
+];
+
 export default function Portfolio() {
   useEffect(() => {
     if (typeof window !== "undefined" && window.location.hash) {
