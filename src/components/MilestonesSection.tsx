@@ -1,0 +1,81 @@
+import { Plane, FileText, Wrench, Satellite, ExternalLink } from "lucide-react";
+
+const milestones = [
+  {
+    icon: Plane,
+    title: "AIAA DBF International Competition",
+    org: "AIAA — American Institute of Aeronautics & Astronautics",
+    duration: "3-Year Tenure",
+    description: "Represented MIST internationally in design, build, and flight performance of competition UAVs.",
+    url: "https://www.aiaa.org/dbf",
+  },
+  {
+    icon: FileText,
+    title: "AIAA International Conference",
+    org: "Author & Presenter",
+    duration: "Published",
+    description: "Co-authored and presented research on Aero-Structural Wing Analysis using CFD and FEA methods.",
+    url: "https://arc.aiaa.org/",
+  },
+  {
+    icon: Wrench,
+    title: "US-Bangla Airlines",
+    org: "Maintenance Intern",
+    duration: "1 Month",
+    description: "Hands-on exposure to aircraft maintenance procedures and airline engineering operations.",
+    url: "https://usbair.com/",
+  },
+  {
+    icon: Satellite,
+    title: "Bangladesh Satellite Company Ltd. (BSCL)",
+    org: "Engineering Intern · Certificate Obtained",
+    duration: "1 Month",
+    description: "Worked on satellite communications systems and ground-segment operations.",
+    url: "https://bscl.portal.gov.bd/",
+  },
+];
+
+export function MilestonesSection() {
+  return (
+    <section id="milestones" className="py-24 bg-slate-950">
+      <div className="max-w-6xl mx-auto px-6 lg:px-8">
+        <div className="mb-16">
+          <p className="text-xs tracking-[0.3em] text-[#4682B4] font-medium uppercase mb-3">02 — Experience</p>
+          <h2 className="text-4xl lg:text-5xl font-semibold font-montserrat text-white">
+            Professional Milestones
+          </h2>
+          <div className="w-16 h-px bg-[#4682B4] mt-6"></div>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-5">
+          {milestones.map((m) => {
+            const Icon = m.icon;
+            return (
+              <a
+                key={m.title}
+                href={m.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative flex gap-5 p-6 bg-slate-900/40 border border-[#4682B4]/25 rounded-md hover:border-[#4682B4] transition-colors duration-300"
+              >
+                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#4682B4] opacity-0 group-hover:opacity-100 transition-opacity rounded-l-md" />
+                <div className="flex-shrink-0 w-12 h-12 border border-[#4682B4]/40 rounded-md flex items-center justify-center bg-[#001f3f]">
+                  <Icon className="w-5 h-5 text-[#4682B4]" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-start justify-between gap-3 mb-1">
+                    <h3 className="text-lg font-semibold text-white leading-snug">{m.title}</h3>
+                    <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-[#4682B4] transition-colors flex-shrink-0 mt-1" />
+                  </div>
+                  <p className="text-sm text-[#4682B4] font-mono mb-1">{m.org}</p>
+                  <p className="text-xs text-slate-500 uppercase tracking-wider mb-3">{m.duration}</p>
+                  <p className="text-sm text-slate-300 leading-relaxed">{m.description}</p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
