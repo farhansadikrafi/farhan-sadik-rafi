@@ -1,78 +1,66 @@
-## Add Professional Experience Section
+## Professionalize About, Skills & Milestones
 
-### Overview
-Create a new "Professional Experience" section on the Portfolio page, placed directly after the "Featured Research" section. It will showcase two internship cards (US-Bangla Airlines and BSCL) styled to match the existing premium dark-theme aesthetic with neon teal/sky accents.
-
----
-
-### Files to Modify
-
-**`src/pages/Portfolio.tsx`**
-- Add a new `experiences` data array containing the two internships (company, role, duration, details, link, optional certificate flag).
-- Insert a new `<section>` between the existing "Featured Research" section and the "Technical Projects" section.
-- Import additional Lucide icons: `Briefcase`, `MapPin`, `Clock`, `Award` (already imported), `BadgeCheck`.
+Transform the homepage to read like a top-tier aerospace firm's portfolio: a sharper About section, a new Professional Milestones component, a redesigned Core Expertise grid, and a refined Navy + Steel Blue palette applied consistently.
 
 ---
 
-### Section Design
+### 1. About Me — Narrative & Visual Overhaul
+**File:** `src/components/AboutSection.tsx`
 
-**Header**
-- Title: "Professional Experience"
-- Same centered heading style as "Featured Research" (gradient underline bar, slate-400 subtitle: "Hands-on industry exposure in aviation and space technology").
+- Rewrite the bio copy to position Farhan as a standard Aeronautical Engineer:
+  - **Lead paragraph:** B.Sc. in Aeronautical Engineering from MIST; specialization in aero-structural analysis, CFD, and UAV systems.
+  - **Second paragraph:** 3 years of rigorous international experience in the AIAA Design/Build/Fly (DBF) competition; AIAA International Conference paper on "Aero-Structural Wing Analysis"; hands-on internships at US-Bangla Airlines and BSCL.
+- Replace the current circular profile image area with a sharp, rectangular framed portrait card:
+  - Rounded-md (not full circle), thin 1px Steel Blue border, subtle inner gradient, no heavy drop shadows.
+  - Below the portrait: a compact "Credentials" strip (degree, institution, location) with monospace-style accents.
+- Remove the playful "5+ Major Projects / 3+ Years Experience" stat blocks; replace with a clean two-line metric strip:
+  - `3 Yrs` AIAA DBF International · `1` Published AIAA Paper · `2` Aerospace Internships.
+- Apply the new palette: Navy `#001f3f` deep backgrounds, Steel Blue `#4682B4` accents, white/slate text.
 
-**Cards (2-column grid on `md+`, single column on mobile)**
-Each card mirrors the Featured Research card styling:
-- `bg-slate-900/90` with neon border:
-  - US-Bangla Airlines → sky-500 accent (`border-sky-500/30`, glow `rgba(14,165,233,0.15)`)
-  - BSCL → teal-500 accent (`border-teal-500/30`, glow `rgba(20,184,166,0.15)`)
-- Top gradient accent strip (1.5px) matching card color
-- Hover: stronger glow + border brightness, `transition-all duration-500`
-- Subtle scroll entrance animation using existing `animate-fade-in` utility (Tailwind config already includes `fade-in` keyframes)
+### 2. New Professional Milestones Component
+**New file:** `src/components/MilestonesSection.tsx`
+**Insert in:** `src/pages/Index.tsx` between `AboutSection` and `ThesisSection`.
 
-**Card Content Layout**
-- Header row: `Briefcase` icon + Company name as `CardTitle`
-- Meta row: gradient `Badge` with role label (e.g., "Engineering Intern"), and a `Clock` icon + "1 Month" duration
-- For BSCL: additional `BadgeCheck` badge — "Certificate Obtained" (emerald accent)
-- Description paragraph (slate-300, leading-relaxed)
-- Footer: centered outline button "Visit Website" with `ExternalLink` icon, opens reference URL in new tab (`target="_blank" rel="noopener noreferrer"`)
+- Vertical timeline / horizontal card row (responsive) listing four milestones:
+  1. **AIAA DBF International Competition** — 3-year tenure (Team MIST representative).
+  2. **AIAA International Conference** — Author & Presenter, "Aero-Structural Wing Analysis".
+  3. **US-Bangla Airlines** — Maintenance Intern (Mandatory University Internship).
+  4. **BSCL (Bangladesh Satellite Company Limited)** — Engineering Intern (Certificate Obtained).
+- Each card: small icon (Plane / FileText / Wrench / Satellite), title, organization, duration, one-line description, optional external link.
+- Style: flat cards, 1px Steel Blue border, no glow; left accent bar in Steel Blue on hover.
 
----
+### 3. Core Expertise Grid Redesign
+**File:** `src/components/SkillsSection.tsx`
 
-### Data Structure (in Portfolio.tsx)
+- Replace the current 6-card skill grid with a focused 4-column grid (2x2 on tablet, 1col mobile) for the four headline competencies:
+  - **Aircraft Design** (Plane icon)
+  - **CFD Analysis — ANSYS** (Wind/Waves icon)
+  - **FEA — Finite Element Analysis** (Boxes icon)
+  - **UAV / UAS Systems** (Drone-style icon: `PlaneTakeoff`)
+- Each card: large icon top-left, title, one-line description, small list of tools (e.g., ANSYS Fluent, CFX). Flat surface, 1px border, no scale-on-hover; subtle border-color shift only.
+- Keep the "Engineering Specialties" badge cloud but restyle badges with Navy fill and Steel Blue border (no gradient hover).
 
-```ts
-const experiences = [
-  {
-    company: "US-Bangla Airlines",
-    role: "Undergraduate Intern",
-    subRole: "Mandatory University Internship",
-    duration: "1 Month",
-    details: "Gained hands-on experience in aircraft maintenance and airline operations within a leading private airline in Bangladesh. Focused on practical application of aeronautical engineering principles.",
-    url: "https://usbair.com/",
-    accent: "sky",
-    certificate: false,
-  },
-  {
-    company: "Bangladesh Satellite Company Limited (BSCL)",
-    role: "Engineering Intern",
-    subRole: "Satellite Communications & Space Technology",
-    duration: "1 Month",
-    details: "Completed a specialized internship at the national satellite regulatory and operating body. Focused on satellite communications and space technology operations.",
-    url: "https://bscl.portal.gov.bd/",
-    accent: "teal",
-    certificate: true,
-  },
-];
-```
+### 4. Clean Theme Pass
+**Files:** `src/components/AboutSection.tsx`, `src/components/SkillsSection.tsx`, `src/components/MilestonesSection.tsx`, plus minor token additions in `src/index.css`.
+
+- Add CSS tokens: `--navy: 210 100% 12%` (~#001f3f), `--steel-blue: 207 44% 49%` (~#4682B4); use via Tailwind arbitrary values where needed.
+- Standardize section padding (`py-24`), max width (`max-w-6xl`), heading scale, and divider style (thin 1px Steel Blue underline instead of gradient bars).
+- Remove heavy `shadow-2xl` / `hover:scale-105` effects from About and Skills cards; use 1px borders + subtle border-hover color change.
+- Typography: keep Montserrat (already loaded; matches the requested Poppins/Lato professional tone). No new font loads.
 
 ---
 
-### Responsive & Animation Notes
-- Grid: `grid md:grid-cols-2 gap-8`
-- Card padding/typography matches existing Featured Research cards (`text-xl lg:text-2xl` titles, `text-sm lg:text-base` body)
-- Entrance animation: apply `animate-fade-in` class on cards (already defined in `tailwind.config.ts` / `index.css`)
-- Fully responsive down to mobile (320px+)
+### Technical Notes
+- No data model changes; copy and component additions only.
+- New component follows the existing pattern (named export, Tailwind, lucide-react icons, shadcn `Card`).
+- `ThesisSection` and `Portfolio.tsx` Experience cards are left intact (already cover internships in detail); the Milestones component is the homepage-level summary linking visitors to the full Portfolio page.
+- No backend or route changes.
 
-### Out of Scope
-- No navbar link addition (can be added later if requested)
-- No new dependencies
+### Files Touched
+| File | Change |
+|---|---|
+| `src/components/AboutSection.tsx` | Rewrite copy, sharp portrait frame, new metric strip, palette refresh |
+| `src/components/MilestonesSection.tsx` | **New** — Professional Milestones cards |
+| `src/components/SkillsSection.tsx` | 4-card focused expertise grid, flat styling |
+| `src/pages/Index.tsx` | Insert `<MilestonesSection />` after About |
+| `src/index.css` | Add navy + steel-blue tokens |
