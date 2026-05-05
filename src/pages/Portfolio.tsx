@@ -23,15 +23,6 @@ const featuredResearch = {
   conference: "AIAA Conference Paper",
 };
 
-const researchPapers = [
-  {
-    title: "Optimization of Hybrid UAV Transition Dynamics Using Machine Learning Control Systems",
-    abstract: "A novel approach to managing the complex transition phase between hover and forward flight in hybrid VTOL aircraft. Our machine learning-based control system reduces transition time by 40% while maintaining stability margins, validated through extensive flight testing.",
-    publishedDate: "November 2023",
-    paperUrl: "#",
-  },
-];
-
 const projects = [
   {
     title: "Rover Arm (ARC Competition)",
@@ -153,7 +144,7 @@ export default function Portfolio() {
                 ))}
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
+              <div className="flex justify-center">
                 <Button
                   asChild
                   className="bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 transition-all duration-300"
@@ -162,16 +153,6 @@ export default function Portfolio() {
                     <FileText className="w-4 h-4 mr-2" />
                     View Thesis
                     <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
-                  </a>
-                </Button>
-                <Button
-                  asChild
-                  variant="outline"
-                  className="border-teal-500/50 text-teal-300 hover:bg-teal-500/10 hover:text-teal-200"
-                >
-                  <a href={featuredThesis.pdfUrl} download>
-                    <Download className="w-4 h-4 mr-2" />
-                    Download PDF
                   </a>
                 </Button>
               </div>
@@ -207,54 +188,21 @@ export default function Portfolio() {
                 {featuredResearch.abstract}
               </CardDescription>
               
-              <Button 
-                asChild
-                className="bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white group/btn shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-all duration-300"
-              >
-                <a href={featuredResearch.paperUrl} target="_blank" rel="noopener noreferrer">
-                  <FileText className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
-                  Read Paper
-                  <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
-                </a>
-              </Button>
+              <div className="flex justify-center">
+                <Button 
+                  asChild
+                  className="bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white group/btn shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-all duration-300"
+                >
+                  <a href={featuredResearch.paperUrl} target="_blank" rel="noopener noreferrer">
+                    <FileText className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
+                    View Paper
+                    <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
+                  </a>
+                </Button>
+              </div>
             </CardContent>
           </Card>
 
-          {/* Other Research Cards */}
-          <div className="grid lg:grid-cols-2 gap-8">
-            {researchPapers.map((paper, index) => (
-              <Card 
-                key={index} 
-                className="group bg-slate-900/80 border-2 border-slate-700 hover:border-sky-500/50 transition-all duration-300 overflow-hidden relative"
-              >
-                {/* Gradient accent border on top */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-sky-500 to-teal-500"></div>
-                
-                <CardHeader className="pb-4">
-                  <div className="flex items-center gap-2 text-sky-400 text-sm mb-3">
-                    <Calendar className="w-4 h-4" />
-                    <span>{paper.publishedDate}</span>
-                  </div>
-                  <CardTitle className="text-white text-xl leading-tight group-hover:text-sky-400 transition-colors">
-                    {paper.title}
-                  </CardTitle>
-                </CardHeader>
-                
-                <CardContent>
-                  <CardDescription className="text-slate-400 leading-relaxed mb-6 text-sm">
-                    {paper.abstract}
-                  </CardDescription>
-                  
-                  <Button 
-                    className="w-full bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white group/btn"
-                  >
-                    <FileText className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
-                    Read Paper
-                  </Button>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
         </div>
       </section>
 
