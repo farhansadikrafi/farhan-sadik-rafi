@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Calendar, ExternalLink, Github, Award, GraduationCap, Download } from "lucide-react";
+import { FileText, Calendar, ExternalLink, Github, Award, GraduationCap, Download, Briefcase, Clock, BadgeCheck, Globe } from "lucide-react";
 
 const featuredThesis = {
   title: "Analyzing Aero-Structural Behavior of Conventional Aircraft Wings Through Computational Approach and Experimental Validation",

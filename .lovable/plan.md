@@ -1,29 +1,78 @@
-## Add Thesis to Portfolio Page
+## Add Professional Experience Section
 
-The "View My Work" button on the landing page already links to `/portfolio`. The remaining work is to ensure the Thesis is prominently featured on that Portfolio page alongside the existing research papers and projects.
+### Overview
+Create a new "Professional Experience" section on the Portfolio page, placed directly after the "Featured Research" section. It will showcase two internship cards (US-Bangla Airlines and BSCL) styled to match the existing premium dark-theme aesthetic with neon teal/sky accents.
 
-### Changes
+---
 
-**File: `src/pages/Portfolio.tsx`**
+### Files to Modify
 
-1. **Add a new "Featured Thesis" card at the top of the Featured Research section** (above the existing AIAA capillary evaporation paper), so the thesis is the first thing visitors see.
+**`src/pages/Portfolio.tsx`**
+- Add a new `experiences` data array containing the two internships (company, role, duration, details, link, optional certificate flag).
+- Insert a new `<section>` between the existing "Featured Research" section and the "Technical Projects" section.
+- Import additional Lucide icons: `Briefcase`, `MapPin`, `Clock`, `Award` (already imported), `BadgeCheck`.
 
-   Card content:
-   - Badge: "B.Sc. Thesis — MIST"
-   - Title: *Analyzing Aero-Structural Behavior of Conventional Aircraft Wings Through Computational Approach and Experimental Validation*
-   - Abstract: the same abstract used in `ThesisSection.tsx`
-   - Highlight badges: CFD Analysis, FEA Simulation, Bio-Inspired Design, Wind Tunnel Validation
-   - Primary button: **View Thesis** → opens `/thesis/Farhan_Thesis_2025.pdf` in a new tab
-   - Secondary button: **Download PDF** (same href, with `download` attribute)
+---
 
-2. **Visual treatment** — match the existing premium "Featured Research" card style (slate-900/90 background, sky/teal glowing border, gradient top accent bar, hover glow). Use a `GraduationCap` icon to differentiate it from the conference paper.
+### Section Design
 
-3. **Section header tweak** — rename the section description to make clear it now contains both the thesis and published papers (e.g., "Undergraduate thesis and published research contributions to the aerospace field").
+**Header**
+- Title: "Professional Experience"
+- Same centered heading style as "Featured Research" (gradient underline bar, slate-400 subtitle: "Hands-on industry exposure in aviation and space technology").
 
-4. **Smooth scroll on arrival** — add `id="featured-research"` to the Featured Research section so the landing-page button can optionally deep-link to it. Update the `View My Work` button in `src/components/ThesisSection.tsx` to navigate to `/portfolio#featured-research`, and add a small `useEffect` in `Portfolio.tsx` to scroll to the hash on mount.
+**Cards (2-column grid on `md+`, single column on mobile)**
+Each card mirrors the Featured Research card styling:
+- `bg-slate-900/90` with neon border:
+  - US-Bangla Airlines → sky-500 accent (`border-sky-500/30`, glow `rgba(14,165,233,0.15)`)
+  - BSCL → teal-500 accent (`border-teal-500/30`, glow `rgba(20,184,166,0.15)`)
+- Top gradient accent strip (1.5px) matching card color
+- Hover: stronger glow + border brightness, `transition-all duration-500`
+- Subtle scroll entrance animation using existing `animate-fade-in` utility (Tailwind config already includes `fade-in` keyframes)
 
-### Files touched
-- `src/pages/Portfolio.tsx` — add featured thesis card, hash-scroll effect, section id
-- `src/components/ThesisSection.tsx` — update `View My Work` link to `/portfolio#featured-research`
+**Card Content Layout**
+- Header row: `Briefcase` icon + Company name as `CardTitle`
+- Meta row: gradient `Badge` with role label (e.g., "Engineering Intern"), and a `Clock` icon + "1 Month" duration
+- For BSCL: additional `BadgeCheck` badge — "Certificate Obtained" (emerald accent)
+- Description paragraph (slate-300, leading-relaxed)
+- Footer: centered outline button "Visit Website" with `ExternalLink` icon, opens reference URL in new tab (`target="_blank" rel="noopener noreferrer"`)
 
-No new components, no backend changes, no new dependencies.
+---
+
+### Data Structure (in Portfolio.tsx)
+
+```ts
+const experiences = [
+  {
+    company: "US-Bangla Airlines",
+    role: "Undergraduate Intern",
+    subRole: "Mandatory University Internship",
+    duration: "1 Month",
+    details: "Gained hands-on experience in aircraft maintenance and airline operations within a leading private airline in Bangladesh. Focused on practical application of aeronautical engineering principles.",
+    url: "https://usbair.com/",
+    accent: "sky",
+    certificate: false,
+  },
+  {
+    company: "Bangladesh Satellite Company Limited (BSCL)",
+    role: "Engineering Intern",
+    subRole: "Satellite Communications & Space Technology",
+    duration: "1 Month",
+    details: "Completed a specialized internship at the national satellite regulatory and operating body. Focused on satellite communications and space technology operations.",
+    url: "https://bscl.portal.gov.bd/",
+    accent: "teal",
+    certificate: true,
+  },
+];
+```
+
+---
+
+### Responsive & Animation Notes
+- Grid: `grid md:grid-cols-2 gap-8`
+- Card padding/typography matches existing Featured Research cards (`text-xl lg:text-2xl` titles, `text-sm lg:text-base` body)
+- Entrance animation: apply `animate-fade-in` class on cards (already defined in `tailwind.config.ts` / `index.css`)
+- Fully responsive down to mobile (320px+)
+
+### Out of Scope
+- No navbar link addition (can be added later if requested)
+- No new dependencies
