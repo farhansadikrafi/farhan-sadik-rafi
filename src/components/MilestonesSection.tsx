@@ -1,4 +1,4 @@
-import { Plane, FileText, Wrench, Satellite, Award, ExternalLink } from "lucide-react";
+import { Plane, FileText, Wrench, Satellite, ExternalLink } from "lucide-react";
 
 const milestones = [
   {
@@ -8,6 +8,7 @@ const milestones = [
     duration: "3-Year Tenure",
     description: "Represented MIST internationally in design, build, and flight performance of competition UAVs.",
     url: "https://www.aiaa.org/dbf",
+    certificate: true,
   },
   {
     icon: FileText,
@@ -16,14 +17,6 @@ const milestones = [
     duration: "Published",
     description: "Co-authored and presented research on Aero-Structural Wing Analysis using CFD and FEA methods.",
     url: "https://arc.aiaa.org/",
-  },
-  {
-    icon: Award,
-    title: "AIAA 2024 Design/Build/Fly Competition",
-    org: "Certificate of Participation · Wichita, KS",
-    duration: "April 2024",
-    description: "Awarded to Military Institute of Science and Technology team for participation in the AIAA 2024 DBF international competition.",
-    url: "https://www.aiaa.org/dbf",
   },
   {
     icon: Wrench,
@@ -76,7 +69,14 @@ export function MilestonesSection() {
                     <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-[#4682B4] transition-colors flex-shrink-0 mt-1" />
                   </div>
                   <p className="text-sm text-[#4682B4] font-mono mb-1">{m.org}</p>
-                  <p className="text-xs text-slate-500 uppercase tracking-wider mb-3">{m.duration}</p>
+                  <div className="flex items-center gap-2 mb-3 flex-wrap">
+                    <p className="text-xs text-slate-500 uppercase tracking-wider">{m.duration}</p>
+                    {m.certificate && (
+                      <span className="text-[10px] tracking-wider uppercase px-2 py-0.5 border border-[#4682B4]/60 bg-[#001f3f] text-[#4682B4] rounded-sm font-mono">
+                        Certificate Obtained
+                      </span>
+                    )}
+                  </div>
                   <p className="text-sm text-slate-300 leading-relaxed">{m.description}</p>
                 </div>
               </a>
