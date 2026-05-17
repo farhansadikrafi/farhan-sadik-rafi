@@ -1,4 +1,4 @@
-import { Plane, FileText, Wrench, Satellite, ExternalLink } from "lucide-react";
+import { Plane, FileText, Wrench, Satellite, Award, ExternalLink } from "lucide-react";
 
 const milestones = [
   {
@@ -16,6 +16,14 @@ const milestones = [
     duration: "Published",
     description: "Co-authored and presented research on Aero-Structural Wing Analysis using CFD and FEA methods.",
     url: "https://arc.aiaa.org/",
+  },
+  {
+    icon: Award,
+    title: "AIAA 2024 Design/Build/Fly Competition",
+    org: "Certificate of Participation · Wichita, KS",
+    duration: "April 2024",
+    description: "Awarded to Military Institute of Science and Technology team for participation in the AIAA 2024 DBF international competition.",
+    url: "https://www.aiaa.org/dbf",
   },
   {
     icon: Wrench,
