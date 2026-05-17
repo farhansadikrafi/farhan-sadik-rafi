@@ -1,4 +1,4 @@
-import { Plane, FileText, Wrench, Satellite, ExternalLink } from "lucide-react";
+import { Plane, FileText, Wrench, Satellite, ExternalLink, FileDown } from "lucide-react";
 
 const milestones = [
   {
@@ -9,6 +9,7 @@ const milestones = [
     description: "Represented MIST internationally in design, build, and flight performance of competition UAVs.",
     url: "https://www.aiaa.org/dbf",
     certificate: true,
+    certificateUrl: "/certificates/AIAA-DBF-Certificate.pdf",
   },
   {
     icon: FileText,
@@ -52,11 +53,8 @@ export function MilestonesSection() {
           {milestones.map((m) => {
             const Icon = m.icon;
             return (
-              <a
+              <div
                 key={m.title}
-                href={m.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 className="group relative flex gap-5 p-6 bg-slate-900/40 border border-[#4682B4]/25 rounded-md hover:border-[#4682B4] transition-colors duration-300"
               >
                 <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#4682B4] opacity-0 group-hover:opacity-100 transition-opacity rounded-l-md" />
@@ -66,7 +64,15 @@ export function MilestonesSection() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start justify-between gap-3 mb-1">
                     <h3 className="text-lg font-semibold text-white leading-snug">{m.title}</h3>
-                    <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-[#4682B4] transition-colors flex-shrink-0 mt-1" />
+                    <a
+                      href={m.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${m.title}`}
+                      className="flex-shrink-0 mt-1"
+                    >
+                      <ExternalLink className="w-4 h-4 text-slate-500 hover:text-[#4682B4] transition-colors" />
+                    </a>
                   </div>
                   <p className="text-sm text-[#4682B4] font-mono mb-1">{m.org}</p>
                   <div className="flex items-center gap-2 mb-3 flex-wrap">
@@ -78,8 +84,19 @@ export function MilestonesSection() {
                     )}
                   </div>
                   <p className="text-sm text-slate-300 leading-relaxed">{m.description}</p>
+                  {m.certificateUrl && (
+                    <a
+                      href={m.certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 mt-4 text-xs font-mono uppercase tracking-wider text-[#4682B4] hover:text-white border border-[#4682B4]/40 hover:border-[#4682B4] px-3 py-1.5 rounded-sm transition-colors"
+                    >
+                      <FileDown className="w-3.5 h-3.5" />
+                      View Certificate
+                    </a>
+                  )}
                 </div>
-              </a>
+              </div>
             );
           })}
         </div>
