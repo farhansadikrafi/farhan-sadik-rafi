@@ -1,4 +1,4 @@
-import { Plane, FileText, Wrench, Satellite, ExternalLink, FileDown } from "lucide-react";
+import { Plane, FileText, Wrench, Satellite, Award, ExternalLink, FileDown } from "lucide-react";
 
 const milestones = [
   {
@@ -34,6 +34,16 @@ const milestones = [
     duration: "1 Month",
     description: "Worked on satellite communications systems and ground-segment operations.",
     url: "https://bscl.portal.gov.bd/",
+  },
+  {
+    icon: Award,
+    title: "Certified SOLIDWORKS Associate (CSWA)",
+    org: "Dassault Systèmes · SOLIDWORKS",
+    duration: "Credential ID: C-HCNXBEU5PA",
+    description: "Professional certification validating proficiency in 3D parametric modeling, assemblies, and engineering drawings using SOLIDWORKS.",
+    url: "https://www.solidworks.com/certifications",
+    certificate: true,
+    certificateUrl: "/certificates/CSWA-Certificate.pdf",
   },
 ];
 

@@ -1,16 +1,27 @@
-## Adjust AIAA DBF Milestone Card
+## Add CSWA Certificate
 
-Roll back the separate "AIAA 2024 DBF" card and instead surface the certificate directly on the existing **AIAA DBF International Competition** card, keeping the original 4-card grid intact.
+Integrate the uploaded CSWA (Certified SolidWorks Associate) certificate in two places, matching the existing Navy/Steel Blue aesthetic.
 
-### Changes — `src/components/MilestonesSection.tsx`
-1. **Remove** the recently added 5th milestone entry (`AIAA 2024 Design/Build/Fly Competition` / `Award` icon). Restore the milestones array to its original 4 items.
-2. **Remove** the now-unused `Award` import from `lucide-react`.
-3. On the **AIAA DBF International Competition** entry:
-   - Update `org` to: `AIAA — American Institute of Aeronautics & Astronautics · Certificate Obtained`, OR
-   - Add a small inline badge next to the title reading **"Certificate Obtained"** styled to match the existing Navy/Steel Blue palette (1px Steel Blue border, navy fill, `text-[10px] tracking-wider uppercase`) — mirroring the BSCL "Certificate Obtained" treatment used elsewhere.
-4. Keep all other cards, typography, icons, link icon, spacing, and the flat 1px border aesthetic untouched.
+### 1. Save the certificate
+- Copy uploaded PDF to `public/certificates/CSWA-Certificate.pdf` so it can be linked directly.
 
-### Files Touched
-| File | Change |
-|---|---|
-| `src/components/MilestonesSection.tsx` | Remove 5th card; add "Certificate Obtained" badge to AIAA DBF card |
+### 2. Professional Milestones section (`src/components/MilestonesSection.tsx`)
+Add a new 5th milestone card (keeps the 2-column grid balanced — currently 4 cards, will become 6 if we add CSWA + keep symmetry; alternative: add 1 card for 5 total, leaving last row with one card).
+
+Recommended: add CSWA as a new card with:
+- Icon: `Award` (lucide-react)
+- Title: "Certified SOLIDWORKS Associate (CSWA)"
+- Org: "Dassault Systèmes · SOLIDWORKS"
+- Duration: "Credential ID: C-HCNXBEU5PA"
+- Description: "Professional certification validating proficiency in 3D parametric modeling, assemblies, and engineering drawings using SOLIDWORKS."
+- URL: https://www.solidworks.com/certifications
+- `certificate: true` (shows "Certificate Obtained" badge)
+- `certificateUrl: "/certificates/CSWA-Certificate.pdf"` (shows "View Certificate" link)
+
+### 3. Skills Section (`src/components/SkillsSection.tsx`)
+Add a small "Certifications" subsection below Engineering Specialties:
+- Heading "Certifications" matching the "Engineering Specialties" style
+- One badge-style pill: `CSWA — Certified SOLIDWORKS Associate` with link icon, opening the same PDF in a new tab
+- Same border/color tokens as existing specialty badges (`#4682B4`, `#001f3f`)
+
+No other changes. Palette, typography, and layout aesthetic preserved.

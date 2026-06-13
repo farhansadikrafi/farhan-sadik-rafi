@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import { Plane, Wind, Boxes, PlaneTakeoff } from "lucide-react";
+import { Plane, Wind, Boxes, PlaneTakeoff, Award, ExternalLink } from "lucide-react";
 
 const expertise = [
   {
@@ -85,6 +85,23 @@ export function SkillsSection() {
                 {specialty}
               </Badge>
             ))}
+          </div>
+        </div>
+
+        {/* Certifications */}
+        <div className="mt-12">
+          <h3 className="text-sm uppercase tracking-[0.2em] text-slate-400 mb-6">Certifications</h3>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href="/certificates/CSWA-Certificate.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 bg-[#001f3f] text-slate-300 border border-[#4682B4]/40 px-4 py-2 text-xs font-mono rounded-sm hover:border-[#4682B4] hover:text-white transition-colors"
+            >
+              <Award className="w-3.5 h-3.5 text-[#4682B4]" />
+              CSWA — Certified SOLIDWORKS Associate
+              <ExternalLink className="w-3 h-3 text-slate-500 group-hover:text-[#4682B4] transition-colors" />
+            </a>
           </div>
         </div>
       </div>
