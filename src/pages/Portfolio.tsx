@@ -331,7 +331,7 @@ export default function Portfolio() {
       </section>
 
       {/* Technical Projects Section */}
-      <section className="py-16 bg-slate-900">
+      <section id="technical-projects" className="py-16 bg-slate-900 scroll-mt-24">
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-12">
