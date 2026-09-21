@@ -9,7 +9,7 @@ import { Footer } from "@/components/Footer";
 
 const Index = () => {
   return (
-    <main className="font-montserrat scroll-smooth">
+    <main className="font-body scroll-smooth">
       <section id="home">
         <HeroSection />
       </section>
