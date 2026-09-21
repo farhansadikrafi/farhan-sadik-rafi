@@ -70,7 +70,6 @@ export function HeroSection() {
                 alt="Computational fluid dynamics pressure and airflow analysis across an aircraft wing"
                 width={1536}
                 height={1024}
-                fetchPriority="high"
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.015]"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-background/20" />
