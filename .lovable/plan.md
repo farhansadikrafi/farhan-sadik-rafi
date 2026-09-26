@@ -1,27 +1,34 @@
-## Add CSWA Certificate
+## Clickable Homepage Metrics and Proof Pages
 
-Integrate the uploaded CSWA (Certified SolidWorks Associate) certificate in two places, matching the existing Navy/Steel Blue aesthetic.
+Upgrade only the homepage’s bottom metrics bar, preserving the existing hero, wing visual, typography, and theme.
 
-### 1. Save the certificate
-- Copy uploaded PDF to `public/certificates/CSWA-Certificate.pdf` so it can be linked directly.
+### 1. Make the four metrics navigable
+- Keep the current stats bar layout and styling.
+- Turn each metric into an accessible clickable control with subtle theme-matched hover and focus transitions.
+- Route each metric to its own dedicated detail page:
+  - `/proof/certificates`
+  - `/proof/papers`
+  - `/proof/dbf`
+  - `/proof/internships`
 
-### 2. Professional Milestones section (`src/components/MilestonesSection.tsx`)
-Add a new 5th milestone card (keeps the 2-column grid balanced — currently 4 cards, will become 6 if we add CSWA + keep symmetry; alternative: add 1 card for 5 total, leaving last row with one card).
+### 2. Build the certificates proof page
+- Add a dark aerospace-themed page with a clear heading and a responsive 9-card CSS grid.
+- Populate all nine certificate names and the exact verification IDs supplied.
+- Connect each “View PDF Certificate” button to its matching uploaded PDF in a new tab.
+- Include a prominent “Back to Home” control that returns to the homepage metrics area.
 
-Recommended: add CSWA as a new card with:
-- Icon: `Award` (lucide-react)
-- Title: "Certified SOLIDWORKS Associate (CSWA)"
-- Org: "Dassault Systèmes · SOLIDWORKS"
-- Duration: "Credential ID: C-HCNXBEU5PA"
-- Description: "Professional certification validating proficiency in 3D parametric modeling, assemblies, and engineering drawings using SOLIDWORKS."
-- URL: https://www.solidworks.com/certifications
-- `certificate: true` (shows "Certificate Obtained" badge)
-- `certificateUrl: "/certificates/CSWA-Certificate.pdf"` (shows "View Certificate" link)
+### 3. Build the remaining proof pages
+- Create matching pages for Papers, DBF, and Internships.
+- Each page will include its title, “Details coming soon,” and a “Back to Home” control.
+- Reuse one focused page shell to keep appearance and behavior consistent.
 
-### 3. Skills Section (`src/components/SkillsSection.tsx`)
-Add a small "Certifications" subsection below Engineering Specialties:
-- Heading "Certifications" matching the "Engineering Specialties" style
-- One badge-style pill: `CSWA — Certified SOLIDWORKS Associate` with link icon, opening the same PDF in a new tab
-- Same border/color tokens as existing specialty badges (`#4682B4`, `#001f3f`)
+### 4. Integrate and verify
+- Register all four routes before the catch-all route.
+- Preserve the user’s homepage position by linking Back to Home to the stats section.
+- Verify all four metric links, all nine PDF links, the return flow, and desktop/mobile layouts.
 
-No other changes. Palette, typography, and layout aesthetic preserved.
+### Technical details
+- React Router will handle page navigation.
+- Existing Shadcn Button components and semantic theme tokens will be used.
+- Uploaded PDFs will be stored through the project asset flow and referenced from the certificate cards.
+- No changes will be made outside the metrics bar, route registration, and new proof views.
