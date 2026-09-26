@@ -66,11 +66,12 @@ const metrics: {
   value: string;
   label: string;
   detail?: string;
+  href: string;
 }[] = [
-  { key: "certs", value: "9", label: "Professional SOLIDWORKS Certs" },
-  { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE" },
-  { key: "uav", value: "3 Years", label: "AIAA Design / Build / Fly", detail: "UAV Lead" },
-  { key: "internships", value: "2", label: "Aviation Industry Internships", detail: "BSCL & US-Bangla" },
+  { key: "certs", value: "9", label: "Professional SOLIDWORKS Certs", href: "/proof/certificates" },
+  { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE", href: "/proof/papers" },
+  { key: "uav", value: "3 Years", label: "AIAA Design / Build / Fly", detail: "UAV Lead", href: "/proof/dbf" },
+  { key: "internships", value: "2", label: "Aviation Industry Internships", detail: "BSCL & US-Bangla", href: "/proof/internships" },
 ];
 
 export function HeroSection() {
@@ -163,24 +164,28 @@ export function HeroSection() {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-2 border-t border-secondary md:grid-cols-4 lg:mt-12">
+        <div id="home-metrics" className="mt-10 grid scroll-mt-8 grid-cols-2 border-t border-secondary md:grid-cols-4 lg:mt-12">
           {metrics.map((metric, index) => {
             const cellClasses = `min-h-28 py-5 pr-4 text-left transition-colors hover:bg-secondary/60 focus:outline-none focus-visible:bg-secondary/60 ${index % 2 !== 0 ? "pl-5" : ""} ${index > 0 ? "md:border-l md:border-secondary md:pl-6" : ""} ${index === 2 ? "border-t border-secondary md:border-t-0" : ""} ${index === 3 ? "border-t border-secondary md:border-t-0" : ""}`;
 
             return (
-              <button
+              <Button
                 key={metric.key}
-                type="button"
-                onClick={() => setOpenMetric(metric.key)}
-                className={cellClasses}
+                asChild
+                variant="ghost"
+                className={`${cellClasses} h-auto min-w-0 justify-start whitespace-normal rounded-none`}
               >
-                <p className="font-display text-3xl font-bold text-foreground">{metric.value}</p>
-                <p className="mt-1 font-body text-[11px] font-medium uppercase leading-4 text-primary">
-                  {metric.label}
-                  <span className="ml-1 normal-case text-foreground">— view all</span>
-                </p>
-                {metric.detail && <p className="mt-1 font-body text-xs text-muted-foreground">{metric.detail}</p>}
-              </button>
+                <Link to={metric.href} aria-label={`View details for ${metric.label}`}>
+                  <span className="block w-full">
+                    <span className="block font-display text-3xl font-bold text-foreground">{metric.value}</span>
+                    <span className="mt-1 block font-body text-[11px] font-medium uppercase leading-4 text-primary">
+                      {metric.label}
+                      <span className="ml-1 normal-case text-foreground">— view proof</span>
+                    </span>
+                    {metric.detail && <span className="mt-1 block font-body text-xs text-muted-foreground">{metric.detail}</span>}
+                  </span>
+                </Link>
+              </Button>
             );
           })}
         </div>
