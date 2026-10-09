@@ -136,7 +136,7 @@ export function HeroSection() {
                 aria-label="View thesis: ANSYS Total Deformation simulation"
                 onClick={() => document.getElementById("thesis")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
               >
-                <div className="relative aspect-[3/2]">
+                <div className="relative aspect-[4/3] sm:aspect-[3/2]">
                   <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3 font-mono text-[10px] leading-5 sm:px-6">
                     <div>
                       <p className="text-foreground">TOTAL DEFORMATION</p>
@@ -144,7 +144,7 @@ export function HeroSection() {
                     </div>
                     <p className="text-primary">ANSYS MODAL · 196.55 Hz</p>
                   </div>
-                  <div className="absolute inset-x-0 bottom-14 top-16 flex items-center">
+                  <div className="absolute inset-x-0 bottom-14 top-20 flex items-center sm:top-16">
                     <img
                       src={totalDeformation}
                       alt="Dark-background presentation of the supplied ANSYS modal simulation at 196.55 Hz, showing the tubercled wing’s total deformation with displacement contours, scale, and orientation axes"
