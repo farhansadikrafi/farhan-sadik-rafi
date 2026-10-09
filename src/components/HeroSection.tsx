@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { ArrowRight, Download, ExternalLink, CheckCircle2, X, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
-import totalDeformation from "@/assets/total-deformation.asset.json";
+import totalDeformation from "@/assets/total-deformation-refined.jpg";
 
 // ---- EDIT YOUR REAL CONTENT HERE ----
 
@@ -130,29 +130,35 @@ export function HeroSection() {
           </div>
 
           <div className="animate-fade-in lg:pl-2" style={{ animationDelay: "160ms" }}>
-            <Button asChild variant="ghost" className="group relative block h-auto w-full overflow-hidden whitespace-normal rounded-none border border-secondary bg-secondary p-0 text-left hover:bg-secondary focus-visible:ring-primary">
+            <Button asChild variant="ghost" className="group relative block h-auto w-full overflow-hidden whitespace-normal rounded-none bg-transparent p-0 text-left hover:bg-transparent focus-visible:ring-primary">
               <Link
                 to="/#thesis"
                 aria-label="View thesis: ANSYS Total Deformation simulation"
                 onClick={() => document.getElementById("thesis")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
               >
                 <div className="relative aspect-[3/2]">
-                  <div className="absolute inset-x-0 top-0 z-10 bg-background/95 px-4 py-3 font-mono text-[10px] leading-5 text-foreground sm:px-6">
-                    <p>ANALYSIS: TOTAL DEFORMATION (ANSYS MODAL)</p>
-                    <p>MODEL: BIO-INSPIRED TUBERCLED WING · 196.55 Hz</p>
+                  <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3 font-mono text-[10px] leading-5 sm:px-6">
+                    <div>
+                      <p className="text-foreground">TOTAL DEFORMATION</p>
+                      <p className="text-muted-foreground">BIO-INSPIRED TUBERCLED WING</p>
+                    </div>
+                    <p className="text-primary">ANSYS MODAL · 196.55 Hz</p>
                   </div>
-                  <div className="absolute inset-x-0 bottom-12 top-16 flex items-center">
+                  <div className="absolute inset-x-0 bottom-14 top-16 flex items-center">
                     <img
-                      src={totalDeformation.url}
-                      alt="Original ANSYS modal simulation at 196.55 Hz showing the tubercled wing’s total deformation, with a red-to-blue displacement contour, scale, and orientation axes"
-                      width={964}
-                      height={439}
-                      className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+                      src={totalDeformation}
+                      alt="Dark-background presentation of the supplied ANSYS modal simulation at 196.55 Hz, showing the tubercled wing’s total deformation with displacement contours, scale, and orientation axes"
+                      width={1584}
+                      height={672}
+                      className="simulation-visual h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015]"
                     />
                   </div>
-                  <div className="absolute inset-x-0 bottom-0 z-10 flex min-h-12 items-center justify-between gap-3 border-t border-primary/30 bg-background/95 px-4 py-3 font-mono text-[10px] text-foreground sm:px-6">
-                    <span>TOTAL DEFORMATION STUDY (THESIS)</span>
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+                  <div className="absolute inset-x-0 bottom-0 z-10 flex min-h-12 items-center justify-between gap-3 px-4 py-3 font-mono text-[10px] sm:px-6">
+                    <span className="text-muted-foreground">AERO-STRUCTURAL RESEARCH</span>
+                    <span className="flex items-center gap-2 text-foreground">
+                      VIEW THESIS
+                      <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+                    </span>
                   </div>
                 </div>
               </Link>
