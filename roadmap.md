@@ -1,3 +1,4 @@
+- [x] Refine the simulation grading and annotation placement without changing its results; verify thesis navigation.
 - [x] Remove the separate homepage About Me section and its navigation entry.
 - [x] Replace the hero simulation with the original uploaded Total Deformation graphic.
 - [x] Link the image and both annotation overlays to the homepage thesis section.
