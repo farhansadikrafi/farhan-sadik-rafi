@@ -1,63 +1,8 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogClose,
-} from "@/components/ui/dialog";
-import { ArrowRight, Download, ExternalLink, CheckCircle2, X, FileText } from "lucide-react";
+import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
-import totalDeformation from "@/assets/total-deformation-refined.jpg";
-
-// ---- EDIT YOUR REAL CONTENT HERE ----
-
-const certifications = [
-  { name: "SOLIDWORKS Associate (CSWA)", track: "Mechanical Design" },
-  { name: "CSWA", track: "Additive Manufacturing" },
-  { name: "CSWA", track: "Sustainability Associate" },
-  { name: "CSWA", track: "Electrical Design Associate" },
-  { name: "SOLIDWORKS xDesign Associate", track: "Cloud CAD" },
-  { name: "SOLIDWORKS xShape Associate", track: "Subdivision Modeling" },
-  { name: "SOLIDWORKS xMold Associate", track: "Mold Design" },
-  { name: "DraftSight Associate - 2D Design and Drafting", track: "2D CAD Specialist" },
-  { name: "SOLIDWORKS Simulation", track: "FEA Specialist" },
-];
-
-const publications = [
-  {
-    title: "Paper title 1 — replace with real title",
-    venue: "AIAA SciTech, Sydney",
-    year: "2024",
-    href: "/papers/paper-1.pdf",
-  },
-  {
-    title: "Paper title 2 — replace with real title",
-    venue: "ICMERE, CUET",
-    year: "2023",
-    href: "/papers/paper-2.pdf",
-  },
-];
-
-const uavLeadHighlights = [
-  "Led a 3-year student team through AIAA Design/Build/Fly cycles",
-  "Owned aero-structural sizing, CAD, and FEA validation for each aircraft",
-  "Coordinated manufacturing, flight testing, and competition scoring",
-];
-
-const internships = [
-  {
-    company: "Bangladesh Space Research and Remote Sensing Organization (BSCL)",
-    role: "Intern — replace with real role/dates",
-  },
-  {
-    company: "US-Bangla Airlines",
-    role: "Intern — replace with real role/dates",
-  },
-];
-
-// --------------------------------------
+import bioflowConcept from "@/assets/wing-bioflow-concept.jpg";
+import totalDeformation from "@/assets/total-deformation.asset.json";
 
 type MetricKey = "certs" | "papers" | "uav" | "internships";
 
@@ -68,14 +13,13 @@ const metrics: {
   detail?: string;
   href: string;
 }[] = [
-  { key: "certs", value: "9", label: "Professional SOLIDWORKS Certs", href: "/proof/certificates" },
-  { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE", href: "/proof/papers" },
-  { key: "uav", value: "3 Years", label: "AIAA Design / Build / Fly", detail: "UAV Lead", href: "/proof/dbf" },
-  { key: "internships", value: "2", label: "Aviation Industry Internships", detail: "BSCL & US-Bangla", href: "/proof/internships" },
+  { key: "certs", value: "9", label: "Professional SOLIDWORKS Certifications", href: "/#milestone-certificates" },
+  { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE", href: "/#milestone-papers" },
+  { key: "uav", value: "3 Years", label: "AIAA Design / Build / Fly", detail: "UAV Lead", href: "/#milestone-dbf" },
+  { key: "internships", value: "2", label: "Aviation Industry Internships", detail: "BSCL & US-Bangla", href: "/#milestone-internships" },
 ];
 
 export function HeroSection() {
-  const [openMetric, setOpenMetric] = useState<MetricKey | null>(null);
 
   return (
     <section className="hero-academic relative min-h-screen overflow-hidden bg-background selection:bg-primary selection:text-primary-foreground">
@@ -133,23 +77,23 @@ export function HeroSection() {
             <Button asChild variant="ghost" className="group relative block h-auto w-full overflow-hidden whitespace-normal rounded-none bg-transparent p-0 text-left hover:bg-transparent focus-visible:ring-primary">
               <Link
                 to="/#thesis"
-                aria-label="View thesis: ANSYS Total Deformation simulation"
+                aria-label="View thesis: conceptual bio-inspired wing airflow"
                 onClick={() => document.getElementById("thesis")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
               >
                 <div className="relative aspect-[4/3] sm:aspect-[3/2]">
                   <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3 font-mono text-[10px] leading-5 sm:px-6">
                     <div>
-                      <p className="text-foreground">TOTAL DEFORMATION</p>
+                      <p className="text-foreground">BIO-INSPIRED AIRFLOW</p>
                       <p className="text-muted-foreground">BIO-INSPIRED TUBERCLED WING</p>
                     </div>
-                    <p className="text-primary">ANSYS MODAL · 196.55 Hz</p>
+                    <p className="text-primary">CONCEPTUAL VISUALIZATION</p>
                   </div>
-                  <div className="absolute inset-x-0 bottom-14 top-20 flex items-center sm:top-16">
+                  <div className="absolute inset-x-0 bottom-12 top-20 flex items-center sm:top-16">
                     <img
-                      src={totalDeformation}
-                      alt="Dark-background presentation of the supplied ANSYS modal simulation at 196.55 Hz, showing the tubercled wing’s total deformation with displacement contours, scale, and orientation axes"
-                      width={1584}
-                      height={672}
+                      src={bioflowConcept}
+                      alt="Conceptual 3D illustration of airflow over a whale-inspired tubercled wing; not measured simulation data"
+                      width={1536}
+                      height={1024}
                       className="simulation-visual h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015]"
                     />
                   </div>
@@ -162,6 +106,11 @@ export function HeroSection() {
                   </div>
                 </div>
               </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm" className="mt-2 rounded-sm font-mono text-[10px] text-muted-foreground hover:text-foreground">
+              <a href={totalDeformation.url} target="_blank" rel="noopener noreferrer">
+                Original Total Deformation evidence <ExternalLink className="h-3 w-3" />
+              </a>
             </Button>
           </div>
         </div>
@@ -177,7 +126,7 @@ export function HeroSection() {
                 variant="ghost"
                 className={`${cellClasses} h-auto min-w-0 justify-start whitespace-normal rounded-none`}
               >
-                <Link to={metric.href} aria-label={`View details for ${metric.label}`}>
+                <Link to={metric.href} onClick={() => document.getElementById(metric.href.split("#")[1])?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })} aria-label={`View details for ${metric.label}`}>
                   <span className="block w-full">
                     <span className="block font-display text-3xl font-bold text-foreground">{metric.value}</span>
                     <span className="mt-1 block font-body text-[11px] font-medium uppercase leading-4 text-primary">
@@ -193,109 +142,6 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* 9 Certifications modal */}
-      <Dialog open={openMetric === "certs"} onOpenChange={(o) => setOpenMetric(o ? "certs" : null)}>
-        <DialogContent className="max-w-lg rounded-sm border-secondary bg-background text-foreground backdrop-blur-xl">
-          <DialogHeader>
-            <DialogTitle className="font-display text-lg font-semibold text-foreground">
-              SOLIDWORKS Certifications (9)
-            </DialogTitle>
-          </DialogHeader>
-          <ul className="mt-2 divide-y divide-secondary">
-            {certifications.map((cert) => (
-              <li key={cert.name + cert.track} className="flex items-start gap-3 py-3">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-                <div>
-                  <p className="font-body text-sm font-medium text-foreground">{cert.name}</p>
-                  <p className="font-body text-xs text-muted-foreground">{cert.track}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <DialogClose className="absolute right-4 top-4 rounded-sm text-muted-foreground transition hover:text-foreground">
-            <X className="h-4 w-4" />
-          </DialogClose>
-        </DialogContent>
-      </Dialog>
-
-      {/* Publications modal */}
-      <Dialog open={openMetric === "papers"} onOpenChange={(o) => setOpenMetric(o ? "papers" : null)}>
-        <DialogContent className="max-w-lg rounded-sm border-secondary bg-background text-foreground backdrop-blur-xl">
-          <DialogHeader>
-            <DialogTitle className="font-display text-lg font-semibold text-foreground">
-              Published Conference Papers (2)
-            </DialogTitle>
-          </DialogHeader>
-          <ul className="mt-2 divide-y divide-secondary">
-            {publications.map((pub) => (
-              <li key={pub.title} className="py-3">
-                <a
-                  href={pub.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-start gap-3 hover:opacity-80"
-                >
-                  <FileText className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-                  <div>
-                    <p className="font-body text-sm font-medium text-foreground">{pub.title}</p>
-                    <p className="font-body text-xs text-muted-foreground">{pub.venue} · {pub.year}</p>
-                  </div>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <DialogClose className="absolute right-4 top-4 rounded-sm text-muted-foreground transition hover:text-foreground">
-            <X className="h-4 w-4" />
-          </DialogClose>
-        </DialogContent>
-      </Dialog>
-
-      {/* UAV Lead modal */}
-      <Dialog open={openMetric === "uav"} onOpenChange={(o) => setOpenMetric(o ? "uav" : null)}>
-        <DialogContent className="max-w-lg rounded-sm border-secondary bg-background text-foreground backdrop-blur-xl">
-          <DialogHeader>
-            <DialogTitle className="font-display text-lg font-semibold text-foreground">
-              AIAA Design / Build / Fly — UAV Lead (3 Years)
-            </DialogTitle>
-          </DialogHeader>
-          <ul className="mt-2 space-y-3">
-            {uavLeadHighlights.map((point) => (
-              <li key={point} className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-                <p className="font-body text-sm text-foreground">{point}</p>
-              </li>
-            ))}
-          </ul>
-          <DialogClose className="absolute right-4 top-4 rounded-sm text-muted-foreground transition hover:text-foreground">
-            <X className="h-4 w-4" />
-          </DialogClose>
-        </DialogContent>
-      </Dialog>
-
-      {/* Internships modal */}
-      <Dialog open={openMetric === "internships"} onOpenChange={(o) => setOpenMetric(o ? "internships" : null)}>
-        <DialogContent className="max-w-lg rounded-sm border-secondary bg-background text-foreground backdrop-blur-xl">
-          <DialogHeader>
-            <DialogTitle className="font-display text-lg font-semibold text-foreground">
-              Aviation Industry Internships (2)
-            </DialogTitle>
-          </DialogHeader>
-          <ul className="mt-2 divide-y divide-secondary">
-            {internships.map((intern) => (
-              <li key={intern.company} className="flex items-start gap-3 py-3">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
-                <div>
-                  <p className="font-body text-sm font-medium text-foreground">{intern.company}</p>
-                  <p className="font-body text-xs text-muted-foreground">{intern.role}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <DialogClose className="absolute right-4 top-4 rounded-sm text-muted-foreground transition hover:text-foreground">
-            <X className="h-4 w-4" />
-          </DialogClose>
-        </DialogContent>
-      </Dialog>
     </section>
   );
 }
