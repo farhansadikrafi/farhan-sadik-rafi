@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import { ArrowRight, Download, ExternalLink, CheckCircle2, X, FileText } from "lucide-react";
 import { Link } from "react-router-dom";
-import wingCfdAnalysis from "@/assets/wing-cfd-analysis.jpg";
+import totalDeformation from "@/assets/total-deformation.asset.json";
 
 // ---- EDIT YOUR REAL CONTENT HERE ----
 
@@ -76,7 +76,6 @@ const metrics: {
 
 export function HeroSection() {
   const [openMetric, setOpenMetric] = useState<MetricKey | null>(null);
-  const [thesisImgFailed, setThesisImgFailed] = useState(false);
 
   return (
     <section className="hero-academic relative min-h-screen overflow-hidden bg-background selection:bg-primary selection:text-primary-foreground">
@@ -131,36 +130,33 @@ export function HeroSection() {
           </div>
 
           <div className="animate-fade-in lg:pl-2" style={{ animationDelay: "160ms" }}>
-            <div className="group relative aspect-[3/2] overflow-hidden border border-secondary bg-secondary">
-              {!thesisImgFailed ? (
-                <img
-                  src="/thesis-cfd.png"
-                  alt="ANSYS CFD pressure contour and streamline study from undergraduate thesis, comparing tubercled and conventional wing designs"
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                  onError={() => setThesisImgFailed(true)}
-                />
-              ) : (
-                <img
-                  src={wingCfdAnalysis}
-                  alt="Computational fluid dynamics pressure and airflow analysis across an aircraft wing"
-                  width={1536}
-                  height={1024}
-                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                />
-              )}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-background/20" />
-              <div className="pointer-events-none absolute inset-5 border border-primary/30 sm:inset-7" />
-
-              <div className="absolute left-8 top-8 font-mono text-[10px] leading-5 text-foreground/75 sm:left-10 sm:top-10">
-                <p>ANALYSIS: EXTERNAL AERODYNAMICS (ANSYS FLUENT)</p>
-                <p>MODEL: BIO-INSPIRED TUBERCLED &amp; CONVENTIONAL WING</p>
-              </div>
-
-              <div className="absolute bottom-8 left-8 right-8 flex items-end justify-between border-t border-primary/30 pt-3 font-mono text-[10px] text-foreground/75 sm:bottom-10 sm:left-10 sm:right-10">
-                <span>PRESSURE CONTOUR &amp; STREAMLINE STUDY (THESIS)</span>
-                <span className="hidden sm:inline">CFD CASE 01</span>
-              </div>
-            </div>
+            <Button asChild variant="ghost" className="group relative block h-auto w-full overflow-hidden whitespace-normal rounded-none border border-secondary bg-secondary p-0 text-left hover:bg-secondary focus-visible:ring-primary">
+              <Link
+                to="/#thesis"
+                aria-label="View thesis: ANSYS Total Deformation simulation"
+                onClick={() => document.getElementById("thesis")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+              >
+                <div className="relative aspect-[3/2]">
+                  <div className="absolute inset-x-0 top-0 z-10 bg-background/95 px-4 py-3 font-mono text-[10px] leading-5 text-foreground sm:px-6">
+                    <p>ANALYSIS: TOTAL DEFORMATION (ANSYS MODAL)</p>
+                    <p>MODEL: BIO-INSPIRED TUBERCLED WING · 196.55 Hz</p>
+                  </div>
+                  <div className="absolute inset-x-0 bottom-12 top-16 flex items-center">
+                    <img
+                      src={totalDeformation.url}
+                      alt="Original ANSYS modal simulation at 196.55 Hz showing the tubercled wing’s total deformation, with a red-to-blue displacement contour, scale, and orientation axes"
+                      width={964}
+                      height={439}
+                      className="h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015]"
+                    />
+                  </div>
+                  <div className="absolute inset-x-0 bottom-0 z-10 flex min-h-12 items-center justify-between gap-3 border-t border-primary/30 bg-background/95 px-4 py-3 font-mono text-[10px] text-foreground sm:px-6">
+                    <span>TOTAL DEFORMATION STUDY (THESIS)</span>
+                    <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </div>
+              </Link>
+            </Button>
           </div>
         </div>
 
