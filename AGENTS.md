@@ -4,3 +4,4 @@
 - Store uploaded binary portfolio assets through Lovable Assets and commit only their pointer JSON files; this keeps the source lightweight.
 - Share certificate metadata through `src/lib/certificates.ts` across homepage milestones and proof pages; this prevents credential names, IDs and document links drifting apart.
 - Homepage metric links target stable detail anchors inside Professional Milestones; this keeps evidence reachable directly without leaving the homepage.
+- Keep the wing animation in an isolated Three.js presentation using the supplied deformation image and illustrative chordwise flow; this preserves the reference geometry and avoids inventing a CAD mesh or scientific results.
