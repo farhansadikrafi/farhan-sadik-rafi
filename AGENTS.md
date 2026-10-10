@@ -2,3 +2,5 @@
 
 - Keep evidence destinations under `/proof/*` and reuse `ProofPageShell`; this preserves a consistent return flow and visual system.
 - Store uploaded binary portfolio assets through Lovable Assets and commit only their pointer JSON files; this keeps the source lightweight.
+- Share certificate metadata through `src/lib/certificates.ts` across homepage milestones and proof pages; this prevents credential names, IDs and document links drifting apart.
+- Homepage metric links target stable detail anchors inside Professional Milestones; this keeps evidence reachable directly without leaving the homepage.

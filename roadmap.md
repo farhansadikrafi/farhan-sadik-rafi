@@ -1,5 +1,5 @@
 - [ ] Link all homepage metrics to matching Professional Milestones anchors and display all nine certificates.
-- [ ] Link both published papers to verified documents (needs matching paper PDFs or confirmed URLs).
+- [ ] Retain the linked AIAA paper and a clean second-paper placeholder, as requested.
 - [ ] Refine the wing presentation with a clearly labeled conceptual bio-inspired airflow visual and retain the original deformation evidence.
 - [x] Refine the simulation grading and annotation placement without changing its results; verify thesis navigation.
 - [x] Remove the separate homepage About Me section and its navigation entry.
