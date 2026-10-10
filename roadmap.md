@@ -1,6 +1,6 @@
-- [ ] Link all homepage metrics to matching Professional Milestones anchors and display all nine certificates.
-- [ ] Retain the linked AIAA paper and a clean second-paper placeholder, as requested.
-- [ ] Refine the wing presentation with a clearly labeled conceptual bio-inspired airflow visual and retain the original deformation evidence.
+- [x] Link all homepage metrics to matching Professional Milestones anchors and display all nine certificates (all PDFs return valid documents).
+- [x] Retain the linked AIAA paper and a clean second-paper placeholder, as requested (publisher link configured; automated publisher access blocked).
+- [x] Refine the wing presentation with clearly labeled illustrative airflow and retain the original static and modal deformation evidence; verify thesis navigation.
 - [x] Refine the simulation grading and annotation placement without changing its results; verify thesis navigation.
 - [x] Remove the separate homepage About Me section and its navigation entry.
 - [x] Replace the hero simulation with the original uploaded Total Deformation graphic.
