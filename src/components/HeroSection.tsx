@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
-import bioflowConcept from "@/assets/wing-aerostructural-presentation.jpg";
+import { AnimatedWingVisual } from "@/components/AnimatedWingVisual";
 import totalDeformation from "@/assets/total-deformation.asset.json";
 import staticDeformation from "@/assets/simulations/static-total-deformation.asset.json";
 
@@ -85,18 +85,12 @@ export function HeroSection() {
                   <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3 font-mono text-[10px] leading-5 sm:px-6">
                     <div>
                       <p className="text-foreground">BIO-INSPIRED WING</p>
-                      <p className="text-muted-foreground">AIRFLOW + TOTAL DEFORMATION</p>
+                      <p className="text-muted-foreground">CHORDWISE AIRFLOW + TOTAL DEFORMATION</p>
                     </div>
                     <p className="text-primary">ENHANCED VIEW · ILLUSTRATIVE FLOW</p>
                   </div>
                   <div className="absolute inset-x-0 bottom-12 top-20 flex items-center sm:top-16">
-                    <img
-                      src={bioflowConcept}
-                      alt="Enhanced presentation based on the supplied static structural tubercled wing, with deformation colors and illustrative airflow; original simulation evidence linked below"
-                      width={1536}
-                      height={1024}
-                      className="simulation-visual h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.015]"
-                    />
+                    <AnimatedWingVisual />
                   </div>
                   <div className="absolute inset-x-0 bottom-0 z-10 flex min-h-12 items-center justify-between gap-3 px-4 py-3 font-mono text-[10px] sm:px-6">
                     <span className="text-muted-foreground">AERO-STRUCTURAL RESEARCH</span>
