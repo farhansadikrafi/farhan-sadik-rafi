@@ -12,10 +12,10 @@
     --background: 212 63% 7%;
     --foreground: 211 38% 94%;
 
-    --card: 220 20% 8%;
+    --card: 212 58% 11%;
     --card-foreground: 210 15% 92%;
 
-    --popover: 220 20% 8%;
+    --popover: 212 58% 11%;
     --popover-foreground: 210 15% 92%;
 
     /* Aerospace Blue Primary */
@@ -97,9 +97,17 @@
   }
 
   .animated-wing {
-    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent),
-      linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent),
+      linear-gradient(to bottom, transparent, black 8%, black 92%, transparent);
     mask-composite: intersect;
+  }
+
+  .contact-scene {
+    background: radial-gradient(ellipse at 50% 30%, hsl(var(--secondary) / 0.35), hsl(var(--background)) 70%);
+  }
+
+  .contact-vignette {
+    background: radial-gradient(ellipse at center, transparent 30%, hsl(var(--background) / 0.5) 100%);
   }
 
   .animated-wing canvas {
