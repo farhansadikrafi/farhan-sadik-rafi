@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { AnimatedWingVisual } from "@/components/AnimatedWingVisual";
 import totalDeformation from "@/assets/total-deformation.asset.json";
 import staticDeformation from "@/assets/simulations/static-total-deformation.asset.json";
+import modalDeformation from "@/assets/simulations/modal-17841.asset.json";
 
 type MetricKey = "certs" | "papers" | "uav" | "internships";
 
@@ -76,31 +77,25 @@ export function HeroSection() {
 
           <div className="animate-fade-in lg:pl-2" style={{ animationDelay: "160ms" }}>
             <Button asChild variant="ghost" className="group relative block h-auto w-full overflow-hidden whitespace-normal rounded-none bg-transparent p-0 text-left hover:bg-transparent focus-visible:ring-primary">
-              <Link
-                to="/#thesis"
-                aria-label="View Thesis and Featured Work: bio-inspired wing"
-                onClick={() => document.getElementById("thesis")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+              <a
+                href="/thesis/Farhan_Thesis_2025.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open full thesis PDF: bio-inspired modal wing"
               >
                 <div className="relative aspect-[4/3] sm:aspect-[3/2]">
-                  <div className="absolute inset-x-0 top-0 z-10 flex flex-wrap items-start justify-between gap-x-4 gap-y-1 px-4 py-3 font-mono text-[10px] leading-5 sm:px-6">
-                    <div>
-                      <p className="text-foreground">BIO-INSPIRED WING</p>
-                      <p className="text-muted-foreground">CHORDWISE AIRFLOW + TOTAL DEFORMATION</p>
-                    </div>
-                    <p className="text-primary">ENHANCED VIEW · ILLUSTRATIVE FLOW</p>
-                  </div>
-                  <div className="absolute inset-x-0 bottom-12 top-20 flex items-center sm:top-16">
+                  <div className="absolute inset-x-0 bottom-12 top-0 flex items-center">
                     <AnimatedWingVisual />
                   </div>
                   <div className="absolute inset-x-0 bottom-0 z-10 flex min-h-12 items-center justify-between gap-3 px-4 py-3 font-mono text-[10px] sm:px-6">
-                    <span className="text-muted-foreground">AERO-STRUCTURAL RESEARCH</span>
+                    <span className="text-muted-foreground">MODAL WING · ILLUSTRATIVE FLOW</span>
                     <span className="flex items-center gap-2 text-foreground">
-                      VIEW THESIS
+                      OPEN FULL THESIS
                       <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
                     </span>
                   </div>
                 </div>
-              </Link>
+              </a>
             </Button>
             <div className="mt-2 flex flex-wrap gap-1">
             <Button asChild variant="ghost" size="sm" className="rounded-sm font-mono text-[10px] text-muted-foreground hover:text-foreground">
@@ -109,8 +104,13 @@ export function HeroSection() {
               </a>
             </Button>
             <Button asChild variant="ghost" size="sm" className="rounded-sm font-mono text-[10px] text-muted-foreground hover:text-foreground">
-              <a href={totalDeformation.url} target="_blank" rel="noopener noreferrer">
+              <a href={modalDeformation.url} target="_blank" rel="noopener noreferrer">
                 Original Modal Deformation <ExternalLink className="h-3 w-3" />
+              </a>
+            </Button>
+            <Button asChild variant="ghost" size="sm" className="rounded-sm font-mono text-[10px] text-muted-foreground hover:text-foreground">
+              <a href={totalDeformation.url} target="_blank" rel="noopener noreferrer">
+                Previous Modal Study <ExternalLink className="h-3 w-3" />
               </a>
             </Button>
             </div>
