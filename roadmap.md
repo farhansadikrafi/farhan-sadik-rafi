@@ -1,4 +1,4 @@
-- [ ] Animate perpendicular airflow over the supplied wing presentation, preserving thesis and metric links; verify rendering and motion.
+- [ ] Refine the new undulating modal wing presentation, animate illustrative airflow, and open the full thesis PDF directly; verify rendering, motion, and unchanged metric links.
 - [x] Link all homepage metrics to matching Professional Milestones anchors and display all nine certificates (all PDFs return valid documents).
 - [x] Retain the linked AIAA paper and a clean second-paper placeholder, as requested (publisher link configured; automated publisher access blocked).
 - [x] Refine the wing presentation with clearly labeled illustrative airflow and retain the original static and modal deformation evidence; verify thesis navigation.
