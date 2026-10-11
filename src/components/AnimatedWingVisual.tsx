@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import wing from "@/assets/wing-deformation-animation-base.jpg";
+import wing from "@/assets/wing-modal-premium.jpg";
 
-/** The supplied deformation presentation remains unchanged; flow is illustrative. */
+/** Artistic modal presentation from the supplied reference; flow is illustrative. */
 export function AnimatedWingVisual() {
   const host = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
@@ -26,6 +26,7 @@ export function AnimatedWingVisual() {
     camera.position.z = 5;
     const group = new THREE.Group();
     scene.add(group);
+    let disposed = false;
     const texture = new THREE.TextureLoader().load(wing, () => {
       if (!disposed) setReady(true);
     });
@@ -43,10 +44,10 @@ export function AnimatedWingVisual() {
     const point = (x: number, y: number, z: number) => new THREE.Vector3((x - 0.5) * 3, (0.5 - y) * 2, z);
     const streams = Array.from({ length: 17 }, (_, index) => {
       const span = (index + 0.5) / 17;
-      const lx = 0.15 + 0.52 * span;
-      const ly = 0.54 - 0.20 * span - 0.013 * Math.sin(span * Math.PI * 10);
-      const tx = 0.26 + 0.64 * span;
-      const ty = 0.66 - 0.105 * span;
+      const lx = 0.10 + 0.54 * span;
+      const ly = 0.58 - 0.40 * span - 0.026 * Math.sin(span * Math.PI * 10);
+      const tx = 0.295 + 0.61 * span;
+      const ty = 0.81 - 0.37 * span;
       const dx = tx - lx;
       const dy = ty - ly;
       const curve = new THREE.CatmullRomCurve3([
@@ -68,9 +69,10 @@ export function AnimatedWingVisual() {
       group.add(track, pulse);
       return { curve, positions, geometry, phase: index * 0.137 };
     });
-    let disposed = false;
     let frame = 0;
     let visible = true;
+    let elapsed = 0;
+    let previous = 0;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const resize = () => {
       const width = container.clientWidth;
@@ -93,8 +95,13 @@ export function AnimatedWingVisual() {
     const render = (time: number) => {
       if (disposed) return;
       frame = requestAnimationFrame(render);
+      const delta = Math.min((time - previous) / 1000, 0.05);
+      previous = time;
       if (!visible || document.hidden) return;
-      const seconds = reduced.matches ? 0 : time / 1000;
+      if (!reduced.matches) elapsed += delta;
+      const seconds = reduced.matches ? 0 : elapsed;
+      group.rotation.y = reduced.matches ? 0 : Math.sin(seconds * 0.35) * 0.025;
+      group.rotation.x = reduced.matches ? 0 : Math.sin(seconds * 0.28) * 0.012;
       streams.forEach(({ curve, positions, geometry, phase }) => {
         const progress = (seconds * 0.19 + phase) % 1;
         for (let i = 0; i < 24; i++) {
@@ -126,8 +133,8 @@ export function AnimatedWingVisual() {
   }, []);
 
   return (
-    <div ref={host} className="animated-wing simulation-visual relative h-full w-full" role="img" aria-label="Supplied bio-inspired wing deformation presentation with continuously animated illustrative chordwise airflow, perpendicular to the wing span">
-      {!ready && <img src={wing} alt="Bio-inspired wing with original deformation contours" className="absolute inset-0 h-full w-full object-contain" />}
+    <div ref={host} className="animated-wing relative h-full w-full" role="img" aria-label="Illustrative 3D undulating modal wing, blue-to-red deformation contour based on the supplied 0 to 1.7841 range, with continuous chordwise airflow">
+      {!ready && <img src={wing} alt="Undulating modal wing presentation based on the supplied deformation reference" className="absolute inset-0 h-full w-full object-contain" />}
     </div>
   );
 }

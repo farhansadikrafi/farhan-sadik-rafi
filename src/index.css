@@ -96,6 +96,12 @@
     mask-composite: intersect;
   }
 
+  .animated-wing {
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent),
+      linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+    mask-composite: intersect;
+  }
+
   .animated-wing canvas {
     position: absolute;
     inset: 0;
