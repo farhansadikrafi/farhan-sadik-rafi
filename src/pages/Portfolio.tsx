@@ -98,16 +98,16 @@ export default function Portfolio() {
     }
   }, []);
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-background">
       <Navbar />
       
       {/* Hero Header */}
-      <div className="pt-24 pb-12 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
+      <div className="pt-24 pb-12 bg-gradient-to-b from-background via-secondary to-background">
         <div className="max-w-6xl mx-auto px-6 lg:px-8 text-center">
-          <h1 className="text-4xl lg:text-5xl font-bold text-white mb-4">
-            My <span className="bg-gradient-to-r from-sky-400 to-teal-400 bg-clip-text text-transparent">Portfolio</span>
+          <h1 className="text-4xl lg:text-5xl font-bold text-foreground mb-4">
+            My <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Portfolio</span>
           </h1>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             Explore my research contributions and engineering projects in aerospace technology
           </p>
         </div>
@@ -116,44 +116,44 @@ export default function Portfolio() {
       {/* Featured Research Section */}
       <section id="featured-research" className="py-16 relative scroll-mt-24">
         {/* Distinctive background */}
-        <div className="absolute inset-0 bg-slate-800/50"></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-sky-500/5 via-transparent to-teal-500/5"></div>
+        <div className="absolute inset-0 bg-secondary/50"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-accent/5"></div>
         
         <div className="relative max-w-6xl mx-auto px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
               Featured Research
             </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
-            <p className="text-slate-400 mt-4 max-w-xl mx-auto">
+            <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full"></div>
+            <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
               Undergraduate thesis and published research contributions to the aerospace field
             </p>
           </div>
 
           {/* Featured Thesis Card */}
-          <Card className="group bg-slate-900/90 border-2 border-teal-500/30 hover:border-teal-400/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-[0_0_30px_rgba(20,184,166,0.15)] hover:shadow-[0_0_50px_rgba(20,184,166,0.25)]">
-            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-teal-500/20 via-sky-500/20 to-teal-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-400 via-sky-400 to-teal-400"></div>
+          <Card className="group bg-background/90 border-2 border-accent/30 hover:border-accent/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-aerospace shadow-aerospace">
+            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-accent/20 via-primary/20 to-accent/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-accent via-primary to-accent"></div>
 
             <CardHeader className="pb-4 relative">
               <div className="flex flex-wrap items-center gap-3 mb-4">
-                <div className="flex items-center gap-2 text-teal-400 text-sm">
+                <div className="flex items-center gap-2 text-accent text-sm">
                   <Calendar className="w-4 h-4" />
                   <span>{featuredThesis.date}</span>
                 </div>
-                <Badge className="bg-gradient-to-r from-teal-600 to-sky-600 text-white border-none flex items-center gap-1.5 px-3 py-1">
+                <Badge className="bg-gradient-to-r from-accent to-primary text-foreground border-none flex items-center gap-1.5 px-3 py-1">
                   <GraduationCap className="w-3.5 h-3.5" />
                   {featuredThesis.badge}
                 </Badge>
               </div>
-              <CardTitle className="text-white text-xl lg:text-2xl leading-tight group-hover:text-teal-300 transition-colors font-semibold">
+              <CardTitle className="text-foreground text-xl lg:text-2xl leading-tight group-hover:text-accent transition-colors font-semibold">
                 {featuredThesis.title}
               </CardTitle>
             </CardHeader>
 
             <CardContent className="relative">
-              <CardDescription className="text-slate-300 leading-relaxed mb-6 text-sm lg:text-base">
+              <CardDescription className="text-muted-foreground leading-relaxed mb-6 text-sm lg:text-base">
                 {featuredThesis.abstract}
               </CardDescription>
 
@@ -162,7 +162,7 @@ export default function Portfolio() {
                   <Badge
                     key={h}
                     variant="outline"
-                    className="text-xs border-teal-500/40 text-teal-200 bg-teal-500/5"
+                    className="text-xs border-accent/40 text-accent bg-accent/5"
                   >
                     {h}
                   </Badge>
@@ -172,7 +172,7 @@ export default function Portfolio() {
               <div className="flex justify-center">
                 <Button
                   asChild
-                  className="bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 text-white shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 transition-all duration-300"
+                  className="bg-gradient-to-r from-accent to-primary hover:from-accent hover:to-primary text-foreground shadow-aerospace transition-all duration-300"
                 >
                   <a href={featuredThesis.pdfUrl} target="_blank" rel="noopener noreferrer">
                     <FileText className="w-4 h-4 mr-2" />
@@ -185,38 +185,38 @@ export default function Portfolio() {
           </Card>
 
           {/* Featured Research Card - Premium Styling */}
-          <Card className="group bg-slate-900/90 border-2 border-sky-500/30 hover:border-sky-400/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-[0_0_30px_rgba(14,165,233,0.15)] hover:shadow-[0_0_50px_rgba(14,165,233,0.25)]">
+          <Card className="group bg-background/90 border-2 border-primary/30 hover:border-primary/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-aerospace shadow-aerospace">
             {/* Animated glowing border effect */}
-            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-sky-500/20 via-teal-500/20 to-sky-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
             
             {/* Gradient accent border on top */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-sky-400 via-teal-400 to-sky-400"></div>
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary"></div>
             
             <CardHeader className="pb-4 relative">
               <div className="flex flex-wrap items-center gap-3 mb-4">
-                <div className="flex items-center gap-2 text-sky-400 text-sm">
+                <div className="flex items-center gap-2 text-primary text-sm">
                   <Calendar className="w-4 h-4" />
                   <span>{featuredResearch.publishedDate}</span>
                 </div>
-                <Badge className="bg-gradient-to-r from-sky-600 to-teal-600 text-white border-none flex items-center gap-1.5 px-3 py-1">
+                <Badge className="bg-gradient-to-r from-primary to-accent text-foreground border-none flex items-center gap-1.5 px-3 py-1">
                   <Award className="w-3.5 h-3.5" />
                   {featuredResearch.conference}
                 </Badge>
               </div>
-              <CardTitle className="text-white text-xl lg:text-2xl leading-tight group-hover:text-sky-400 transition-colors font-semibold">
+              <CardTitle className="text-foreground text-xl lg:text-2xl leading-tight group-hover:text-primary transition-colors font-semibold">
                 {featuredResearch.title}
               </CardTitle>
             </CardHeader>
             
             <CardContent className="relative">
-              <CardDescription className="text-slate-300 leading-relaxed mb-6 text-sm lg:text-base">
+              <CardDescription className="text-muted-foreground leading-relaxed mb-6 text-sm lg:text-base">
                 {featuredResearch.abstract}
               </CardDescription>
               
               <div className="flex justify-center">
                 <Button 
                   asChild
-                  className="bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white group/btn shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-all duration-300"
+                  className="bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground group/btn shadow-aerospace transition-all duration-300"
                 >
                   <a href={featuredResearch.paperUrl} target="_blank" rel="noopener noreferrer">
                     <FileText className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
@@ -233,16 +233,16 @@ export default function Portfolio() {
 
       {/* Professional Experience Section */}
       <section id="experience" className="py-16 relative scroll-mt-24">
-        <div className="absolute inset-0 bg-slate-900"></div>
-        <div className="absolute inset-0 bg-gradient-to-r from-teal-500/5 via-transparent to-sky-500/5"></div>
+        <div className="absolute inset-0 bg-background"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5"></div>
 
         <div className="relative max-w-6xl mx-auto px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
               Professional Experience
             </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
-            <p className="text-slate-400 mt-4 max-w-xl mx-auto">
+            <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full"></div>
+            <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
               Hands-on industry exposure in aviation and space technology
             </p>
           </div>
@@ -251,27 +251,27 @@ export default function Portfolio() {
             {experiences.map((exp, idx) => {
               const isSky = exp.accent === "sky";
               const borderClass = isSky
-                ? "border-sky-500/30 hover:border-sky-400/60 shadow-[0_0_30px_rgba(14,165,233,0.15)] hover:shadow-[0_0_50px_rgba(14,165,233,0.25)]"
-                : "border-teal-500/30 hover:border-teal-400/60 shadow-[0_0_30px_rgba(20,184,166,0.15)] hover:shadow-[0_0_50px_rgba(20,184,166,0.25)]";
+                ? "border-primary/30 hover:border-primary/60 shadow-aerospace shadow-aerospace"
+                : "border-accent/30 hover:border-accent/60 shadow-aerospace shadow-aerospace";
               const stripClass = isSky
-                ? "bg-gradient-to-r from-sky-400 via-teal-400 to-sky-400"
-                : "bg-gradient-to-r from-teal-400 via-sky-400 to-teal-400";
+                ? "bg-gradient-to-r from-primary via-accent to-primary"
+                : "bg-gradient-to-r from-accent via-primary to-accent";
               const glowClass = isSky
-                ? "from-sky-500/20 via-teal-500/20 to-sky-500/20"
-                : "from-teal-500/20 via-sky-500/20 to-teal-500/20";
-              const iconColor = isSky ? "text-sky-400" : "text-teal-400";
-              const titleHover = isSky ? "group-hover:text-sky-300" : "group-hover:text-teal-300";
+                ? "from-primary/20 via-accent/20 to-primary/20"
+                : "from-accent/20 via-primary/20 to-accent/20";
+              const iconColor = isSky ? "text-primary" : "text-accent";
+              const titleHover = isSky ? "group-hover:text-primary" : "group-hover:text-accent";
               const badgeGrad = isSky
-                ? "from-sky-600 to-teal-600"
-                : "from-teal-600 to-sky-600";
+                ? "from-primary to-accent"
+                : "from-accent to-primary";
               const btnGrad = isSky
-                ? "from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 shadow-sky-500/25 hover:shadow-sky-500/40"
-                : "from-teal-500 to-sky-500 hover:from-teal-600 hover:to-sky-600 shadow-teal-500/25 hover:shadow-teal-500/40";
+                ? "from-primary to-accent hover:from-primary hover:to-accent shadow-primary/25 hover:shadow-primary/40"
+                : "from-accent to-primary hover:from-accent hover:to-primary shadow-accent/25 hover:shadow-accent/40";
 
               return (
                 <Card
                   key={exp.company}
-                  className={`group bg-slate-900/90 border-2 ${borderClass} transition-all duration-500 overflow-hidden relative animate-fade-in`}
+                  className={`group bg-background/90 border-2 ${borderClass} transition-all duration-500 overflow-hidden relative animate-fade-in`}
                   style={{ animationDelay: `${idx * 120}ms` }}
                 >
                   <div className={`absolute inset-0 rounded-lg bg-gradient-to-r ${glowClass} opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl`}></div>
@@ -279,41 +279,41 @@ export default function Portfolio() {
 
                   <CardHeader className="pb-4 relative">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className={`p-2 rounded-lg bg-slate-800/80 ${iconColor}`}>
+                      <div className={`p-2 rounded-lg bg-secondary/80 ${iconColor}`}>
                         <Briefcase className="w-5 h-5" />
                       </div>
-                      <CardTitle className={`text-white text-lg lg:text-xl leading-tight ${titleHover} transition-colors font-semibold`}>
+                      <CardTitle className={`text-foreground text-lg lg:text-xl leading-tight ${titleHover} transition-colors font-semibold`}>
                         {exp.company}
                       </CardTitle>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge className={`bg-gradient-to-r ${badgeGrad} text-white border-none px-3 py-1`}>
+                      <Badge className={`bg-gradient-to-r ${badgeGrad} text-foreground border-none px-3 py-1`}>
                         {exp.role}
                       </Badge>
-                      <div className="flex items-center gap-1.5 text-slate-400 text-xs">
+                      <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
                         <Clock className="w-3.5 h-3.5" />
                         <span>{exp.duration}</span>
                       </div>
                       {exp.certificate && (
-                        <Badge variant="outline" className="border-emerald-500/40 text-emerald-300 bg-emerald-500/10 flex items-center gap-1">
+                        <Badge variant="outline" className="border-accent/40 text-accent bg-accent/10 flex items-center gap-1">
                           <BadgeCheck className="w-3.5 h-3.5" />
                           Certificate Obtained
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-slate-500 mt-2 italic">{exp.subRole}</p>
+                    <p className="text-xs text-muted-foreground mt-2 italic">{exp.subRole}</p>
                   </CardHeader>
 
                   <CardContent className="relative">
-                    <CardDescription className="text-slate-300 leading-relaxed mb-6 text-sm lg:text-base">
+                    <CardDescription className="text-muted-foreground leading-relaxed mb-6 text-sm lg:text-base">
                       {exp.details}
                     </CardDescription>
 
                     <div className="flex justify-center">
                       <Button
                         asChild
-                        className={`bg-gradient-to-r ${btnGrad} text-white shadow-lg transition-all duration-300`}
+                        className={`bg-gradient-to-r ${btnGrad} text-foreground shadow-lg transition-all duration-300`}
                       >
                         <a href={exp.url} target="_blank" rel="noopener noreferrer">
                           <Globe className="w-4 h-4 mr-2" />
@@ -331,15 +331,15 @@ export default function Portfolio() {
       </section>
 
       {/* Technical Projects Section */}
-      <section id="technical-projects" className="py-16 bg-slate-900 scroll-mt-24">
+      <section id="technical-projects" className="py-16 bg-background scroll-mt-24">
         <div className="max-w-6xl mx-auto px-6 lg:px-8">
           {/* Section Header */}
           <div className="text-center mb-12">
-            <h2 className="text-3xl lg:text-4xl font-bold text-white mb-4">
+            <h2 className="text-3xl lg:text-4xl font-bold text-foreground mb-4">
               Technical Projects
             </h2>
-            <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
-            <p className="text-slate-400 mt-4 max-w-xl mx-auto">
+            <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full"></div>
+            <p className="text-muted-foreground mt-4 max-w-xl mx-auto">
               Engineering projects showcasing practical applications and innovations
             </p>
           </div>
@@ -349,27 +349,27 @@ export default function Portfolio() {
             {projects.map((project, index) => (
               <Card 
                 key={index} 
-                className="group bg-slate-800 border-slate-700 hover:border-sky-500/30 hover:shadow-2xl transition-all duration-300 overflow-hidden"
+                className="group bg-secondary border-border hover:border-primary/30 hover:shadow-2xl transition-all duration-300 overflow-hidden"
               >
-                <div className="aspect-video bg-slate-700 relative overflow-hidden">
+                <div className="aspect-video bg-secondary relative overflow-hidden">
                   <img 
                     src={project.image} 
                     alt={project.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <div className="absolute top-4 right-4">
-                    <Badge className="bg-gradient-to-r from-sky-500 to-teal-500 text-white border-none">
+                    <Badge className="bg-gradient-to-r from-primary to-accent text-foreground border-none">
                       {project.category}
                     </Badge>
                   </div>
                 </div>
                 
                 <CardHeader className="pb-4">
-                  <CardTitle className="text-white group-hover:text-sky-400 transition-colors text-xl">
+                  <CardTitle className="text-foreground group-hover:text-primary transition-colors text-xl">
                     {project.title}
                   </CardTitle>
-                  <CardDescription className="text-slate-400 line-clamp-2">
+                  <CardDescription className="text-muted-foreground line-clamp-2">
                     {project.description}
                   </CardDescription>
                 </CardHeader>
@@ -380,7 +380,7 @@ export default function Portfolio() {
                       <Badge 
                         key={tech} 
                         variant="outline" 
-                        className="text-xs border-slate-600 text-slate-400"
+                        className="text-xs border-border text-muted-foreground"
                       >
                         {tech}
                       </Badge>
@@ -391,14 +391,14 @@ export default function Portfolio() {
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      className="flex-1 border-slate-600 text-slate-300 hover:border-sky-400 hover:text-sky-400"
+                      className="flex-1 border-border text-muted-foreground hover:border-primary hover:text-primary"
                     >
                       <Github className="w-4 h-4 mr-2" />
                       Code
                     </Button>
                     <Button 
                       size="sm" 
-                      className="flex-1 bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white"
+                      className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground"
                     >
                       <ExternalLink className="w-4 h-4 mr-2" />
                       Details

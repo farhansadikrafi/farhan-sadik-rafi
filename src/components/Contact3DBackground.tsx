@@ -1,10 +1,15 @@
-import { useRef, useMemo, useEffect, useState } from 'react';
+import { useRef, useMemo, useEffect, useState, type MutableRefObject } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Stars, Float } from '@react-three/drei';
 import * as THREE from 'three';
+import { Button } from '@/components/ui/button';
+import { Pause, Play, RotateCcw, Zap } from 'lucide-react';
+
+type Motion = { x: number; y: number; impulse: number; paused: boolean; reduced: boolean };
+type Palette = { primary: string; accent: string; secondary: string };
 
 // Floating data nodes
-function DataNodes() {
+function DataNodes({ palette }: { palette: Palette }) {
   const groupRef = useRef<THREE.Group>(null);
   
   const nodes = useMemo(() => {
@@ -36,7 +41,7 @@ function DataNodes() {
           <mesh position={[node.x, node.y, node.z]}>
             <sphereGeometry args={[node.size, 8, 8]} />
             <meshBasicMaterial 
-              color={i % 3 === 0 ? "#0ea5e9" : i % 3 === 1 ? "#06b6d4" : "#14b8a6"} 
+              color={i % 3 === 0 ? palette.primary : palette.accent}
               transparent 
               opacity={0.6} 
             />
@@ -102,7 +107,7 @@ function ConnectionLines() {
 }
 
 // Floating geometric shapes
-function FloatingShapes() {
+function FloatingShapes({ palette }: { palette: Palette }) {
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame((state) => {
@@ -117,21 +122,21 @@ function FloatingShapes() {
       <Float speed={1.5} rotationIntensity={0.3} floatIntensity={0.8}>
         <mesh position={[-6, 2, -5]}>
           <octahedronGeometry args={[0.3, 0]} />
-          <meshBasicMaterial color="#0ea5e9" wireframe transparent opacity={0.4} />
+          <meshBasicMaterial color={palette.primary} wireframe transparent opacity={0.4} />
         </mesh>
       </Float>
       
       <Float speed={1.2} rotationIntensity={0.2} floatIntensity={0.6}>
         <mesh position={[5, -1, -4]}>
           <icosahedronGeometry args={[0.25, 0]} />
-          <meshBasicMaterial color="#14b8a6" wireframe transparent opacity={0.35} />
+          <meshBasicMaterial color={palette.accent} wireframe transparent opacity={0.35} />
         </mesh>
       </Float>
       
       <Float speed={1.8} rotationIntensity={0.25} floatIntensity={0.7}>
         <mesh position={[0, 3, -6]}>
           <dodecahedronGeometry args={[0.2, 0]} />
-          <meshBasicMaterial color="#06b6d4" wireframe transparent opacity={0.3} />
+          <meshBasicMaterial color={palette.accent} wireframe transparent opacity={0.3} />
         </mesh>
       </Float>
     </group>
@@ -139,7 +144,7 @@ function FloatingShapes() {
 }
 
 // Subtle grid floor
-function GridFloor() {
+function GridFloor({ palette }: { palette: Palette }) {
   const gridRef = useRef<THREE.Mesh>(null);
 
   useFrame((state) => {
@@ -152,7 +157,7 @@ function GridFloor() {
     <mesh ref={gridRef} rotation={[-Math.PI / 2.5, 0, 0]} position={[0, -4, -5]}>
       <planeGeometry args={[30, 20, 20, 15]} />
       <meshBasicMaterial 
-        color="#0c4a6e" 
+        color={palette.secondary}
         wireframe 
         transparent 
         opacity={0.08} 
@@ -162,12 +167,23 @@ function GridFloor() {
 }
 
 // Scene composition
-function Scene() {
+function Scene({ palette, motion }: { palette: Palette; motion: MutableRefObject<Motion> }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame((_, rawDelta) => {
+    if (!group.current) return;
+    const dt = Math.min(rawDelta, 0.05);
+    const current = motion.current;
+    current.impulse *= Math.exp(-2 * dt);
+    const blend = 1 - Math.exp(-4 * dt);
+    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, current.x * 0.22 + current.impulse * 0.16, blend);
+    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, current.y * 0.12, blend);
+    group.current.scale.setScalar(1 + current.impulse * 0.07);
+  });
   return (
-    <>
+    <group ref={group}>
       <ambientLight intensity={0.1} />
-      <pointLight position={[10, 10, 10]} intensity={0.3} color="#0ea5e9" />
-      <pointLight position={[-10, -5, 5]} intensity={0.2} color="#14b8a6" />
+      <pointLight position={[10, 10, 10]} intensity={0.3} color={palette.primary} />
+      <pointLight position={[-10, -5, 5]} intensity={0.2} color={palette.accent} />
       
       <Stars 
         radius={100} 
@@ -179,44 +195,75 @@ function Scene() {
         speed={0.3}
       />
       
-      <DataNodes />
-      <FloatingShapes />
-      <GridFloor />
-    </>
+      <DataNodes palette={palette} />
+      <FloatingShapes palette={palette} />
+      <GridFloor palette={palette} />
+    </group>
   );
 }
 
 export function Contact3DBackground() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const motion = useRef<Motion>({ x: 0, y: 0, impulse: 0, paused: false, reduced: false });
+  const [paused, setPaused] = useState(false);
+  const [palette, setPalette] = useState<Palette>();
+  useEffect(() => {
+    const container = containerRef.current;
+    const section = container?.closest('section');
+    if (!container || !section) return;
+    const css = getComputedStyle(container);
+    const token = (name: string) => `hsl(${css.getPropertyValue(name).trim().split(/\s+/).join(', ')})`;
+    setPalette({ primary: token('--primary'), accent: token('--accent'), secondary: token('--secondary') });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateReduced = () => { motion.current.reduced = reduced.matches; setPaused(reduced.matches); };
+    updateReduced();
+    reduced.addEventListener('change', updateReduced);
+    const move = (event: PointerEvent) => {
+      if (motion.current.reduced || motion.current.paused) return;
+      const rect = section.getBoundingClientRect();
+      motion.current.x = (event.clientX - rect.left) / rect.width * 2 - 1;
+      motion.current.y = (event.clientY - rect.top) / rect.height * 2 - 1;
+    };
+    const click = (event: PointerEvent) => {
+      if ((event.target as HTMLElement).closest('a,button,input,textarea,label') || motion.current.reduced || motion.current.paused) return;
+      move(event);
+      motion.current.impulse = 1;
+    };
+    section.addEventListener('pointermove', move);
+    section.addEventListener('pointerdown', click);
+    return () => {
+      reduced.removeEventListener('change', updateReduced);
+      section.removeEventListener('pointermove', move);
+      section.removeEventListener('pointerdown', click);
+    };
+  }, []);
 
   return (
     <div 
       ref={containerRef}
-      className="absolute inset-0 w-full h-full"
-      style={{ 
-        background: 'radial-gradient(ellipse at 50% 30%, #0a1628 0%, #020617 50%, #010409 100%)' 
-      }}
+      className="contact-scene absolute inset-0 w-full h-full bg-background"
     >
-      <Canvas
+      {palette && <Canvas
         camera={{ position: [0, 0, 8], fov: 50 }}
         gl={{ antialias: true, alpha: true }}
         style={{ width: '100%', height: '100%' }}
         dpr={[1, 1.5]}
+        frameloop={paused ? 'demand' : 'always'}
       >
-        <Scene />
-      </Canvas>
+        <Scene palette={palette} motion={motion} />
+      </Canvas>}
       
       {/* Depth gradients */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#020617]/40 via-transparent to-[#020617]/60 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#020617]/80 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background/60 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
       
       {/* Vignette */}
-      <div 
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: 'radial-gradient(ellipse at center, transparent 30%, rgba(2, 6, 23, 0.5) 100%)'
-        }}
-      />
+      <div className="contact-vignette absolute inset-0 pointer-events-none" />
+      <div className="absolute top-4 right-6 z-20 flex gap-1" role="toolbar" aria-label="Background motion controls">
+        <Button variant="ghost" size="icon" title={paused ? 'Play motion' : 'Pause motion'} aria-label={paused ? 'Play motion' : 'Pause motion'} onClick={() => { motion.current.paused = !paused; setPaused(!paused); }}>{paused ? <Play /> : <Pause />}</Button>
+        <Button variant="ghost" size="icon" title="Pulse motion" aria-label="Pulse motion" disabled={paused} onClick={() => { motion.current.impulse = 1; }}><Zap /></Button>
+        <Button variant="ghost" size="icon" title="Reset view" aria-label="Reset view" onClick={() => { motion.current.x = 0; motion.current.y = 0; motion.current.impulse = 0; }}><RotateCcw /></Button>
+      </div>
     </div>
   );
 }

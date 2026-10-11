@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
-import wing from "@/assets/wing-modal-premium.jpg";
+import wing from "@/assets/wing-modal-transparent.png";
 
 /** Artistic modal presentation from the supplied reference; flow is illustrative. */
 export function AnimatedWingVisual() {
@@ -33,7 +33,7 @@ export function AnimatedWingVisual() {
     texture.colorSpace = THREE.SRGBColorSpace;
     const surface = new THREE.Mesh(
       new THREE.PlaneGeometry(3, 2),
-      new THREE.MeshBasicMaterial({ map: texture }),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false }),
     );
     group.add(surface);
 
@@ -51,11 +51,12 @@ export function AnimatedWingVisual() {
       const dx = tx - lx;
       const dy = ty - ly;
       const curve = new THREE.CatmullRomCurve3([
-        point(lx - dx * 0.95, ly - dy * 0.95, 0.025),
-        point(lx - dx * 0.18, ly - dy * 0.18, 0.065),
-        point(lx + dx * 0.34, ly + dy * 0.34, 0.10),
-        point(tx, ty, 0.04),
-        point(tx + dx * 0.85, ty + dy * 0.85, 0.025),
+        point(lx - dx * 0.82 - 0.045, ly - dy * 0.65 + 0.025, 0.025),
+        point(lx - dx * 0.22 - 0.025, ly - dy * 0.26 - 0.025, 0.10),
+        point(lx + dx * 0.25 - 0.025, ly + dy * 0.20 - 0.075, 0.19),
+        point(lx + dx * 0.68, ly + dy * 0.55 - 0.045, 0.15),
+        point(tx, ty - 0.015, 0.065),
+        point(tx + dx * 0.72 + 0.05, ty + dy * 0.53 - 0.045, 0.025),
       ]);
       const track = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints(curve.getPoints(80)),
@@ -65,9 +66,10 @@ export function AnimatedWingVisual() {
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
       const pulse = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 }));
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.010, 0.033, 8), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 }));
       pulse.frustumCulled = false;
-      group.add(track, pulse);
-      return { curve, positions, geometry, phase: index * 0.137 };
+      group.add(track, pulse, arrow);
+      return { curve, positions, geometry, arrow, phase: index * 0.137 };
     });
     let frame = 0;
     let visible = true;
@@ -92,6 +94,7 @@ export function AnimatedWingVisual() {
     const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; });
     visibility.observe(container);
     const sample = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
     const render = (time: number) => {
       if (disposed) return;
       frame = requestAnimationFrame(render);
@@ -102,13 +105,15 @@ export function AnimatedWingVisual() {
       const seconds = reduced.matches ? 0 : elapsed;
       group.rotation.y = reduced.matches ? 0 : Math.sin(seconds * 0.35) * 0.025;
       group.rotation.x = reduced.matches ? 0 : Math.sin(seconds * 0.28) * 0.012;
-      streams.forEach(({ curve, positions, geometry, phase }) => {
+      streams.forEach(({ curve, positions, geometry, arrow, phase }) => {
         const progress = (seconds * 0.19 + phase) % 1;
         for (let i = 0; i < 24; i++) {
           curve.getPoint(Math.max(0, Math.min(1, progress - 0.13 + i / 23 * 0.13)), sample);
           sample.toArray(positions, i * 3);
         }
         geometry.attributes.position.needsUpdate = true;
+        curve.getPoint(progress, arrow.position);
+        arrow.quaternion.setFromUnitVectors(up, curve.getTangent(progress).normalize());
       });
       renderer.render(scene, camera);
     };

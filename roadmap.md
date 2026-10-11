@@ -1,3 +1,4 @@
+- [ ] Unify all active page colors with the homepage, remove the wing perimeter, curve airflow vectors, and verify Contact click/touch motion controls without changing links or forms.
 - [x] Refine the new undulating modal wing presentation, animate illustrative airflow, and open the full thesis PDF directly; verified desktop/mobile rendering, changing animation frames, PDF request in a new tab, and all four metric links.
 - [x] Link all homepage metrics to matching Professional Milestones anchors and display all nine certificates (all PDFs return valid documents).
 - [x] Retain the linked AIAA paper and a clean second-paper placeholder, as requested (publisher link configured; automated publisher access blocked).

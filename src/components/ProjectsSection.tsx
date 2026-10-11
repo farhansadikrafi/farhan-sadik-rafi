@@ -45,40 +45,40 @@ const projects = [
 
 export function ProjectsSection() {
   return (
-    <section className="py-20 bg-slate-50 dark:bg-slate-900">
+    <section className="py-20 bg-background">
       <div className="max-w-6xl mx-auto px-6 lg:px-8">
         <div className="text-center mb-16">
-          <h2 className="text-4xl lg:text-5xl font-bold font-montserrat text-slate-900 dark:text-white mb-6">
+          <h2 className="text-4xl lg:text-5xl font-bold font-montserrat text-foreground mb-6">
             Featured Projects
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
-          <p className="text-lg text-slate-600 dark:text-slate-300 mt-6 max-w-2xl mx-auto">
+          <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full"></div>
+          <p className="text-lg text-muted-foreground mt-6 max-w-2xl mx-auto">
             A showcase of my aerospace engineering projects and technical innovations
           </p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">
           {projects.map((project, index) => (
-            <Card key={project.title} className="group bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:shadow-2xl transition-all duration-300 hover:transform hover:scale-105 overflow-hidden">
-              <div className="aspect-video bg-slate-100 dark:bg-slate-700 relative overflow-hidden">
+            <Card key={project.title} className="group bg-card border-border hover:shadow-2xl transition-all duration-300 hover:transform hover:scale-105 overflow-hidden">
+              <div className="aspect-video bg-secondary relative overflow-hidden">
                 <img 
                   src={project.image} 
                   alt={project.title}
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 <div className="absolute top-4 right-4">
-                  <Badge className="bg-gradient-to-r from-sky-500 to-teal-500 text-white border-none">
+                  <Badge className="bg-gradient-to-r from-primary to-accent text-foreground border-none">
                     {project.category}
                   </Badge>
                 </div>
               </div>
               
               <CardHeader className="pb-4">
-                <CardTitle className="text-slate-900 dark:text-white group-hover:text-sky-500 transition-colors text-xl">
+                <CardTitle className="text-foreground group-hover:text-primary transition-colors text-xl">
                   {project.title}
                 </CardTitle>
-                <CardDescription className="text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">
+                <CardDescription className="text-muted-foreground line-clamp-3 leading-relaxed">
                   {project.description}
                 </CardDescription>
               </CardHeader>
@@ -86,7 +86,7 @@ export function ProjectsSection() {
               <CardContent className="pt-0">
                 <div className="flex flex-wrap gap-2 mb-6">
                   {project.technologies.map((tech) => (
-                    <Badge key={tech} variant="outline" className="text-xs border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-400">
+                    <Badge key={tech} variant="outline" className="text-xs border-border text-muted-foreground">
                       {tech}
                     </Badge>
                   ))}
@@ -96,14 +96,14 @@ export function ProjectsSection() {
                   <Button 
                     variant="outline" 
                     size="sm" 
-                    className="flex-1 group/btn border-slate-300 dark:border-slate-600 hover:border-sky-400 hover:text-sky-600"
+                    className="flex-1 group/btn border-border hover:border-primary hover:text-primary"
                   >
                     <Github className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
                     Code
                   </Button>
                   <Button 
                     size="sm" 
-                    className="flex-1 group/btn bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white"
+                    className="flex-1 group/btn bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground"
                   >
                     <ExternalLink className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
                     Details
@@ -119,7 +119,7 @@ export function ProjectsSection() {
             asChild
             variant="outline" 
             size="lg" 
-            className="group border-sky-400 text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-900/20"
+            className="group border-primary text-primary hover:bg-primary dark:hover:bg-primary/20"
           >
             <Link to="/portfolio">
               View All Projects

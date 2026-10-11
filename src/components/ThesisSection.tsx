@@ -15,54 +15,47 @@ export function ThesisSection() {
   return (
     <section
       id="thesis"
-      className="relative py-24 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 overflow-hidden"
+      className="relative py-24 bg-gradient-to-b from-background via-background to-background overflow-hidden"
     >
-      {/* Ambient glow */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl" />
-      </div>
-
       <div className="relative max-w-5xl mx-auto px-6 lg:px-8">
         {/* Section heading */}
         <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-sky-500/10 border border-sky-500/20 mb-6">
-            <GraduationCap className="h-4 w-4 text-sky-400" />
-            <span className="text-xs uppercase tracking-[0.2em] text-sky-300 font-medium">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
+            <GraduationCap className="h-4 w-4 text-primary" />
+            <span className="text-xs uppercase tracking-[0.2em] text-primary font-medium">
               Undergraduate Thesis
             </span>
           </div>
-          <h2 className="text-3xl lg:text-4xl font-light font-montserrat text-white tracking-[0.04em]">
+          <h2 className="text-3xl lg:text-4xl font-light font-montserrat text-foreground tracking-[0.04em]">
             Thesis & Featured Work
           </h2>
-          <div className="w-24 h-px bg-gradient-to-r from-transparent via-sky-400 to-transparent mx-auto mt-6" />
+          <div className="w-24 h-px bg-gradient-to-r from-transparent via-primary to-transparent mx-auto mt-6" />
         </div>
 
         {/* Thesis card */}
         <div className="group relative">
           {/* Glow border */}
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-sky-500/40 via-cyan-400/40 to-teal-500/40 rounded-2xl blur opacity-40 group-hover:opacity-80 transition duration-500" />
+          <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/40 via-accent/40 to-accent/40 rounded-md blur opacity-40 group-hover:opacity-80 transition duration-500" />
 
-          <div className="relative bg-slate-900/90 backdrop-blur-sm border border-slate-700/60 rounded-2xl p-8 lg:p-12 shadow-elegant">
+          <div className="relative bg-background/90 backdrop-blur-sm border border-border/60 rounded-md p-8 lg:p-12 shadow-elegant">
             {/* Top gradient accent */}
-            <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-sky-400/60 to-transparent" />
+            <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 
             <h3
-              className="text-2xl lg:text-3xl font-light font-montserrat text-slate-100 leading-[1.4] tracking-[0.02em] mb-8"
-              style={{ textShadow: "0px 2px 12px rgba(0,0,0,0.6)" }}
+              className="text-2xl lg:text-3xl font-light font-montserrat text-foreground leading-[1.4] tracking-[0.02em] mb-8"
             >
               Analyzing Aero-Structural Behavior of{" "}
-              <span className="bg-gradient-to-r from-sky-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent font-normal">
+              <span className="bg-gradient-to-r from-primary via-accent to-accent bg-clip-text text-transparent font-normal">
                 Conventional Aircraft Wings
               </span>{" "}
               Through Computational Approach and Experimental Validation
             </h3>
 
-            <div className="border-l-2 border-sky-400/40 pl-6 mb-8">
-              <p className="text-xs uppercase tracking-[0.25em] text-sky-300/80 mb-3 font-medium">
+            <div className="border-l-2 border-primary/40 pl-6 mb-8">
+              <p className="text-xs uppercase tracking-[0.25em] text-primary/80 mb-3 font-medium">
                 Abstract
               </p>
-              <p className="text-base lg:text-[17px] text-slate-300/90 font-light leading-[1.9] tracking-[0.01em]">
+              <p className="text-base lg:text-[17px] text-muted-foreground/90 font-light leading-[1.9] tracking-[0.01em]">
                 Aircraft wings are essential for lift generation and control during flight.
                 This thesis presents a comprehensive investigation of aero-structural
                 characteristics of conventional aircraft wings using Computational Fluid
@@ -78,7 +71,7 @@ export function ThesisSection() {
               {highlights.map((item) => (
                 <Badge
                   key={item}
-                  className="bg-slate-800/70 text-slate-300 border border-slate-700 px-4 py-1.5 text-xs font-light tracking-wide hover:bg-sky-500/10 hover:border-sky-400/40 hover:text-sky-200 transition-all duration-300"
+                  className="bg-secondary/70 text-muted-foreground border border-border px-4 py-1.5 text-xs font-light tracking-wide hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-all duration-300"
                 >
                   {item}
                 </Badge>
