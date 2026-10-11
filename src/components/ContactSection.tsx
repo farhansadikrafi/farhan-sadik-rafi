@@ -100,15 +100,13 @@ export function ContactSection() {
       <div className="relative z-10 max-w-6xl mx-auto px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 
-            className="text-4xl lg:text-5xl font-bold font-montserrat text-white mb-6"
-            style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}
+            className="text-4xl lg:text-5xl font-bold font-montserrat text-foreground mb-6"
           >
             Contact & Social Links
           </h2>
-          <div className="w-24 h-1 bg-gradient-to-r from-sky-500 to-teal-500 mx-auto rounded-full"></div>
+          <div className="w-24 h-1 bg-gradient-to-r from-primary to-accent mx-auto rounded-full"></div>
           <p 
-            className="text-lg text-slate-300 mt-6 max-w-2xl mx-auto"
-            style={{ textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}
+            className="text-lg text-muted-foreground mt-6 max-w-2xl mx-auto"
           >
             Let's discuss aerospace engineering opportunities and innovative projects
           </p>
@@ -118,22 +116,22 @@ export function ContactSection() {
           {/* Contact Information */}
           <div className="space-y-8">
             <div>
-              <h3 className="text-2xl font-semibold text-white mb-8">Get In Touch</h3>
+              <h3 className="text-2xl font-semibold text-foreground mb-8">Get In Touch</h3>
               <div className="grid gap-6">
                 {contactInfo.map((info) => {
                   const isExternal = info.href.startsWith("http");
                   const isClickable = info.href !== "#";
                   
                   const cardContent = (
-                    <Card className="group bg-slate-800/50 border-slate-700 hover:border-sky-400/50 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer">
+                    <Card className="group bg-secondary/50 border-border hover:border-primary/50 transition-all duration-300 hover:transform hover:scale-105 cursor-pointer">
                       <CardContent className="p-6">
                         <div className="flex items-center gap-4">
-                          <div className="p-3 rounded-xl bg-gradient-to-r from-sky-500/20 to-teal-500/20 group-hover:from-sky-500/30 group-hover:to-teal-500/30 transition-all duration-300">
-                            <info.icon className="h-6 w-6 text-sky-400" />
+                          <div className="p-3 rounded-xl bg-gradient-to-r from-primary/20 to-accent/20 group-hover:from-primary/30 group-hover:to-accent/30 transition-all duration-300">
+                            <info.icon className="h-6 w-6 text-primary" />
                           </div>
                           <div>
-                            <h4 className="font-semibold text-white">{info.title}</h4>
-                            <p className="text-slate-400">{info.description}</p>
+                            <h4 className="font-semibold text-foreground">{info.title}</h4>
+                            <p className="text-muted-foreground">{info.description}</p>
                           </div>
                         </div>
                       </CardContent>
@@ -158,11 +156,11 @@ export function ContactSection() {
 
             {/* Social Links & Resume */}
             <div className="space-y-6">
-              <h3 className="text-xl font-semibold text-white">Connect & Download</h3>
+              <h3 className="text-xl font-semibold text-foreground">Connect & Download</h3>
               <div className="flex flex-wrap gap-4">
                 <Button 
                   asChild
-                  className="bg-blue-600 hover:bg-blue-700 text-white transition-all duration-300 hover:scale-110"
+                  className="bg-primary hover:bg-primary text-foreground transition-all duration-300 hover:scale-110"
                 >
                   <a href="https://www.linkedin.com/in/farhan-rafi-a0a0b8261" target="_blank" rel="noopener noreferrer">
                     <Linkedin className="h-5 w-5 mr-2" />
@@ -171,7 +169,7 @@ export function ContactSection() {
                 </Button>
                 <Button 
                   asChild
-                  className="bg-green-600 hover:bg-green-700 text-white transition-all duration-300 hover:scale-110"
+                  className="bg-accent hover:bg-accent text-foreground transition-all duration-300 hover:scale-110"
                 >
                   <a href="https://wa.me/8801612684172" target="_blank" rel="noopener noreferrer">
                     <MessageCircle className="h-5 w-5 mr-2" />
@@ -180,7 +178,7 @@ export function ContactSection() {
                 </Button>
                 <Button 
                   asChild
-                  className="bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white transition-all duration-300 hover:scale-110"
+                  className="bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground transition-all duration-300 hover:scale-110"
                 >
                   <a href="mailto:farhan.rafi.sp@gmail.com">
                     <Mail className="h-5 w-5 mr-2" />
@@ -190,7 +188,7 @@ export function ContactSection() {
                 <Button 
                   asChild
                   variant="outline"
-                  className="border-sky-400 text-sky-400 hover:bg-sky-400/10 transition-all duration-300 hover:scale-110"
+                  className="border-primary text-primary hover:bg-primary/10 transition-all duration-300 hover:scale-110"
                 >
                   <a href="/Farhan_Sadik_Rafi_Resume.pdf" target="_blank" rel="noopener noreferrer">
                     <Download className="h-5 w-5 mr-2" />
@@ -202,10 +200,10 @@ export function ContactSection() {
           </div>
 
           {/* Contact Form */}
-          <Card className="bg-slate-800/50 border-slate-700">
+          <Card className="bg-secondary/50 border-border">
             <CardHeader>
-              <CardTitle className="text-white text-2xl">Send a Message</CardTitle>
-              <CardDescription className="text-slate-400">
+              <CardTitle className="text-foreground text-2xl">Send a Message</CardTitle>
+              <CardDescription className="text-muted-foreground">
                 I'll get back to you as soon as possible
               </CardDescription>
             </CardHeader>
@@ -213,56 +211,56 @@ export function ContactSection() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="name" className="text-slate-300">Name</Label>
+                    <Label htmlFor="name" className="text-muted-foreground">Name</Label>
                     <Input 
                       id="name"
                       value={formData.name}
                       onChange={handleInputChange}
                       placeholder="Your name" 
-                      className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                      className="bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary"
                       disabled={isLoading}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email" className="text-slate-300">Email</Label>
+                    <Label htmlFor="email" className="text-muted-foreground">Email</Label>
                     <Input 
                       id="email" 
                       type="email"
                       value={formData.email}
                       onChange={handleInputChange}
                       placeholder="your.email@example.com" 
-                      className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                      className="bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary"
                       disabled={isLoading}
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="subject" className="text-slate-300">Subject</Label>
+                  <Label htmlFor="subject" className="text-muted-foreground">Subject</Label>
                   <Input 
                     id="subject"
                     value={formData.subject}
                     onChange={handleInputChange}
                     placeholder="What's this about?" 
-                    className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                    className="bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary"
                     disabled={isLoading}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="message" className="text-slate-300">Message</Label>
+                  <Label htmlFor="message" className="text-muted-foreground">Message</Label>
                   <Textarea 
                     id="message"
                     value={formData.message}
                     onChange={handleInputChange}
                     placeholder="Tell me about your project or inquiry..." 
                     rows={5}
-                    className="bg-slate-700/50 border-slate-600 text-white placeholder:text-slate-400 focus:border-sky-400"
+                    className="bg-secondary/50 border-border text-foreground placeholder:text-muted-foreground focus:border-primary"
                     disabled={isLoading}
                   />
                 </div>
                 <Button 
                   type="submit"
                   disabled={isLoading}
-                  className="w-full group bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white"
+                  className="w-full group bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground"
                 >
                   {isLoading ? (
                     <>

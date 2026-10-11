@@ -85,17 +85,17 @@ export function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 bg-gradient-to-r from-sky-500 to-teal-500 rounded-lg flex items-center justify-center transition-transform group-hover:scale-110">
-              <Plane className="h-5 w-5 text-white" />
+            <div className="w-10 h-10 bg-gradient-to-r from-primary to-accent rounded-lg flex items-center justify-center transition-transform group-hover:scale-110">
+              <Plane className="h-5 w-5 text-foreground" />
             </div>
             <div className="hidden sm:block">
-              <div className="text-white font-semibold">Farhan Sadik Rafi</div>
-              <div className="text-slate-400 text-xs">Aeronautical Engineer</div>
+              <div className="text-foreground font-semibold">Farhan Sadik Rafi</div>
+              <div className="text-muted-foreground text-xs">Aeronautical Engineer</div>
             </div>
           </Link>
 
@@ -108,8 +108,8 @@ export function Navbar() {
                 onClick={(e) => handleNavClick(e, link)}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                   isActive(link)
-                    ? "text-sky-400 bg-sky-400/10 border-b-2 border-sky-400"
-                    : "text-slate-300 hover:text-sky-400 hover:bg-sky-400/10"
+                    ? "text-primary bg-primary/10 border-b-2 border-primary"
+                    : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                 }`}
               >
                 {link.name}
@@ -121,7 +121,7 @@ export function Navbar() {
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden text-slate-300 hover:text-sky-400"
+            className="md:hidden text-muted-foreground hover:text-primary"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -130,7 +130,7 @@ export function Navbar() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="md:hidden py-4 border-t border-slate-800 animate-in slide-in-from-top-2 duration-200">
+          <div className="md:hidden py-4 border-t border-border animate-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <Link
@@ -139,8 +139,8 @@ export function Navbar() {
                   onClick={(e) => handleNavClick(e, link)}
                   className={`px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
                     isActive(link)
-                      ? "text-sky-400 bg-sky-400/10 border-l-2 border-sky-400"
-                      : "text-slate-300 hover:text-sky-400 hover:bg-sky-400/10"
+                      ? "text-primary bg-primary/10 border-l-2 border-primary"
+                      : "text-muted-foreground hover:text-primary hover:bg-primary/10"
                   }`}
                 >
                   {link.name}
