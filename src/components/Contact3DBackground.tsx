@@ -52,60 +52,6 @@ function DataNodes({ palette }: { palette: Palette }) {
   );
 }
 
-// Connection lines between nodes
-function ConnectionLines() {
-  const linesRef = useRef<THREE.Group>(null);
-  
-  const lines = useMemo(() => {
-    const connections: { start: THREE.Vector3; end: THREE.Vector3 }[] = [];
-    const count = 15;
-    
-    for (let i = 0; i < count; i++) {
-      connections.push({
-        start: new THREE.Vector3(
-          Math.random() * 16 - 8,
-          Math.random() * 10 - 5,
-          Math.random() * 6 - 3
-        ),
-        end: new THREE.Vector3(
-          Math.random() * 16 - 8,
-          Math.random() * 10 - 5,
-          Math.random() * 6 - 3
-        )
-      });
-    }
-    
-    return connections;
-  }, []);
-
-  useFrame((state) => {
-    if (linesRef.current) {
-      linesRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.1) * 0.1;
-    }
-  });
-
-  return (
-    <group ref={linesRef}>
-      {lines.map((line, i) => {
-        const points = [line.start, line.end];
-        const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        
-        return (
-          <line key={i}>
-            <bufferGeometry attach="geometry" {...geometry} />
-            <lineBasicMaterial 
-              attach="material" 
-              color="#0c4a6e" 
-              transparent 
-              opacity={0.2} 
-            />
-          </line>
-        );
-      })}
-    </group>
-  );
-}
-
 // Floating geometric shapes
 function FloatingShapes({ palette }: { palette: Palette }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -215,7 +161,7 @@ export function Contact3DBackground() {
     const token = (name: string) => `hsl(${css.getPropertyValue(name).trim().split(/\s+/).join(', ')})`;
     setPalette({ primary: token('--primary'), accent: token('--accent'), secondary: token('--secondary') });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateReduced = () => { motion.current.reduced = reduced.matches; setPaused(reduced.matches); };
+    const updateReduced = () => { motion.current.reduced = reduced.matches; motion.current.paused = reduced.matches; setPaused(reduced.matches); };
     updateReduced();
     reduced.addEventListener('change', updateReduced);
     const move = (event: PointerEvent) => {
@@ -262,7 +208,7 @@ export function Contact3DBackground() {
       <div className="absolute top-4 right-6 z-20 flex gap-1" role="toolbar" aria-label="Background motion controls">
         <Button variant="ghost" size="icon" title={paused ? 'Play motion' : 'Pause motion'} aria-label={paused ? 'Play motion' : 'Pause motion'} onClick={() => { motion.current.paused = !paused; setPaused(!paused); }}>{paused ? <Play /> : <Pause />}</Button>
         <Button variant="ghost" size="icon" title="Pulse motion" aria-label="Pulse motion" disabled={paused} onClick={() => { motion.current.impulse = 1; }}><Zap /></Button>
-        <Button variant="ghost" size="icon" title="Reset view" aria-label="Reset view" onClick={() => { motion.current.x = 0; motion.current.y = 0; motion.current.impulse = 0; }}><RotateCcw /></Button>
+        <Button variant="ghost" size="icon" title="Reset view" aria-label="Reset view" onClick={() => { motion.current.x = 0; motion.current.y = 0; motion.current.impulse = 0; motion.current.paused = motion.current.reduced; setPaused(motion.current.reduced); }}><RotateCcw /></Button>
       </div>
     </div>
   );
