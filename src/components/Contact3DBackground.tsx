@@ -215,7 +215,7 @@ export function Contact3DBackground() {
     const token = (name: string) => `hsl(${css.getPropertyValue(name).trim().split(/\s+/).join(', ')})`;
     setPalette({ primary: token('--primary'), accent: token('--accent'), secondary: token('--secondary') });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updateReduced = () => { motion.current.reduced = reduced.matches; setPaused(reduced.matches); };
+    const updateReduced = () => { motion.current.reduced = reduced.matches; motion.current.paused = reduced.matches; setPaused(reduced.matches); };
     updateReduced();
     reduced.addEventListener('change', updateReduced);
     const move = (event: PointerEvent) => {
@@ -262,7 +262,7 @@ export function Contact3DBackground() {
       <div className="absolute top-4 right-6 z-20 flex gap-1" role="toolbar" aria-label="Background motion controls">
         <Button variant="ghost" size="icon" title={paused ? 'Play motion' : 'Pause motion'} aria-label={paused ? 'Play motion' : 'Pause motion'} onClick={() => { motion.current.paused = !paused; setPaused(!paused); }}>{paused ? <Play /> : <Pause />}</Button>
         <Button variant="ghost" size="icon" title="Pulse motion" aria-label="Pulse motion" disabled={paused} onClick={() => { motion.current.impulse = 1; }}><Zap /></Button>
-        <Button variant="ghost" size="icon" title="Reset view" aria-label="Reset view" onClick={() => { motion.current.x = 0; motion.current.y = 0; motion.current.impulse = 0; }}><RotateCcw /></Button>
+        <Button variant="ghost" size="icon" title="Reset view" aria-label="Reset view" onClick={() => { motion.current.x = 0; motion.current.y = 0; motion.current.impulse = 0; motion.current.paused = motion.current.reduced; setPaused(motion.current.reduced); }}><RotateCcw /></Button>
       </div>
     </div>
   );

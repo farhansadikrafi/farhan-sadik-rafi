@@ -5,3 +5,4 @@
 - Share certificate metadata through `src/lib/certificates.ts` across homepage milestones and proof pages; this prevents credential names, IDs and document links drifting apart.
 - Homepage metric links target stable detail anchors inside Professional Milestones; this keeps evidence reachable directly without leaving the homepage.
 - Keep the wing animation in an isolated Three.js presentation using the supplied deformation image and illustrative chordwise flow; this preserves the reference geometry and avoids inventing a CAD mesh or scientific results.
+- Express active page colors through shared semantic theme tokens and scope Contact pointer input to its section, excluding links and form controls; this keeps theme changes consistent without disrupting contact actions.
