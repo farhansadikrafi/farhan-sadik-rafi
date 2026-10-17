@@ -52,60 +52,6 @@ function DataNodes({ palette }: { palette: Palette }) {
   );
 }
 
-// Connection lines between nodes
-function ConnectionLines() {
-  const linesRef = useRef<THREE.Group>(null);
-  
-  const lines = useMemo(() => {
-    const connections: { start: THREE.Vector3; end: THREE.Vector3 }[] = [];
-    const count = 15;
-    
-    for (let i = 0; i < count; i++) {
-      connections.push({
-        start: new THREE.Vector3(
-          Math.random() * 16 - 8,
-          Math.random() * 10 - 5,
-          Math.random() * 6 - 3
-        ),
-        end: new THREE.Vector3(
-          Math.random() * 16 - 8,
-          Math.random() * 10 - 5,
-          Math.random() * 6 - 3
-        )
-      });
-    }
-    
-    return connections;
-  }, []);
-
-  useFrame((state) => {
-    if (linesRef.current) {
-      linesRef.current.rotation.y = Math.sin(state.clock.elapsedTime * 0.1) * 0.1;
-    }
-  });
-
-  return (
-    <group ref={linesRef}>
-      {lines.map((line, i) => {
-        const points = [line.start, line.end];
-        const geometry = new THREE.BufferGeometry().setFromPoints(points);
-        
-        return (
-          <line key={i}>
-            <bufferGeometry attach="geometry" {...geometry} />
-            <lineBasicMaterial 
-              attach="material" 
-              color="#0c4a6e" 
-              transparent 
-              opacity={0.2} 
-            />
-          </line>
-        );
-      })}
-    </group>
-  );
-}
-
 // Floating geometric shapes
 function FloatingShapes({ palette }: { palette: Palette }) {
   const groupRef = useRef<THREE.Group>(null);
