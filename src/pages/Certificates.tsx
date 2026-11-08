@@ -7,7 +7,7 @@ export default function Certificates() {
   return (
     <ProofPageShell
       eyebrow="Professional Credentials"
-      title="Nine SOLIDWORKS Certifications"
+      title="11 SOLIDWORKS Certifications"
       description="Verified associate-level credentials spanning mechanical design, simulation, manufacturing, sustainability, and cloud-based CAD tools."
     >
       <section className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Certificate collection">
@@ -28,7 +28,7 @@ export default function Certificates() {
             <p className="mt-3 font-mono text-xs text-primary">Verification ID: {certificate.id}</p>
             <Button asChild variant="outline" className="mt-auto w-full rounded-sm border-primary/50 bg-transparent font-display text-xs font-bold uppercase text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground">
               <a href={certificate.pdf} target="_blank" rel="noopener noreferrer">
-                View PDF Certificate
+                View Proof
                 <ExternalLink className="h-4 w-4" />
               </a>
             </Button>
