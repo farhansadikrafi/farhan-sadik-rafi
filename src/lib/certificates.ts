@@ -7,6 +7,8 @@ import solidworksSustainability from "@/assets/certificates/solidworks-sustainab
 import solidworksXDesign from "@/assets/certificates/solidworks-xdesign.asset.json";
 import solidworksXMold from "@/assets/certificates/solidworks-xmold.asset.json";
 import solidworksXShape from "@/assets/certificates/solidworks-xshape.asset.json";
+import solidworksPdm from "@/assets/certificates/solidworks-pdm.asset.json";
+import solidworks3DExperienceSwymer from "@/assets/certificates/solidworks-3dexperience-swymer.asset.json";
 
 export const certificates = [
   { name: "DraftSight Associate — 2D Design and Drafting", id: "C-R4NGPDSW5A", pdf: draftsight.url },
@@ -18,5 +20,7 @@ export const certificates = [
   { name: "SOLIDWORKS xDesign Associate", id: "C-7K9C5DSEY8", pdf: solidworksXDesign.url },
   { name: "SOLIDWORKS xMold Associate", id: "C-ZWSH52XMBN", pdf: solidworksXMold.url },
   { name: "SOLIDWORKS xShape Associate", id: "C-9EJA3HGKPR", pdf: solidworksXShape.url },
+  { name: "SOLIDWORKS PDM Associate", id: "C-VWY6743LUD", pdf: solidworksPdm.url },
+  { name: "SOLIDWORKS 3DEXPERIENCE Swymer Associate", id: "C-KZQULDB3FJ", pdf: solidworks3DExperienceSwymer.url },
 ];
 

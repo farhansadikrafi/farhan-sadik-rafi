@@ -15,7 +15,7 @@ const metrics: {
   detail?: string;
   href: string;
 }[] = [
-  { key: "certs", value: "9", label: "Professional SOLIDWORKS Certifications", href: "/#milestone-certificates" },
+  { key: "certs", value: "11", label: "Professional SOLIDWORKS Certifications", href: "/#milestone-certificates" },
   { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE", href: "/#milestone-papers" },
   { key: "uav", value: "3 Years", label: "AIAA Design / Build / Fly", detail: "UAV Lead", href: "/#milestone-dbf" },
   { key: "internships", value: "2", label: "Aviation Industry Internships", detail: "BSCL & US-Bangla", href: "/#milestone-internships" },
@@ -43,7 +43,7 @@ export function HeroSection() {
               </h1>
 
               <p className="max-w-2xl font-body text-sm font-medium leading-6 text-primary sm:text-base">
-                B.Sc. in Aeronautical Engineering (MIST) <span aria-hidden="true">|</span> 9x Certified SOLIDWORKS Specialist <span aria-hidden="true">|</span> Published Researcher (AIAA &amp; ICMERE) <span aria-hidden="true">|</span> 3-Year AIAA DBF UAV Lead.
+                B.Sc. in Aeronautical Engineering (MIST) <span aria-hidden="true">|</span> 11x Certified SOLIDWORKS Specialist <span aria-hidden="true">|</span> Published Researcher (AIAA &amp; ICMERE) <span aria-hidden="true">|</span> 3-Year AIAA DBF UAV Lead.
               </p>
 
               <p className="max-w-xl font-body text-base leading-7 text-muted-foreground">
