@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Calendar, ExternalLink, Github, Award, GraduationCap, Download, Briefcase, Clock, BadgeCheck, Globe } from "lucide-react";
+import tubercledWingPaper from "@/assets/conventional-bio-inspired-tubercled-wing-paper.pdf.asset.json";
 
 const featuredThesis = {
   title: "Analyzing Aero-Structural Behavior of Conventional Aircraft Wings Through Computational Approach and Experimental Validation",
@@ -21,6 +22,15 @@ const featuredResearch = {
   publishedDate: "12 Dec 2025",
   paperUrl: "https://arc.aiaa.org/doi/10.2514/6.2025-105282",
   conference: "AIAA Conference Paper",
+};
+
+const secondResearch = {
+  title: "Computational Analysis of Aerodynamic Performance in Conventional and Bio-Inspired Tubercled Aircraft Wings",
+  authors: "Farhan Sadik Rafi, Mehrab Hossen, Sifat Perves",
+  publishedDate: "2026",
+  doi: "10.38032/scse.2026.4.65",
+  paperUrl: tubercledWingPaper.url,
+  conference: "SciEn Conference Series: Engineering",
 };
 
 const projects = [
@@ -221,6 +231,44 @@ export default function Portfolio() {
                   <a href={featuredResearch.paperUrl} target="_blank" rel="noopener noreferrer">
                     <FileText className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
                     View Paper
+                    <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
+                  </a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="group bg-background/90 border-2 border-primary/30 hover:border-primary/60 transition-all duration-500 overflow-hidden relative mb-10 shadow-aerospace shadow-aerospace">
+            <div className="absolute inset-0 rounded-lg bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl"></div>
+            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-primary via-accent to-primary"></div>
+            <CardHeader className="pb-4 relative">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <div className="flex items-center gap-2 text-primary text-sm">
+                  <Calendar className="w-4 h-4" />
+                  <span>{secondResearch.publishedDate}</span>
+                </div>
+                <Badge className="bg-gradient-to-r from-primary to-accent text-foreground border-none flex items-center gap-1.5 px-3 py-1">
+                  <Award className="w-3.5 h-3.5" />
+                  {secondResearch.conference}
+                </Badge>
+              </div>
+              <CardTitle className="text-foreground text-xl lg:text-2xl leading-tight group-hover:text-primary transition-colors font-semibold">
+                {secondResearch.title}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="relative">
+              <CardDescription className="text-muted-foreground leading-relaxed mb-3 text-sm lg:text-base">
+                Authors: {secondResearch.authors}
+              </CardDescription>
+              <p className="text-muted-foreground mb-6 font-mono text-xs break-words">DOI: {secondResearch.doi}</p>
+              <div className="flex justify-center">
+                <Button
+                  asChild
+                  className="bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground group/btn shadow-aerospace transition-all duration-300"
+                >
+                  <a href={secondResearch.paperUrl} target="_blank" rel="noopener noreferrer">
+                    <Download className="w-4 h-4 mr-2 group-hover/btn:scale-110 transition-transform" />
+                    Download Full Paper (PDF)
                     <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
                   </a>
                 </Button>
