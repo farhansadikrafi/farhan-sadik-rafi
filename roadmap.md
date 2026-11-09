@@ -9,3 +9,4 @@
 - [x] Replace the hero simulation with the original uploaded Total Deformation graphic.
 - [x] Link the image and both annotation overlays to the homepage thesis section.
 - [x] Verify the image and thesis navigation in the running page (hosted asset confirmed; local layout tested with hosted image).
+- [x] Add the second published conference paper, author list, DOI, uploaded PDF link, and verify both paper displays.
