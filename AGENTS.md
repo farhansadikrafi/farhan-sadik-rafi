@@ -6,3 +6,4 @@
 - Homepage metric links target stable detail anchors inside Professional Milestones; this keeps evidence reachable directly without leaving the homepage.
 - Keep the wing animation in an isolated Three.js presentation using the supplied deformation image and illustrative chordwise flow; this preserves the reference geometry and avoids inventing a CAD mesh or scientific results.
 - Express active page colors through shared semantic theme tokens and scope Contact pointer input to its section, excluding links and form controls; this keeps theme changes consistent without disrupting contact actions.
+- Keep About Me within the homepage's second section, use Portfolio as the single technical-project catalog, and make project actions point to available evidence or a direct inquiry when no project file exists; this reduces repetition without inventing proof.

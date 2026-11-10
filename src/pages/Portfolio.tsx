@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { FileText, Calendar, ExternalLink, Github, Award, GraduationCap, Download, Briefcase, Clock, BadgeCheck, Globe } from "lucide-react";
 import tubercledWingPaper from "@/assets/conventional-bio-inspired-tubercled-wing-paper.pdf.asset.json";
+import modalDeformation from "@/assets/simulations/modal-17841.asset.json";
 
 const featuredThesis = {
   title: "Analyzing Aero-Structural Behavior of Conventional Aircraft Wings Through Computational Approach and Experimental Validation",
@@ -39,8 +40,8 @@ const projects = [
     description: "Designed and developed a robotic arm system for the ARC competition, featuring precise manipulation capabilities and autonomous control.",
     technologies: ["SolidWorks", "Arduino", "C++", "Servo Control"],
     image: "/placeholder.svg",
-    githubUrl: "#",
-    liveUrl: "#",
+    githubUrl: "mailto:farhan.rafi.sp@gmail.com?subject=Request%20for%20Rover%20Arm%20project%20proof",
+    liveUrl: "mailto:farhan.rafi.sp@gmail.com?subject=Request%20for%20Rover%20Arm%20project%20details",
     category: "Robotics & Control",
   },
   {
@@ -48,8 +49,8 @@ const projects = [
     description: "Research project analyzing biomimetic wing design inspired by whale fin structures for aerodynamic efficiency improvements.",
     technologies: ["ANSYS CFX", "SolidWorks", "MATLAB", "Biomimetics"],
     image: "/placeholder.svg",
-    githubUrl: "#",
-    liveUrl: "#",
+    githubUrl: "/thesis/Farhan_Thesis_2025.pdf",
+    liveUrl: tubercledWingPaper.url,
     category: "Aerodynamics Research",
   },
   {
@@ -57,8 +58,8 @@ const projects = [
     description: "Development of a hybrid UAV system combining fixed-wing and multirotor capabilities for enhanced flight versatility.",
     technologies: ["CATIA", "Flight Dynamics", "Control Systems", "Hybrid Design"],
     image: "/placeholder.svg",
-    githubUrl: "#",
-    liveUrl: "#",
+    githubUrl: "/certificates/AIAA-DBF-Certificate.pdf",
+    liveUrl: "https://www.aiaa.org/dbf",
     category: "UAV Development",
   },
   {
@@ -66,8 +67,8 @@ const projects = [
     description: "Comprehensive finite element analysis projects using ANSYS for aerospace structures and stress optimization.",
     technologies: ["ANSYS Mechanical", "FEA", "Structural Analysis", "Optimization"],
     image: "/placeholder.svg",
-    githubUrl: "#",
-    liveUrl: "#",
+    githubUrl: "/thesis/Farhan_Thesis_2025.pdf",
+    liveUrl: modalDeformation.url,
     category: "Structural Engineering",
   },
 ];
@@ -436,20 +437,22 @@ export default function Portfolio() {
                   </div>
                   
                   <div className="flex gap-3">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="flex-1 border-border text-muted-foreground hover:border-primary hover:text-primary"
-                    >
-                      <Github className="w-4 h-4 mr-2" />
-                      Code
+                    <Button asChild variant="outline" size="sm" className="flex-1 border-border text-muted-foreground hover:border-primary hover:text-primary">
+                      <a
+                        href={project.githubUrl}
+                        target={project.githubUrl.startsWith("mailto:") ? undefined : "_blank"}
+                        rel={project.githubUrl.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                        aria-label={`Code or proof for ${project.title}`}
+                      >
+                        <Github className="w-4 h-4 mr-2" />
+                        Code
+                      </a>
                     </Button>
-                    <Button 
-                      size="sm" 
-                      className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground"
-                    >
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      Details
+                    <Button asChild size="sm" className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground">
+                      <a href={project.liveUrl} target={project.liveUrl.startsWith("mailto:") ? undefined : "_blank"} rel={project.liveUrl.startsWith("mailto:") ? undefined : "noopener noreferrer"}>
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        Details
+                      </a>
                     </Button>
                   </div>
                 </CardContent>
