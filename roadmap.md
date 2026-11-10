@@ -10,4 +10,4 @@
 - [x] Link the image and both annotation overlays to the homepage thesis section.
 - [x] Verify the image and thesis navigation in the running page (hosted asset confirmed; local layout tested with hosted image).
 - [x] Add the second published conference paper, author list, DOI, uploaded PDF link, and verify both paper displays.
-- [ ] Refresh the Skills section with eleven certificate proof cards, FEA and UAV highlights, and engineering specialties.
+- [x] Refresh the Skills section with eleven certificate proof cards, FEA and UAV highlights, and engineering specialties.
