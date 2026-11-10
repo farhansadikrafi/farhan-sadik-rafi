@@ -22,6 +22,14 @@ export function MilestonesSection() {
   return (
     <section id="milestones" className="bg-background py-24">
       <div className="mx-auto max-w-6xl space-y-14 px-6 lg:px-8">
+        <section aria-labelledby="about-heading" className="max-w-4xl space-y-5">
+          <p className="font-mono text-xs uppercase text-primary">Aeronautical Engineering · MIST</p>
+          <h2 id="about-heading" className="font-display text-3xl font-semibold text-foreground lg:text-4xl">About Me</h2>
+          <p className="text-base leading-8 text-muted-foreground">
+            I hold a B.Sc. in Aeronautical Engineering from the Military Institute of Science &amp; Technology (MIST). My interests include aero-structural analysis, computational fluid dynamics, finite element analysis, bio-inspired wing design, thermal management, and unmanned aerial systems. My work includes a <a href="/#thesis" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">thesis on aircraft-wing aero-structural behavior</a> using computational methods and wind-tunnel validation, alongside <a href="#milestone-papers" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">conference papers on micropillar-array cooling and tubercled-wing aerodynamics</a>. I also served for three years as a UAV Lead in the <a href="#milestone-dbf" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">AIAA Design / Build / Fly competition</a> and completed aviation and satellite-engineering internships with <a href="#milestone-internships" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">US-Bangla Airlines and BSCL</a>.
+          </p>
+        </section>
+
         <header>
           <p className="mb-3 font-mono text-xs uppercase text-primary">02 — Credentials & Experience</p>
           <h2 className="font-display text-4xl font-semibold text-foreground lg:text-5xl">Professional Milestones</h2>
