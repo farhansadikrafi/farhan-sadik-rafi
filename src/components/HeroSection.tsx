@@ -15,8 +15,8 @@ const metrics: {
   detail?: string;
   href: string;
 }[] = [
-  { key: "certs", value: "11", label: "Professional SOLIDWORKS Certifications", href: "/#milestone-certificates" },
-  { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE", href: "/#milestone-papers" },
+  { key: "certs", value: "11", label: "Professional SOLIDWORKS Certifications", href: "/#skills" },
+  { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE", href: "/#publications" },
   { key: "uav", value: "3 Years", label: "AIAA Design / Build / Fly", detail: "UAV Lead", href: "/#milestone-dbf" },
   { key: "internships", value: "2", label: "Aviation Industry Internships", detail: "BSCL & US-Bangla", href: "/#milestone-internships" },
 ];
@@ -53,7 +53,7 @@ export function HeroSection() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" className="rounded-sm bg-foreground px-6 font-display text-xs font-bold uppercase text-background shadow-none hover:bg-primary hover:text-primary-foreground">
-                <Link to="/portfolio#featured-research">
+                <Link to="/#publications">
                   Explore Research &amp; Publications
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -67,7 +67,7 @@ export function HeroSection() {
               </Button>
 
               <Button asChild size="lg" variant="ghost" className="rounded-sm px-4 font-display text-xs font-bold uppercase text-primary hover:bg-secondary hover:text-foreground">
-                <Link to="/portfolio#technical-projects">
+                <Link to="/#thesis">
                   View CAD/CFD Showcase
                   <ExternalLink className="h-4 w-4" />
                 </Link>

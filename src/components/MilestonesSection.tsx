@@ -1,15 +1,6 @@
-import { Plane, FileText, Wrench, Satellite, Award, ExternalLink, FileDown } from "lucide-react";
+import { Plane, Wrench, Satellite, Award, ExternalLink, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { certificates } from "@/lib/certificates";
-import tubercledWingPaper from "@/assets/conventional-bio-inspired-tubercled-wing-paper.pdf.asset.json";
-
-const paperUrl = "https://arc.aiaa.org/doi/10.2514/6.2025-105282";
-const secondPaper = {
-  title: "Computational Analysis of Aerodynamic Performance in Conventional and Bio-Inspired Tubercled Aircraft Wings",
-  authors: "Farhan Sadik Rafi, Mehrab Hossen, Sifat Perves",
-  doi: "10.38032/scse.2026.4.65",
-  pdf: tubercledWingPaper.url,
-};
 const internships = [
   { title: "US-Bangla Airlines", role: "Maintenance Intern", icon: Wrench, description: "Hands-on exposure to aircraft maintenance procedures and airline engineering operations.", url: "https://usbair.com/" },
   { title: "Bangladesh Satellite Company Ltd. (BSCL)", role: "Engineering Intern · Certificate Obtained", icon: Satellite, description: "Worked on satellite communications systems and ground-segment operations.", url: "https://bscl.portal.gov.bd/" },
@@ -53,35 +44,6 @@ export function MilestonesSection() {
                 </Button>
               </article>
             ))}
-          </div>
-        </section>
-
-        <section id="milestone-papers" className={blockClass} aria-labelledby="papers-heading">
-          <div className="mb-6 flex items-center gap-3">
-            <FileText className="h-6 w-6 shrink-0 text-primary" />
-            <h3 id="papers-heading" className="font-display text-2xl font-semibold text-foreground">Conference Papers</h3>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            <article className={cardClass}>
-              <p className="font-mono text-xs text-primary">01 · AIAA · PUBLISHED</p>
-              <h4 className="mt-4 font-display text-lg font-semibold leading-7 text-foreground">A Mathematical Model for Capillary Evaporation and Cooling in Micropillar Arrays Under Ambient Conditions</h4>
-              <p className="mt-3 text-sm text-muted-foreground">2025 Region VII Student Conference · University of Sydney</p>
-              <p className="mb-6 mt-3 break-words font-mono text-xs text-primary">DOI: 10.2514/6.2025-105282</p>
-              <Button asChild variant="outline" className={proofClass}>
-                <a href={paperUrl} target="_blank" rel="noopener noreferrer" aria-label="Read published AIAA paper">Read Paper <ExternalLink className="h-4 w-4" /></a>
-              </Button>
-            </article>
-            <article className={cardClass}>
-              <p className="font-mono text-xs text-primary">02 · SCIEN CONFERENCE SERIES: ENGINEERING · PUBLISHED</p>
-              <h4 className="mt-4 font-display text-lg font-semibold leading-7 text-foreground">{secondPaper.title}</h4>
-              <p className="mt-3 text-sm text-muted-foreground">Authors: {secondPaper.authors}</p>
-              <p className="mb-6 mt-3 break-words font-mono text-xs text-primary">DOI: {secondPaper.doi}</p>
-              <Button asChild variant="outline" className={proofClass}>
-                <a href={secondPaper.pdf} target="_blank" rel="noopener noreferrer" aria-label="Download full second conference paper PDF">
-                  <FileDown className="h-4 w-4" /> Download Full Paper (PDF) <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </Button>
-            </article>
           </div>
         </section>
 
