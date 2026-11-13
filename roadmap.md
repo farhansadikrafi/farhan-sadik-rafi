@@ -11,4 +11,4 @@
 - [x] Verify the image and thesis navigation in the running page (hosted asset confirmed; local layout tested with hosted image).
 - [x] Add the second published conference paper, author list, DOI, uploaded PDF link, and verify both paper displays.
 - [x] Refresh the Skills section with eleven certificate proof cards, FEA and UAV highlights, and engineering specialties.
-- [ ] Add About Me content to the homepage's second section, remove the duplicate homepage Featured Projects section, and connect portfolio project actions to proof or inquiry links.
+- [x] Add About Me content to the homepage's second section, remove the duplicate homepage Featured Projects section, and connect portfolio project actions to proof or inquiry links.

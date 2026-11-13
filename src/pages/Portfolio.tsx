@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Calendar, ExternalLink, Github, Award, GraduationCap, Download, Briefcase, Clock, BadgeCheck, Globe } from "lucide-react";
+import { FileText, Calendar, ExternalLink, Award, GraduationCap, Download, Briefcase, Clock, BadgeCheck, Globe } from "lucide-react";
 import tubercledWingPaper from "@/assets/conventional-bio-inspired-tubercled-wing-paper.pdf.asset.json";
 import modalDeformation from "@/assets/simulations/modal-17841.asset.json";
 
@@ -444,8 +444,8 @@ export default function Portfolio() {
                         rel={project.githubUrl.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                         aria-label={`Code or proof for ${project.title}`}
                       >
-                        <Github className="w-4 h-4 mr-2" />
-                        Code
+                        <FileText className="w-4 h-4 mr-2" />
+                        Proof
                       </a>
                     </Button>
                     <Button asChild size="sm" className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground">
