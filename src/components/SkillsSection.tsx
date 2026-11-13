@@ -1,4 +1,4 @@
-import { Award, ExternalLink, FileText, Plane, Wind } from "lucide-react";
+import { Award, ExternalLink, ImagePlus, Plane, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { certificates } from "@/lib/certificates";
 
@@ -18,6 +18,19 @@ const specialties = [
 
 const certificateCardClass =
   "flex min-w-0 flex-col border border-secondary bg-card/70 p-5 transition-colors hover:border-primary/60";
+
+function FeaModelImagePlaceholder() {
+  return (
+    <div
+      role="img"
+      aria-label="Placeholder for a future FEA model image"
+      className="mt-6 flex min-h-48 flex-col items-center justify-center gap-3 border border-dashed border-secondary bg-background/40 px-6 text-center"
+    >
+      <ImagePlus aria-hidden="true" className="h-8 w-8 text-primary" />
+      <span className="font-mono text-xs uppercase text-muted-foreground">FEA model image placeholder</span>
+    </div>
+  );
+}
 
 export function SkillsSection() {
   return (
@@ -91,12 +104,7 @@ export function SkillsSection() {
                   <p className="mt-1 text-sm text-foreground">0–1.7841</p>
                 </div>
               </div>
-              <Button asChild variant="outline" className="mt-6 w-fit border-primary/50 text-foreground hover:bg-primary hover:text-primary-foreground">
-                <a href="/thesis/Farhan_Thesis_2025.pdf" target="_blank" rel="noopener noreferrer">
-                  <FileText className="h-4 w-4" /> View Thesis
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </Button>
+              <FeaModelImagePlaceholder />
             </article>
 
             <article className="flex min-w-0 flex-col border border-secondary bg-secondary/20 p-6 sm:p-8">

@@ -27,7 +27,7 @@ export function ThesisSection() {
             </span>
           </div>
           <h2 className="text-3xl lg:text-4xl font-light font-montserrat text-foreground tracking-[0.04em]">
-            Thesis & Featured Work
+            Thesis
           </h2>
           <div className="w-24 h-px bg-gradient-to-r from-transparent via-primary to-transparent mx-auto mt-6" />
         </div>
