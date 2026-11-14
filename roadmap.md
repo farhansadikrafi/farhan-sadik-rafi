@@ -13,3 +13,6 @@
 - [x] Refresh the Skills section with eleven certificate proof cards, FEA and UAV highlights, and engineering specialties.
 - [x] Add About Me content to the homepage's second section, remove the duplicate homepage Featured Projects section, and connect portfolio project actions to proof or inquiry links.
 - [x] Reorder the homepage so Skills precedes Professional Milestones, separate Thesis and Publications, update anchor navigation, and replace the FEA PDF action with an image placeholder.
+- [ ] Hide the full header until pointer interaction or keyboard focus, with a touch-accessible reveal control.
+- [ ] Refine the hero name and engineer title, remove the showcase action, move About Me immediately after the hero, and remove duplicate milestone certificates.
+- [ ] Keep certification counts and Skills links consistent; a distinct twelfth certificate is needed because the supplied PDM ID already exists.
