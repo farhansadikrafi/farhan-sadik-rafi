@@ -5,6 +5,7 @@ import { AnimatedWingVisual } from "@/components/AnimatedWingVisual";
 import totalDeformation from "@/assets/total-deformation.asset.json";
 import staticDeformation from "@/assets/simulations/static-total-deformation.asset.json";
 import modalDeformation from "@/assets/simulations/modal-17841.asset.json";
+import { certificates } from "@/lib/certificates";
 
 type MetricKey = "certs" | "papers" | "uav" | "internships";
 
@@ -15,7 +16,7 @@ const metrics: {
   detail?: string;
   href: string;
 }[] = [
-  { key: "certs", value: "11", label: "Professional SOLIDWORKS Certifications", href: "/#skills" },
+  { key: "certs", value: String(certificates.length), label: "Professional SOLIDWORKS Certifications", href: "/#skills" },
   { key: "papers", value: "2", label: "Published Conference Papers", detail: "AIAA Sydney & CUET ICMERE", href: "/#publications" },
   { key: "uav", value: "3 Years", label: "AIAA Design / Build / Fly", detail: "UAV Lead", href: "/#milestone-dbf" },
   { key: "internships", value: "2", label: "Aviation Industry Internships", detail: "BSCL & US-Bangla", href: "/#milestone-internships" },
@@ -40,15 +41,15 @@ export function HeroSection() {
             </p>
 
             <div className="space-y-5">
-              <h1 className="max-w-2xl font-display text-4xl font-light leading-[1.06] text-foreground sm:text-5xl lg:text-[3.65rem]">
+              <h1 className="max-w-2xl font-display text-3xl font-medium leading-tight text-foreground sm:text-4xl">
                 Farhan Sadik Rafi
-                <span className="mt-2 block font-semibold text-foreground">
-                  Aeronautical Engineer &amp; Computational Researcher
+                <span className="mt-3 block text-xl font-semibold leading-snug text-foreground sm:text-2xl">
+                  Aeronautical Engineer (Aerospace Engineer) &amp; Computational Researcher
                 </span>
               </h1>
 
               <p className="max-w-2xl font-body text-sm font-medium leading-6 text-primary sm:text-base">
-                B.Sc. in Aeronautical Engineering (MIST) <span aria-hidden="true">|</span> 11x Certified SOLIDWORKS Specialist <span aria-hidden="true">|</span> Published Researcher (AIAA &amp; ICMERE) <span aria-hidden="true">|</span> 3-Year AIAA DBF UAV Lead.
+                B.Sc. in Aeronautical Engineering (MIST) <span aria-hidden="true">|</span> {certificates.length}x Certified SOLIDWORKS Specialist <span aria-hidden="true">|</span> Published Researcher (AIAA &amp; ICMERE) <span aria-hidden="true">|</span> 3-Year AIAA DBF UAV Lead.
               </p>
 
               <p className="max-w-xl font-body text-base leading-7 text-muted-foreground">
@@ -71,12 +72,6 @@ export function HeroSection() {
                 </a>
               </Button>
 
-              <Button asChild size="lg" variant="ghost" className="rounded-sm px-4 font-display text-xs font-bold uppercase text-primary hover:bg-secondary hover:text-foreground">
-                <Link to="/#thesis" onClick={() => scrollToSection("thesis")}>
-                  View CAD/CFD Showcase
-                  <ExternalLink className="h-4 w-4" />
-                </Link>
-              </Button>
             </div>
           </div>
 

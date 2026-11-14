@@ -16,3 +16,4 @@
 - [ ] Hide the full header until pointer interaction or keyboard focus, with a touch-accessible reveal control.
 - [ ] Refine the hero name and engineer title, remove the showcase action, move About Me immediately after the hero, and remove duplicate milestone certificates.
 - [ ] Keep certification counts and Skills links consistent; a distinct twelfth certificate is needed because the supplied PDM ID already exists.
+- [ ] Verify the uploaded PDM PDF and refresh the existing certificate proof without adding a duplicate credential.

@@ -6,6 +6,7 @@ import { SkillsSection } from "@/components/SkillsSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { AboutSummary } from "@/components/AboutSummary";
 
 const Index = () => {
   return (
@@ -15,6 +16,7 @@ const Index = () => {
       <section id="home">
         <HeroSection />
       </section>
+       <AboutSummary />
       <ThesisSection />
       <PublicationsSection />
       <section id="skills">

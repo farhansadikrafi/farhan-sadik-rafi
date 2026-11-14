@@ -50,7 +50,7 @@ export function SkillsSection() {
           <div className="mb-6 flex items-center gap-3">
             <Award className="h-5 w-5 shrink-0 text-primary" />
             <h3 id="certifications-heading" className="font-display text-2xl font-semibold text-foreground">
-              11 Professional SOLIDWORKS Certifications
+              {certificates.length} Professional SOLIDWORKS Certifications
             </h3>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

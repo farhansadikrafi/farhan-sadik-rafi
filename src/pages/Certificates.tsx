@@ -7,7 +7,7 @@ export default function Certificates() {
   return (
     <ProofPageShell
       eyebrow="Professional Credentials"
-      title="11 SOLIDWORKS Certifications"
+      title={`${certificates.length} SOLIDWORKS Certifications`}
       description="Verified associate-level credentials spanning mechanical design, simulation, manufacturing, sustainability, and cloud-based CAD tools."
     >
       <section className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Certificate collection">
