@@ -1,6 +1,5 @@
-import { Plane, Wrench, Satellite, Award, ExternalLink, FileDown } from "lucide-react";
+import { Plane, Wrench, Satellite, ExternalLink, FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { certificates } from "@/lib/certificates";
 const internships = [
   { title: "US-Bangla Airlines", role: "Maintenance Intern", icon: Wrench, description: "Hands-on exposure to aircraft maintenance procedures and airline engineering operations.", url: "https://usbair.com/" },
   { title: "Bangladesh Satellite Company Ltd. (BSCL)", role: "Engineering Intern · Certificate Obtained", icon: Satellite, description: "Worked on satellite communications systems and ground-segment operations.", url: "https://bscl.portal.gov.bd/" },
@@ -13,39 +12,10 @@ export function MilestonesSection() {
   return (
     <section id="milestones" className="bg-background py-24">
       <div className="mx-auto max-w-6xl space-y-14 px-6 lg:px-8">
-        <section aria-labelledby="about-heading" className="max-w-4xl space-y-5">
-          <p className="font-mono text-xs uppercase text-primary">Aeronautical Engineering · MIST</p>
-          <h2 id="about-heading" className="font-display text-3xl font-semibold text-foreground lg:text-4xl">About Me</h2>
-          <p className="text-base leading-8 text-muted-foreground">
-            I hold a B.Sc. in Aeronautical Engineering from the Military Institute of Science &amp; Technology (MIST). My interests include aero-structural analysis, computational fluid dynamics, finite element analysis, bio-inspired wing design, thermal management, and unmanned aerial systems. My work includes a <a href="/#thesis" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">thesis on aircraft-wing aero-structural behavior</a> using computational methods and wind-tunnel validation, alongside <a href="/#publications" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">conference papers on micropillar-array cooling and tubercled-wing aerodynamics</a>. I also served for three years as a UAV Lead in the <a href="#milestone-dbf" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">AIAA Design / Build / Fly competition</a> and completed aviation and satellite-engineering internships with <a href="#milestone-internships" className="text-primary underline decoration-primary/40 underline-offset-4 hover:decoration-primary">US-Bangla Airlines and BSCL</a>.
-          </p>
-        </section>
-
         <header>
           <p className="mb-3 font-mono text-xs uppercase text-primary">02 — Credentials & Experience</p>
           <h2 className="font-display text-4xl font-semibold text-foreground lg:text-5xl">Professional Milestones</h2>
         </header>
-
-        <section id="milestone-certificates" className={blockClass} aria-labelledby="certifications-heading">
-          <div className="mb-6 flex items-center gap-3">
-            <Award className="h-6 w-6 shrink-0 text-primary" />
-            <h3 id="certifications-heading" className="font-display text-2xl font-semibold text-foreground">11 Professional SOLIDWORKS Certifications</h3>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {certificates.map((certificate, index) => (
-              <article key={certificate.id} className={cardClass}>
-                <p className="font-mono text-[10px] text-muted-foreground">CERT {String(index + 1).padStart(2, "0")} · DASSAULT SYSTÈMES</p>
-                <h4 className="mt-4 font-display text-base font-semibold leading-6 text-foreground">{certificate.name}</h4>
-                <p className="mb-6 mt-3 break-words font-mono text-xs text-primary">Verification ID: {certificate.id}</p>
-                <Button asChild variant="outline" className={proofClass}>
-                  <a href={certificate.pdf} target="_blank" rel="noopener noreferrer" aria-label={`View Proof: ${certificate.name}`}>
-                    <FileDown className="h-4 w-4" /> View Proof <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </Button>
-              </article>
-            ))}
-          </div>
-        </section>
 
         <section id="milestone-dbf" className={blockClass} aria-labelledby="dbf-heading">
           <div className="mb-6 flex items-center gap-3">

@@ -14,6 +14,7 @@ const navLinks = [
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isRevealed, setIsRevealed] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>("home");
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,12 +58,13 @@ export function Navbar() {
     // For hash links or home
     if (link.section) {
       e.preventDefault();
+      const sectionId = link.section;
       
       if (location.pathname !== "/") {
         // Navigate to home first, then scroll
-        navigate("/");
+        navigate(link.href);
         setTimeout(() => {
-          const element = document.getElementById(link.section!);
+          const element = document.getElementById(sectionId);
           if (element) {
             element.scrollIntoView({ behavior: "smooth" });
           }
@@ -86,7 +88,19 @@ export function Navbar() {
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-md border-b border-border">
+    <header className="navigation-reveal group fixed inset-x-0 top-0 z-50 h-16" onMouseLeave={() => { setIsRevealed(false); setIsOpen(false); }}>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={isRevealed ? "Hide navigation" : "Show navigation"}
+        aria-expanded={isRevealed}
+        aria-controls="main-navigation"
+        className={`navigation-touch-trigger absolute right-4 top-3 text-muted-foreground ${isRevealed ? "hidden" : ""}`}
+        onClick={() => setIsRevealed(true)}
+      >
+        <Menu className="h-5 w-5" />
+      </Button>
+    <nav id="main-navigation" aria-label="Main navigation" className={`pointer-events-none -translate-y-2 border-b border-border bg-background/95 opacity-0 backdrop-blur-md transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none ${isRevealed ? "pointer-events-auto translate-y-0 opacity-100" : ""}`}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -123,6 +137,8 @@ export function Navbar() {
             variant="ghost"
             size="icon"
             className="md:hidden text-muted-foreground hover:text-primary"
+            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={isOpen}
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -152,5 +168,6 @@ export function Navbar() {
         )}
       </div>
     </nav>
+    </header>
   );
 }

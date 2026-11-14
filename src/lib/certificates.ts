@@ -7,7 +7,7 @@ import solidworksSustainability from "@/assets/certificates/solidworks-sustainab
 import solidworksXDesign from "@/assets/certificates/solidworks-xdesign.asset.json";
 import solidworksXMold from "@/assets/certificates/solidworks-xmold.asset.json";
 import solidworksXShape from "@/assets/certificates/solidworks-xshape.asset.json";
-import solidworksPdm from "@/assets/certificates/solidworks-pdm.asset.json";
+import solidworksPdm from "@/assets/certificates/solidworks-pdm-current.asset.json";
 import solidworks3DExperienceSwymer from "@/assets/certificates/solidworks-3dexperience-swymer.asset.json";
 
 export const certificates = [

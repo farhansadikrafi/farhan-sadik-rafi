@@ -130,6 +130,16 @@
 }
 
 /* Premium Animations */
+.navigation-touch-trigger {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .navigation-touch-trigger:not(.hidden) {
+    display: inline-flex;
+  }
+}
+
 @keyframes gradient-x {
   0%, 100% {
     background-size: 200% 200%;
