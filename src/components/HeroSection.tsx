@@ -22,6 +22,11 @@ const metrics: {
 ];
 
 export function HeroSection() {
+  const scrollToSection = (sectionId: string) => {
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    });
+  };
 
   return (
     <section className="hero-academic relative min-h-screen overflow-hidden bg-background selection:bg-primary selection:text-primary-foreground">
@@ -53,7 +58,7 @@ export function HeroSection() {
 
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" className="rounded-sm bg-foreground px-6 font-display text-xs font-bold uppercase text-background shadow-none hover:bg-primary hover:text-primary-foreground">
-                <Link to="/#publications">
+                <Link to="/#publications" onClick={() => scrollToSection("publications")}>
                   Explore Research &amp; Publications
                   <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -67,7 +72,7 @@ export function HeroSection() {
               </Button>
 
               <Button asChild size="lg" variant="ghost" className="rounded-sm px-4 font-display text-xs font-bold uppercase text-primary hover:bg-secondary hover:text-foreground">
-                <Link to="/#thesis">
+                <Link to="/#thesis" onClick={() => scrollToSection("thesis")}>
                   View CAD/CFD Showcase
                   <ExternalLink className="h-4 w-4" />
                 </Link>
