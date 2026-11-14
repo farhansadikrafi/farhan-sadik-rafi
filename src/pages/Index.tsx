@@ -5,10 +5,13 @@ import { ThesisSection } from "@/components/ThesisSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 
 const Index = () => {
   return (
-    <main className="font-body scroll-smooth">
+    <>
+      <Navbar />
+      <main className="font-body scroll-smooth">
       <section id="home">
         <HeroSection />
       </section>
@@ -22,7 +25,8 @@ const Index = () => {
         <ContactSection />
       </section>
       <Footer />
-    </main>
+      </main>
+    </>
   );
 };
 
