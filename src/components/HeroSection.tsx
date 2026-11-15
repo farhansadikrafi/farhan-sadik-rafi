@@ -36,10 +36,6 @@ export function HeroSection() {
       <div className="relative mx-auto flex min-h-screen w-full max-w-7xl flex-col justify-center px-6 pb-10 pt-20 lg:px-8 lg:pb-8 lg:pt-24">
         <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
           <div className="animate-fade-up space-y-6">
-            <p className="border-l-2 border-primary pl-3 font-display text-xs font-medium uppercase text-primary">
-              Graduate Research Portfolio
-            </p>
-
             <div className="space-y-5">
               <h1 className="max-w-2xl font-display text-3xl font-medium leading-tight text-foreground sm:text-4xl">
                 Farhan Sadik Rafi

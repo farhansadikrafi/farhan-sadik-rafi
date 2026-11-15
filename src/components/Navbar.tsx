@@ -88,7 +88,11 @@ export function Navbar() {
   };
 
   return (
-    <header className="navigation-reveal group fixed inset-x-0 top-0 z-50 h-16" onMouseLeave={() => { setIsRevealed(false); setIsOpen(false); }}>
+    <header
+      className="navigation-reveal group fixed inset-x-0 top-0 z-50 h-16"
+      onMouseEnter={() => setIsRevealed(true)}
+      onMouseLeave={() => { setIsRevealed(false); setIsOpen(false); }}
+    >
       <Button
         variant="ghost"
         size="icon"
