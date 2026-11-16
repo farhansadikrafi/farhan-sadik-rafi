@@ -3,7 +3,6 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Stars, Float } from '@react-three/drei';
 import * as THREE from 'three';
 import { Button } from '@/components/ui/button';
-import { Pause, Play, RotateCcw, Zap } from 'lucide-react';
 
 type Motion = { x: number; y: number; impulse: number; paused: boolean; reduced: boolean };
 type Palette = { primary: string; accent: string; secondary: string };
@@ -199,17 +198,12 @@ export function Contact3DBackground() {
         <Scene palette={palette} motion={motion} />
       </Canvas>}
       
-      {/* Depth gradients */}
-      <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-transparent to-background/60 pointer-events-none" />
+      {/* Soft transition into neighboring page sections */}
+      <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background/60 pointer-events-none" />
       <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent pointer-events-none" />
       
       {/* Vignette */}
       <div className="contact-vignette absolute inset-0 pointer-events-none" />
-      <div className="absolute top-4 right-6 z-20 flex gap-1" role="toolbar" aria-label="Background motion controls">
-        <Button variant="ghost" size="icon" title={paused ? 'Play motion' : 'Pause motion'} aria-label={paused ? 'Play motion' : 'Pause motion'} onClick={() => { motion.current.paused = !paused; setPaused(!paused); }}>{paused ? <Play /> : <Pause />}</Button>
-        <Button variant="ghost" size="icon" title="Pulse motion" aria-label="Pulse motion" disabled={paused} onClick={() => { motion.current.impulse = 1; }}><Zap /></Button>
-        <Button variant="ghost" size="icon" title="Reset view" aria-label="Reset view" onClick={() => { motion.current.x = 0; motion.current.y = 0; motion.current.impulse = 0; motion.current.paused = motion.current.reduced; setPaused(motion.current.reduced); }}><RotateCcw /></Button>
-      </div>
     </div>
   );
 }

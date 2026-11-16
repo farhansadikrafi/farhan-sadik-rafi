@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -38,6 +38,9 @@ const contactInfo = [
 
 export function ContactSection() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isGlitching, setIsGlitching] = useState(false);
+  const glitchTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const contactCardRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -45,6 +48,27 @@ export function ContactSection() {
     message: "",
   });
   const { toast } = useToast();
+
+  const handleCardPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse" || !contactCardRef.current) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    contactCardRef.current.style.setProperty("--card-tilt-x", `${x * 8}deg`);
+    contactCardRef.current.style.setProperty("--card-tilt-y", `${y * -8}deg`);
+  };
+
+  const resetCardTilt = () => {
+    contactCardRef.current?.style.setProperty("--card-tilt-x", "0deg");
+    contactCardRef.current?.style.setProperty("--card-tilt-y", "0deg");
+  };
+
+  const handleCardClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest("a,button,input,textarea,label")) return;
+    setIsGlitching(true);
+    if (glitchTimeout.current) clearTimeout(glitchTimeout.current);
+    glitchTimeout.current = setTimeout(() => setIsGlitching(false), 360);
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -200,7 +224,13 @@ export function ContactSection() {
           </div>
 
           {/* Contact Form */}
-          <Card className="bg-secondary/50 border-border">
+          <Card
+            ref={contactCardRef}
+            className={`contact-tilt-card bg-secondary/50 border-border${isGlitching ? " contact-card-glitch" : ""}`}
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={resetCardTilt}
+            onClick={handleCardClick}
+          >
             <CardHeader>
               <CardTitle className="text-foreground text-2xl">Send a Message</CardTitle>
               <CardDescription className="text-muted-foreground">
