@@ -143,7 +143,7 @@ function CertificateView({ file, label }: { file: string; label: string }) {
 
 /* ------------------------------ মূল কম্পোনেন্ট ------------------------------ */
 
-export default function Milestones() {
+export function MilestonesSection() {
   const [dbfPanel, setDbfPanel] = useState<"projects" | "certificates" | null>(null);
   const [openProof, setOpenProof] = useState<string | null>(null);
 
