@@ -103,7 +103,7 @@
   }
 
   .contact-scene {
-    background: radial-gradient(ellipse at 50% 30%, hsl(var(--secondary) / 0.35), hsl(var(--background)) 70%);
+    background: linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)) 100%);
   }
 
   .contact-vignette {
@@ -127,6 +127,29 @@
   .photo-3d-container:hover {
     transform: rotateY(-5deg) rotateX(5deg);
   }
+
+  .contact-tilt-card {
+    transform: perspective(1100px) rotateX(var(--card-tilt-y, 0deg)) rotateY(var(--card-tilt-x, 0deg));
+    transform-style: preserve-3d;
+    transition: transform 180ms ease-out, filter 120ms ease-out;
+    will-change: transform;
+  }
+
+  .contact-card-glitch {
+    animation: contact-card-glitch 360ms steps(2, end);
+  }
+}
+
+@keyframes contact-card-glitch {
+  0%, 100% { transform: perspective(1100px) rotateX(var(--card-tilt-y, 0deg)) rotateY(var(--card-tilt-x, 0deg)) translateX(0); }
+  20% { transform: perspective(1100px) rotateX(var(--card-tilt-y, 0deg)) rotateY(var(--card-tilt-x, 0deg)) translateX(3px); filter: hue-rotate(10deg); }
+  45% { transform: perspective(1100px) rotateX(var(--card-tilt-y, 0deg)) rotateY(var(--card-tilt-x, 0deg)) translateX(-3px); filter: hue-rotate(-10deg); }
+  70% { transform: perspective(1100px) rotateX(var(--card-tilt-y, 0deg)) rotateY(var(--card-tilt-x, 0deg)) translateX(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-tilt-card { transform: none; }
+  .contact-card-glitch { animation: none; }
 }
 
 /* Premium Animations */

@@ -39,7 +39,7 @@ const contactInfo = [
 export function ContactSection() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGlitching, setIsGlitching] = useState(false);
-  const glitchTimeout = useRef<ReturnType<typeof setTimeout>>();
+  const glitchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const contactCardRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState({
     name: "",

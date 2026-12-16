@@ -2,7 +2,6 @@ import { useRef, useMemo, useEffect, useState, type MutableRefObject } from 'rea
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Stars, Float } from '@react-three/drei';
 import * as THREE from 'three';
-import { Button } from '@/components/ui/button';
 
 type Motion = { x: number; y: number; impulse: number; paused: boolean; reduced: boolean };
 type Palette = { primary: string; accent: string; secondary: string };
