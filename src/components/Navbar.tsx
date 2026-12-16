@@ -2,7 +2,7 @@ import { useState, useEffect, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
-import profileAvatar from "@/assets/farhan-profile-avatar.jpeg.asset.json";
+import profileAvatar from "@/assets/rafi.jpeg";
 
 type NavLinkItem = {
   name: string;
@@ -32,6 +32,7 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>("home");
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -105,7 +106,7 @@ export function Navbar() {
         aria-label={isRevealed ? "Hide navigation" : "Show navigation"}
         aria-expanded={isRevealed}
         aria-controls="main-navigation"
-        className={`navigation-touch-trigger absolute right-4 top-3 text-muted-foreground ${
+        className={`navigation-touch-trigger absolute right-4 top-3 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] hover:bg-white/10 hover:text-white ${
           isRevealed ? "hidden" : ""
         }`}
         onClick={() => setIsRevealed(true)}
@@ -124,19 +125,37 @@ export function Navbar() {
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link to="/" className="group/logo flex items-center gap-3">
-              <img
-                src={profileAvatar.url}
-                alt="Farhan Sadik Rafi"
-                className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border/70 transition-transform group-hover/logo:scale-110"
-              />
-              <div className="hidden sm:block font-serif font-semibold text-lg text-gray-900">
-                <p>Farhan Sadik Rafi</p>
-                <p className="text-sm font-normal text-gray-600">Aeronautical Engineer</p>
+              {avatarFailed ? (
+                <span
+                  role="img"
+                  aria-label="Farhan Sadik Rafi"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-semibold tracking-wide text-white ring-2 ring-white/60 transition-transform group-hover/logo:scale-105"
+                >
+                  FR
+                </span>
+              ) : (
+                <img
+                  src={profileAvatar}
+                  alt="Farhan Sadik Rafi"
+                  width={44}
+                  height={44}
+                  decoding="async"
+                  onError={() => setAvatarFailed(true)}
+                  className="h-11 w-11 shrink-0 rounded-full bg-white object-cover object-top ring-2 ring-white/60 shadow-md shadow-black/40 transition-transform group-hover/logo:scale-105"
+                />
+              )}
+              <div className="hidden sm:block leading-tight drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
+                <p className="font-serif text-lg font-semibold tracking-tight text-white">
+                  Farhan Sadik Rafi
+                </p>
+                <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[0.18em] text-white/90">
+                  Aeronautical Engineer
+                </p>
               </div>
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden md:flex items-center gap-1 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               {navLinks.map((link) => (
                 <Link
                   key={link.name}
@@ -144,8 +163,8 @@ export function Navbar() {
                   onClick={(e) => handleNavClick(e, link)}
                   className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                     isActive(link)
-                      ? "text-primary bg-primary/10 border-b-2 border-primary"
-                      : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                      ? "text-white bg-white/10 border-b-2 border-primary"
+                      : "text-white/90 hover:text-white hover:bg-white/10"
                   }`}
                 >
                   {link.name}
@@ -157,7 +176,7 @@ export function Navbar() {
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden text-muted-foreground hover:text-primary"
+              className="md:hidden text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] hover:bg-white/10 hover:text-white"
               aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
               aria-expanded={isOpen}
               onClick={() => setIsOpen(!isOpen)}
@@ -168,7 +187,7 @@ export function Navbar() {
 
           {/* Mobile Navigation */}
           {isOpen && (
-            <div className="md:hidden py-4 border-t border-border animate-in slide-in-from-top-2 duration-200">
+            <div className="md:hidden py-4 border-t border-white/20 animate-in slide-in-from-top-2 duration-200 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               <div className="flex flex-col gap-2">
                 {navLinks.map((link) => (
                   <Link
@@ -177,8 +196,8 @@ export function Navbar() {
                     onClick={(e) => handleNavClick(e, link)}
                     className={`px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
                       isActive(link)
-                        ? "text-primary bg-primary/10 border-l-2 border-primary"
-                        : "text-muted-foreground hover:text-primary hover:bg-primary/10"
+                        ? "text-white bg-white/10 border-l-2 border-primary"
+                        : "text-white/90 hover:text-white hover:bg-white/10"
                     }`}
                   >
                     {link.name}
