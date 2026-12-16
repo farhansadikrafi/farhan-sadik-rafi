@@ -115,10 +115,10 @@ export function Navbar() {
               alt="Farhan Sadik Rafi"
               className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border/70 transition-transform group-hover:scale-110"
             />
-            <div className="hidden sm:block">
-              <div className="text-foreground font-semibold">Farhan Sadik Rafi</div>
-              <div className="text-muted-foreground text-xs">Aeronautical Engineer</div>
-            </div>
+           <div className="hidden sm:block font-serif font-semibold text-lg text-gray-900">
+<p>Farhan Sadik Rafi</p>
+<p className="text-sm font-normal text-gray-600">Aeronautical Engineer</p>
+</div>
           </Link>
 
           {/* Desktop Navigation */}
