@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Plane, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import profileAvatar from "@/assets/farhan-profile-avatar.jpeg.asset.json";
 
 const navLinks = [
   { name: "Home", href: "/", section: "home" },
@@ -104,14 +105,16 @@ export function Navbar() {
       >
         <Menu className="h-5 w-5" />
       </Button>
-    <nav id="main-navigation" aria-label="Main navigation" className={`pointer-events-none -translate-y-2 border-b border-border bg-background/95 opacity-0 backdrop-blur-md transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none ${isRevealed ? "pointer-events-auto translate-y-0 opacity-100" : ""}`}>
+    <nav id="main-navigation" aria-label="Main navigation" className={`pointer-events-none -translate-y-2 border-b border-transparent bg-transparent opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 motion-reduce:transition-none ${isRevealed ? "pointer-events-auto translate-y-0 opacity-100" : ""}`}>
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 bg-gradient-to-r from-primary to-accent rounded-lg flex items-center justify-center transition-transform group-hover:scale-110">
-              <Plane className="h-5 w-5 text-foreground" />
-            </div>
+            <img
+              src={profileAvatar.url}
+              alt="Farhan Sadik Rafi"
+              className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border/70 transition-transform group-hover:scale-110"
+            />
             <div className="hidden sm:block">
               <div className="text-foreground font-semibold">Farhan Sadik Rafi</div>
               <div className="text-muted-foreground text-xs">Aeronautical Engineer</div>
