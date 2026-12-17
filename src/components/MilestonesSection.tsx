@@ -13,23 +13,31 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-import dbf2022Report from "@/assets/2022 DBF MIST DESIGN REPORT.pdf";
-import dbf2022Additional from "@/assets/2022 DBF-PDF.pdf";
-import dbf2024Report from "@/assets/2024 DBF MIST DESIGN REPORT.pdf";
-import dbf2025Planning from "@/assets/planning DBF 2025.pdf";
+import dbf2022Report from "@/assets/dbf-2022-design-report.pdf";
+import dbf2022Additional from "@/assets/dbf-2022-additional.pdf";
+import dbf2024Report from "@/assets/dbf-2024-design-report.pdf";
+import dbf2025Planning from "@/assets/dbf-2025-planning.pdf";
 
-import dbf2022Assembly from "@/assets/assembly plane dbf 2022.jpg";
-import dbf2022WorkTime from "@/assets/dbf 2022 work time.jpg";
-import dbf2022WorkingTime from "@/assets/working time 2022 dbf.jpeg";
+import dbf2022Assembly from "@/assets/dbf-2022-assembly.jpg";
+import dbf2022WorkTime from "@/assets/dbf-2022-work-time.jpg";
+import dbf2022WorkingTime from "@/assets/dbf-2022-working-time.jpeg";
+import dbf2022WingMaking from "@/assets/twin_boom_rc_aircraft_wing_making_aiaa_2022_dbf_lab_workbench.jpeg";
+import dbf2022FinalAircraft from "@/assets/final_twin_boom_rc_aircraft_red_fuselage_radiolink_controller_aiaa_2022_dbf_mist_corridor.jpeg";
 
-import dbf2024Tail from "@/assets/Conventional Tail Assembly.jpg";
+import dbf2024Tail from "@/assets/dbf-2024-tail-assembly.jpg";
+import dbf2024CadBox from "@/assets/cad_model_disassembled_rc_aircraft_transport_box_sizing_layout_aiaa_2024_dbf.webp";
+import dbf2024SolidworksCad from "@/assets/solidworks_cad_final_rc_aircraft_assembly_fuselage_tail_boom_aiaa_2024_dbf_team_contribution.webp";
+import dbf2024FinalAircraft from "@/assets/real_final_rc_aircraft_blue_wing_carbon_fuselage_transmitter_aiaa_2024_dbf_tarmac.jpeg";
+import dbf2024Group from "@/assets/group_photo_aiaa_2024_dbf_team_two_faculty_members_rc_aircraft_mist_campus_steps.jpeg";
+import dbf2024LaserCutting from "@/assets/laser_cutting_wooden_sheet_airfoil_wing_aiaa_2024_dbf_cnc_machine.mp4";
+import dbf2024Certificate from "@/assets/framed_certificate_aiaa_2024_dbf_mist_team_members_farhan_sadik_rafi_department_wall.jpeg";
 
-import dbf2025AllAssembly from "@/assets/all assembly dbf 2025.jpg";
-import dbf2025Plane from "@/assets/dbf plane 2025.jpg";
-import dbf2025Team from "@/assets/dbf team 2025.jpg";
-import dbf2025Position from "@/assets/position overall DBF 2025.jpg";
-import dbf2025Glider from "@/assets/DBF 25 Air Launched Glider Prototype.jpg";
-import dbf2025FlyTest from "@/assets/fly test dbf 2025.mp4";
+import dbf2025AllAssembly from "@/assets/dbf-2025-all-assembly.jpg";
+import dbf2025Plane from "@/assets/dbf-2025-plane.jpg";
+import dbf2025Team from "@/assets/dbf-2025-team.jpg";
+import dbf2025Position from "@/assets/dbf-2025-position.jpg";
+import dbf2025Glider from "@/assets/dbf-2025-glider.jpg";
+import dbf2025FlyTest from "@/assets/dbf-2025-fly-test.mp4";
 
 const blockClass = "rounded-xl border bg-card p-6 shadow-sm";
 const cardClass = "flex flex-col justify-between rounded-xl border bg-card p-6 shadow-sm";
@@ -37,28 +45,16 @@ const proofClass = "font-medium";
 const linkRowClass =
   "flex items-center gap-2 rounded-md border border-border p-2.5 text-sm transition-colors hover:bg-primary/10 hover:border-primary/50";
 
-/* =====================================================================
-   ফাইলগুলো src/assets ফোল্ডারে রাখুন, উপরে import করুন, তারপর এখানে বসান।
-   ফাঁকা ("" বা []) থাকলে সাইটে "will be added soon" দেখাবে,
-   কোনো ভাঙা লিংক বা এরর আসবে না।
-
-   সরাসরি লিংকের ঠিকানা (ডোমেইনের পরে):
-   #milestone-dbf  -> তিন বছরের DBF প্রজেক্ট একসাথে (সিভির জন্য)
-   #dbf-2022, #dbf-2024, #dbf-2025  -> নির্দিষ্ট বছর
-   #dbf-certificates  -> DBF সার্টিফিকেট
-   #internship-us-bangla, #internship-bscl  -> নির্দিষ্ট ইন্টার্নশিপ
-   ===================================================================== */
-
 type Media = { src: string; caption: string };
 type DocFile = { label: string; file: string };
 
 type DbfProject = {
   year: string;
   summary: string;
-  report: string; // ডিজাইন রিপোর্ট PDF
-  documents: DocFile[]; // অতিরিক্ত PDF
-  photos: Media[]; // কাজের ছবি
-  videos: Media[]; // ভিডিও
+  report: string;
+  documents: DocFile[];
+  photos: Media[];
+  videos: Media[];
 };
 
 const dbfProjects: DbfProject[] = [
@@ -72,6 +68,15 @@ const dbfProjects: DbfProject[] = [
       { src: dbf2022Assembly, caption: "Aircraft assembly during the DBF 2022 build." },
       { src: dbf2022WorkTime, caption: "Team at work during the DBF 2022 build phase." },
       { src: dbf2022WorkingTime, caption: "Working session during DBF 2022 preparation." },
+      {
+        src: dbf2022WingMaking,
+        caption: "Wing making for the twin-boom RC aircraft at a lab workbench, DBF 2022.",
+      },
+      {
+        src: dbf2022FinalAircraft,
+        caption:
+          "Final twin-boom RC aircraft with red fuselage and Radiolink controller in a MIST corridor, DBF 2022.",
+      },
     ],
     videos: [],
   },
@@ -82,15 +87,37 @@ const dbfProjects: DbfProject[] = [
     report: dbf2024Report,
     documents: [],
     photos: [
+      {
+        src: dbf2024CadBox,
+        caption: "CAD model of the disassembled RC aircraft with the transport box sizing layout, DBF 2024.",
+      },
+      {
+        src: dbf2024SolidworksCad,
+        caption:
+          "SolidWorks CAD of the final RC aircraft assembly with fuselage and tail boom, a DBF 2024 team contribution.",
+      },
       { src: dbf2024Tail, caption: "Conventional tail assembly of the DBF 2024 aircraft." },
+      {
+        src: dbf2024FinalAircraft,
+        caption: "Final RC aircraft with blue wing, carbon fuselage and transmitter on the tarmac, DBF 2024.",
+      },
+      {
+        src: dbf2024Group,
+        caption: "DBF 2024 team group photo with two faculty members and the RC aircraft on the MIST campus steps.",
+      },
     ],
-    videos: [],
+    videos: [
+      {
+        src: dbf2024LaserCutting,
+        caption: "Laser cutting of a wooden sheet for the airfoil wing on a CNC machine, DBF 2024.",
+      },
+    ],
   },
   {
     year: "2025",
     summary:
       "DBF 2025 campaign documentation: mission planning, the air-launched glider prototype, complete aircraft assembly, flight testing, team, and overall competition position.",
-    report: "", // ২০২৫-এর ডিজাইন রিপোর্ট পেলে এখানে বসান
+    report: "",
     documents: [{ label: "DBF 2025 Planning Document", file: dbf2025Planning }],
     photos: [
       { src: dbf2025AllAssembly, caption: "Complete assembly of the DBF 2025 aircraft." },
@@ -103,11 +130,11 @@ const dbfProjects: DbfProject[] = [
   },
 ];
 
-type DbfCertificate = { year: string; file: string }; // ছবি (.jpg/.png) বা .pdf
+type DbfCertificate = { year: string; file: string };
 
 const dbfCertificates: DbfCertificate[] = [
   { year: "2022", file: "" },
-  { year: "2024", file: "" }, // আপাতত শুধু ২০২৪-এর সার্টিফিকেট আছে
+  { year: "2024", file: dbf2024Certificate },
   { year: "2025", file: "" },
 ];
 
@@ -118,9 +145,9 @@ type Internship = {
   duration: string;
   icon: LucideIcon;
   description: string;
-  url: string; // প্রতিষ্ঠানের ওয়েবসাইট
-  certificate: string; // সার্টিফিকেটের ছবি বা PDF
-  photos: Media[]; // ইন্টার্নশিপের ছবি
+  url: string;
+  certificate: string;
+  photos: Media[];
 };
 
 const internships: Internship[] = [
@@ -150,8 +177,6 @@ const internships: Internship[] = [
   },
 ];
 
-/* ------------------------- সরাসরি লিংক (URL হ্যাশ) ------------------------- */
-
 type HashTarget =
   | { panel: "projects" | "certificates" }
   | { proof: string }
@@ -176,21 +201,17 @@ function readHash(): string {
   }
 }
 
-// ঠিকানার হ্যাশ বদলায়, কিন্তু পেজ লাফায় না আর ইতিহাসে বাড়তি এন্ট্রি হয় না
 function writeHash(id: string) {
   const base = `${window.location.pathname}${window.location.search}`;
   window.history.replaceState(window.history.state, "", `${base}#${id}`);
 }
 
-// শুধু এই সেকশনের নিজের হ্যাশ হলে মুছে ফেলে, অন্য হ্যাশে হাত দেয় না
 function clearOwnHash() {
   const id = readHash();
   if (!id || !resolveHash(id)) return;
   const base = `${window.location.pathname}${window.location.search}`;
   window.history.replaceState(window.history.state, "", base);
 }
-
-/* ------------------------- ছোট সহায়ক কম্পোনেন্ট ------------------------- */
 
 const isPdf = (path: string) => path.toLowerCase().endsWith(".pdf");
 
@@ -275,13 +296,11 @@ function CertificateView({ file, label }: { file: string; label: string }) {
     </a>
   );
 }
-/* ------------------------------ মূল কম্পোনেন্ট ------------------------------ */
 
 export function MilestonesSection() {
   const [dbfPanel, setDbfPanel] = useState<"projects" | "certificates" | null>(null);
   const [openProof, setOpenProof] = useState<string | null>(null);
 
-  // লিংক খুললে বা ব্যাক/ফরওয়ার্ড চাপলে ঠিক অংশটা খুলে সেখানে স্ক্রল করে
   useEffect(() => {
     let timer: number | undefined;
 
@@ -338,7 +357,6 @@ export function MilestonesSection() {
           </h2>
         </header>
 
-        {/* ------------------------------ DBF ------------------------------ */}
         <section
           id="milestone-dbf"
           className={`${blockClass} scroll-mt-24`}
@@ -394,7 +412,6 @@ export function MilestonesSection() {
             </Button>
           </div>
 
-          {/* DBF প্রজেক্ট: ২০২২, ২০২৪, ২০২৫ আলাদা সেকশন, প্রতিটার নিজস্ব লিংক */}
           {dbfPanel === "projects" && (
             <div className="mt-6 space-y-6 rounded-lg border border-border/50 bg-background/50 p-4">
               {dbfProjects.map((project) => (
@@ -426,7 +443,6 @@ export function MilestonesSection() {
             </div>
           )}
 
-          {/* DBF সার্টিফিকেট: আলাদা প্যানেল */}
           {dbfPanel === "certificates" && (
             <div
               id="dbf-certificates"
@@ -444,7 +460,6 @@ export function MilestonesSection() {
           )}
         </section>
 
-        {/* -------------------------- ইন্টার্নশিপ -------------------------- */}
         <section
           id="milestone-internships"
           className={`${blockClass} scroll-mt-24`}
