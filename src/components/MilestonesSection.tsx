@@ -64,7 +64,8 @@ type DbfProject = {
 const dbfProjects: DbfProject[] = [
   {
     year: "2022",
-    summary: "",
+    summary:
+      "First year of the DBF journey with MIST. Covers the design report, aircraft assembly, and the build-phase working sessions of the 2022 competition aircraft.",
     report: dbf2022Report,
     documents: [{ label: "DBF 2022 Additional PDF", file: dbf2022Additional }],
     photos: [
@@ -76,7 +77,8 @@ const dbfProjects: DbfProject[] = [
   },
   {
     year: "2024",
-    summary: "",
+    summary:
+      "DBF 2024 design report and build documentation, including the conventional tail assembly of the competition aircraft.",
     report: dbf2024Report,
     documents: [],
     photos: [
@@ -86,7 +88,8 @@ const dbfProjects: DbfProject[] = [
   },
   {
     year: "2025",
-    summary: "",
+    summary:
+      "DBF 2025 campaign documentation: mission planning, the air-launched glider prototype, complete aircraft assembly, flight testing, team, and overall competition position.",
     report: "", // ২০২৫-এর ডিজাইন রিপোর্ট পেলে এখানে বসান
     documents: [{ label: "DBF 2025 Planning Document", file: dbf2025Planning }],
     photos: [
@@ -272,7 +275,6 @@ function CertificateView({ file, label }: { file: string; label: string }) {
     </a>
   );
 }
-
 /* ------------------------------ মূল কম্পোনেন্ট ------------------------------ */
 
 export function MilestonesSection() {
