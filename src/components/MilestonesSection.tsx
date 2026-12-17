@@ -13,23 +13,23 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-import dbf2022Report from "@/assets/2022 DBF MIST DESIGN REPORT.pdf";
-import dbf2022Additional from "@/assets/2022 DBF-PDF.pdf";
-import dbf2024Report from "@/assets/2024 DBF MIST DESIGN REPORT.pdf";
-import dbf2025Planning from "@/assets/planning DBF 2025.pdf";
+import dbf2022Report from "@/assets/dbf-2022-design-report.pdf";
+import dbf2022Additional from "@/assets/dbf-2022-additional.pdf";
+import dbf2024Report from "@/assets/dbf-2024-design-report.pdf";
+import dbf2025Planning from "@/assets/dbf-2025-planning.pdf";
 
-import dbf2022Assembly from "@/assets/assembly plane dbf 2022.jpg";
-import dbf2022WorkTime from "@/assets/dbf 2022 work time.jpg";
-import dbf2022WorkingTime from "@/assets/working time 2022 dbf.jpeg";
+import dbf2022Assembly from "@/assets/dbf-2022-assembly.jpg";
+import dbf2022WorkTime from "@/assets/dbf-2022-work-time.jpg";
+import dbf2022WorkingTime from "@/assets/dbf-2022-working-time.jpeg";
 
-import dbf2024Tail from "@/assets/Conventional Tail Assembly.jpg";
+import dbf2024Tail from "@/assets/dbf-2024-tail-assembly.jpg";
 
-import dbf2025AllAssembly from "@/assets/all assembly dbf 2025.jpg";
-import dbf2025Plane from "@/assets/dbf plane 2025.jpg";
-import dbf2025Team from "@/assets/dbf team 2025.jpg";
-import dbf2025Position from "@/assets/position overall DBF 2025.jpg";
-import dbf2025Glider from "@/assets/DBF 25 Air Launched Glider Prototype.jpg";
-import dbf2025FlyTest from "@/assets/fly test dbf 2025.mp4";
+import dbf2025AllAssembly from "@/assets/dbf-2025-all-assembly.jpg";
+import dbf2025Plane from "@/assets/dbf-2025-plane.jpg";
+import dbf2025Team from "@/assets/dbf-2025-team.jpg";
+import dbf2025Position from "@/assets/dbf-2025-position.jpg";
+import dbf2025Glider from "@/assets/dbf-2025-glider.jpg";
+import dbf2025FlyTest from "@/assets/dbf-2025-fly-test.mp4";
 
 const blockClass = "rounded-xl border bg-card p-6 shadow-sm";
 const cardClass = "flex flex-col justify-between rounded-xl border bg-card p-6 shadow-sm";
