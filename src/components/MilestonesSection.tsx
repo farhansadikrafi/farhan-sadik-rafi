@@ -31,6 +31,7 @@ import dbf2024FinalAircraft from "@/assets/real_final_rc_aircraft_blue_wing_carb
 import dbf2024Group from "@/assets/group_photo_aiaa_2024_dbf_team_two_faculty_members_rc_aircraft_mist_campus_steps.jpeg";
 import dbf2024LaserCutting from "@/assets/laser_cutting_wooden_sheet_airfoil_wing_aiaa_2024_dbf_cnc_machine.mp4";
 import dbf2024Certificate from "@/assets/framed_certificate_aiaa_2024_dbf_mist_team_members_farhan_sadik_rafi_department_wall.jpeg";
+import dbf2024CertificatePdf from "@/assets/AIAA-DBF-Certificate 2024.pdf";
 
 import dbf2025AllAssembly from "@/assets/dbf-2025-all-assembly.jpg";
 import dbf2025Plane from "@/assets/dbf-2025-plane.jpg";
@@ -130,12 +131,23 @@ const dbfProjects: DbfProject[] = [
   },
 ];
 
-type DbfCertificate = { year: string; file: string };
+type DbfCertificate = {
+  year: string;
+  file: string;
+  pdf?: string;
+  caption?: string;
+  note?: string;
+};
 
 const dbfCertificates: DbfCertificate[] = [
-  { year: "2022", file: "" },
-  { year: "2024", file: dbf2024Certificate },
-  { year: "2025", file: "" },
+  { year: "2022", file: "", note: "Certificate Pending (Department / Participation Verified)" },
+  {
+    year: "2024",
+    file: dbf2024Certificate,
+    pdf: dbf2024CertificatePdf,
+    caption: "Framed copy displayed on the department wall.",
+  },
+  { year: "2025", file: "", note: "Certificate Pending (Post-Competition Issuance)" },
 ];
 
 type Internship = {
@@ -282,18 +294,48 @@ function Videos({ items }: { items: Media[] }) {
   );
 }
 
-function CertificateView({ file, label }: { file: string; label: string }) {
-  if (!file) return <Soon text={`${label} — will be added soon`} />;
+function CertificateView({
+  file,
+  pdf,
+  caption,
+  label,
+  note,
+}: {
+  file: string;
+  pdf?: string;
+  caption?: string;
+  label: string;
+  note?: string;
+}) {
+  if (!file) {
+    return (
+      <div className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
+        <p className="font-medium text-amber-600 dark:text-amber-400">
+          {note || `${label} — Pending`}
+        </p>
+      </div>
+    );
+  }
   if (isPdf(file)) return <AssetLink href={file} label={`${label} (PDF)`} icon={FileText} />;
   return (
-    <a href={file} target="_blank" rel="noopener noreferrer">
-      <img
-        src={file}
-        alt={label}
-        loading="lazy"
-        className="w-full rounded-md border border-border object-contain"
-      />
-    </a>
+    <div className="space-y-2">
+      <figure className="space-y-1.5">
+        <a href={file} target="_blank" rel="noopener noreferrer">
+          <img
+            src={file}
+            alt={caption || label}
+            loading="lazy"
+            className="w-full rounded-md border border-border object-contain"
+          />
+        </a>
+        {caption ? (
+          <figcaption className="text-xs leading-5 text-muted-foreground">
+            {caption}
+          </figcaption>
+        ) : null}
+      </figure>
+      {pdf ? <AssetLink href={pdf} label={`${label} (PDF)`} icon={FileText} /> : null}
+    </div>
   );
 }
 
@@ -453,7 +495,13 @@ export function MilestonesSection() {
                   <h4 className="font-display text-base font-semibold text-foreground">
                     DBF {cert.year}
                   </h4>
-                  <CertificateView file={cert.file} label={`DBF ${cert.year} Certificate`} />
+                  <CertificateView
+                    file={cert.file}
+                    pdf={cert.pdf}
+                    caption={cert.caption}
+                    label={`DBF ${cert.year} Certificate`}
+                    note={cert.note}
+                  />
                 </div>
               ))}
             </div>
