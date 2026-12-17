@@ -31,7 +31,6 @@ import dbf2024FinalAircraft from "@/assets/real_final_rc_aircraft_blue_wing_carb
 import dbf2024Group from "@/assets/group_photo_aiaa_2024_dbf_team_two_faculty_members_rc_aircraft_mist_campus_steps.jpeg";
 import dbf2024LaserCutting from "@/assets/laser_cutting_wooden_sheet_airfoil_wing_aiaa_2024_dbf_cnc_machine.mp4";
 import dbf2024Certificate from "@/assets/framed_certificate_aiaa_2024_dbf_mist_team_members_farhan_sadik_rafi_department_wall.jpeg";
-import dbf2024CertificatePdf from "@/assets/AIAA-DBF-Certificate 2024.pdf";
 
 import dbf2025AllAssembly from "@/assets/dbf-2025-all-assembly.jpg";
 import dbf2025Plane from "@/assets/dbf-2025-plane.jpg";
@@ -140,14 +139,22 @@ type DbfCertificate = {
 };
 
 const dbfCertificates: DbfCertificate[] = [
-  { year: "2022", file: "", note: "Certificate Pending (Department / Participation Verified)" },
+  {
+    year: "2022",
+    file: "",
+    note: "Selected for Finals. Unable to travel to US due to visa processing delays; participation confirmed by department.",
+  },
   {
     year: "2024",
     file: dbf2024Certificate,
-    pdf: dbf2024CertificatePdf,
+    pdf: "/AIAA-DBF-Certificate 2024.pdf",
     caption: "Framed copy displayed on the department wall.",
   },
-  { year: "2025", file: "", note: "Certificate Pending (Post-Competition Issuance)" },
+  {
+    year: "2025",
+    file: "",
+    note: "Certificate Pending (Post-Competition Issuance)",
+  },
 ];
 
 type Internship = {
