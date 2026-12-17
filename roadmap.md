@@ -19,3 +19,4 @@
 - [ ] Add a distinct twelfth certification and display 12 items; blocked because the supplied PDM name, ID, and uploaded PDF already correspond to an existing credential.
 - [x] Verify the uploaded PDM PDF and refresh its existing proof without duplication; hosted PDF returns 200 with PDF content type.
 - [x] Add cursor-following 3D tilt and a subtle click glitch to the contact form card, remove floating motion controls, and blend the contact background into the page; verify interactions in the preview.
+- [x] Diagnose and fix the reported publishing-blocking build failure by correcting the missing DBF asset imports; the build and live milestone page render successfully.

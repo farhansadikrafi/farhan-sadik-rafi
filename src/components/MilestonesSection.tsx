@@ -370,7 +370,7 @@ export function MilestonesSection() {
           </div>
           <p className="font-mono text-sm text-primary">3-Year Tenure · UAV Lead</p>
           <p className="mt-3 text-sm text-muted-foreground">
-            AIAA — American Institute of Aeronautics &amp; Astronautics
+            AIAA — American Institute of Aeronautics & Astronautics
           </p>
           <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
             Represented MIST internationally in design, build, and flight performance of competition UAVs.
