@@ -7,24 +7,25 @@ import profileAvatar from "@/assets/rafi.jpeg";
 type NavLinkItem = {
   name: string;
   href: string;
-  section: string | null;
+  section: string;
 };
 
 const navLinks: NavLinkItem[] = [
   { name: "Home", href: "/", section: "home" },
-  { name: "Portfolio", href: "/portfolio", section: null },
   { name: "Thesis", href: "/#thesis", section: "thesis" },
   { name: "Publications", href: "/#publications", section: "publications" },
   { name: "Skills", href: "/#skills", section: "skills" },
+  { name: "Professional Milestones", href: "/#milestones", section: "milestones" },
   { name: "Contact", href: "/#contact", section: "contact" },
 ];
 
-const homeSections = ["home", "thesis", "publications", "skills", "contact"];
+const homeSections = ["home", "thesis", "publications", "milestones", "skills", "contact"];
 
 function scrollToSection(sectionId: string) {
   const element = document.getElementById(sectionId);
   if (element) {
-    element.scrollIntoView({ behavior: "smooth" });
+    const top = Math.max(0, element.getBoundingClientRect().top + window.scrollY - 80);
+    window.scrollTo({ top, behavior: "smooth" });
   }
 }
 
@@ -60,16 +61,19 @@ export function Navbar() {
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll(); // initial check
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [location.pathname]);
+    let frameId: number | undefined;
+    if (location.hash) {
+      frameId = window.requestAnimationFrame(() => scrollToSection(location.hash.slice(1)));
+    }
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (frameId !== undefined) window.cancelAnimationFrame(frameId);
+    };
+  }, [location.pathname, location.hash]);
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, link: NavLinkItem) => {
     setIsOpen(false); // close the mobile menu
-
-    // Portfolio uses normal router navigation
-    if (!link.section) {
-      return;
-    }
 
     e.preventDefault();
     const sectionId = link.section;
@@ -77,14 +81,12 @@ export function Navbar() {
     if (location.pathname !== "/") {
       // Go to the home page first, then scroll to the section
       navigate(link.href);
-      setTimeout(() => scrollToSection(sectionId), 100);
     } else {
       scrollToSection(sectionId);
     }
   };
 
   const isActive = (link: NavLinkItem) => {
-    if (link.href === "/portfolio") return location.pathname === "/portfolio";
     if (location.pathname === "/" && link.section) {
       return activeSection === link.section;
     }

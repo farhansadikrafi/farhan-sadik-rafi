@@ -456,7 +456,7 @@ export function MilestonesSection() {
   };
 
   return (
-    <section className="mx-auto max-w-7xl px-6 py-20">
+    <section id="milestones" className="mx-auto max-w-7xl px-6 py-20">
       <div className="space-y-12">
         <header className="mb-12">
           <h2 className="font-display text-4xl font-semibold text-foreground lg:text-5xl">
