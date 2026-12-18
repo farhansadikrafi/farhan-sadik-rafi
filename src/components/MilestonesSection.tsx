@@ -17,10 +17,14 @@ import dbf2022Report from "@/assets/dbf-2022-design-report.pdf";
 import dbf2022Additional from "@/assets/dbf-2022-additional.pdf";
 import dbf2024Report from "@/assets/dbf-2024-design-report.pdf";
 import dbf2025Planning from "@/assets/dbf-2025-planning.pdf";
+import dbf2024CertificatePdf from "@/assets/dbf-2024-certificate.pdf";
 
 import dbf2022Assembly from "@/assets/dbf-2022-assembly.jpg";
 import dbf2022WorkTime from "@/assets/dbf-2022-work-time.jpg";
 import dbf2022WorkingTime from "@/assets/dbf-2022-working-time.jpeg";
+import dbf2022PrototypeStructure from "@/assets/dbf-2022-prototype-structure.jpg";
+import dbf2022FirstTesting from "@/assets/dbf-2022-first-testing.jpg";
+import dbf2022TestingPlane from "@/assets/dbf-2022-testing-plane.jpg";
 import dbf2022WingMaking from "@/assets/twin_boom_rc_aircraft_wing_making_aiaa_2022_dbf_lab_workbench.jpeg";
 import dbf2022FinalAircraft from "@/assets/final_twin_boom_rc_aircraft_red_fuselage_radiolink_controller_aiaa_2022_dbf_mist_corridor.jpeg";
 
@@ -72,6 +76,9 @@ const dbfProjects: DbfProject[] = [
         src: dbf2022WingMaking,
         caption: "Wing making for the twin-boom RC aircraft at a lab workbench, DBF 2022.",
       },
+      { src: dbf2022PrototypeStructure, caption: "Prototype structure of the DBF 2022 aircraft." },
+      { src: dbf2022FirstTesting, caption: "First testing session of the DBF 2022 aircraft." },
+      { src: dbf2022TestingPlane, caption: "Testing the DBF 2022 aircraft." },
       {
         src: dbf2022FinalAircraft,
         caption:
@@ -89,7 +96,8 @@ const dbfProjects: DbfProject[] = [
     photos: [
       {
         src: dbf2024CadBox,
-        caption: "CAD model of the disassembled RC aircraft with the transport box sizing layout, DBF 2024.",
+        caption:
+          "CAD model of the disassembled RC aircraft with the transport box sizing layout, DBF 2024.",
       },
       {
         src: dbf2024SolidworksCad,
@@ -99,11 +107,13 @@ const dbfProjects: DbfProject[] = [
       { src: dbf2024Tail, caption: "Conventional tail assembly of the DBF 2024 aircraft." },
       {
         src: dbf2024FinalAircraft,
-        caption: "Final RC aircraft with blue wing, carbon fuselage and transmitter on the tarmac, DBF 2024.",
+        caption:
+          "Final RC aircraft with blue wing, carbon fuselage and transmitter on the tarmac, DBF 2024.",
       },
       {
         src: dbf2024Group,
-        caption: "DBF 2024 team group photo with two faculty members and the RC aircraft on the MIST campus steps.",
+        caption:
+          "DBF 2024 team group photo with two faculty members and the RC aircraft on the MIST campus steps.",
       },
     ],
     videos: [
@@ -147,7 +157,7 @@ const dbfCertificates: DbfCertificate[] = [
   {
     year: "2024",
     file: dbf2024Certificate,
-    pdf: "/AIAA-DBF-Certificate 2024.pdf",
+    pdf: dbf2024CertificatePdf,
     caption: "Framed copy displayed on the department wall.",
   },
   {
@@ -242,7 +252,15 @@ function Soon({ text }: { text: string }) {
   );
 }
 
-function AssetLink({ href, label, icon: Icon }: { href: string; label: string; icon: LucideIcon }) {
+function AssetLink({
+  href,
+  label,
+  icon: Icon,
+}: {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}) {
   if (!href) return <Soon text={`${label} — will be added soon`} />;
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" className={linkRowClass}>
@@ -318,7 +336,7 @@ function CertificateView({
     return (
       <div className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
         <p className="font-medium text-amber-600 dark:text-amber-400">
-          {note || `${label} — Pending`}
+          {note || `${label} — will be added soon`}
         </p>
       </div>
     );
@@ -419,7 +437,7 @@ export function MilestonesSection() {
           </div>
           <p className="font-mono text-sm text-primary">3-Year Tenure · UAV Lead</p>
           <p className="mt-3 text-sm text-muted-foreground">
-            AIAA — American Institute of Aeronautics & Astronautics
+            AIAA — American Institute of Aeronautics &amp; Astronautics
           </p>
           <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
             Represented MIST internationally in design, build, and flight performance of competition UAVs.
@@ -470,7 +488,10 @@ export function MilestonesSection() {
                   className="scroll-mt-24 space-y-3"
                 >
                   <h4 className="font-display text-lg font-semibold text-foreground">
-                    <a href={`#dbf-${project.year}`} className="transition-colors hover:text-primary">
+                    <a
+                      href={`#dbf-${project.year}`}
+                      className="transition-colors hover:text-primary"
+                    >
                       DBF {project.year}
                     </a>
                   </h4>
@@ -538,7 +559,9 @@ export function MilestonesSection() {
                 >
                   <div>
                     <Icon className="mb-4 h-6 w-6 text-primary" />
-                    <h4 className="font-display text-lg font-semibold text-foreground">{item.title}</h4>
+                    <h4 className="font-display text-lg font-semibold text-foreground">
+                      {item.title}
+                    </h4>
                     <p className="mt-2 text-sm text-primary">{item.role}</p>
                     <p className="mt-2 font-mono text-xs text-muted-foreground">{item.duration}</p>
                     <p className="mb-6 mt-4 text-sm leading-6 text-muted-foreground">
@@ -575,7 +598,10 @@ export function MilestonesSection() {
                           <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                             <Award className="h-4 w-4 text-primary" /> Certificate
                           </p>
-                          <CertificateView file={item.certificate} label={`${item.title} Certificate`} />
+                          <CertificateView
+                            file={item.certificate}
+                            label={`${item.title} Certificate`}
+                          />
                         </div>
                         <div className="space-y-2">
                           <p className="flex items-center gap-2 text-sm font-medium text-foreground">
