@@ -42,6 +42,12 @@ import dbf2025Team from "@/assets/dbf-2025-team.jpg";
 import dbf2025Position from "@/assets/dbf-2025-position.jpg";
 import dbf2025Glider from "@/assets/dbf-2025-glider.jpg";
 import dbf2025FlyTest from "@/assets/dbf-2025-fly-test.mp4";
+import bsclCeoBriefing from "@/assets/bscl-ceo-briefing.jpeg";
+import bsclReport from "@/assets/bscl-report.pdf";
+import bsclCertificate from "@/assets/bscl-btcl-certificate.jpeg";
+import bsclPresentation from "@/assets/bscl-final-presentation.mp4";
+import bsclStation from "@/assets/bscl-gazipur-station.jpg";
+import bsclGroup from "@/assets/bscl-gazipur-group.jpg";
 
 const blockClass = "rounded-xl border bg-card p-6 shadow-sm";
 const cardClass = "flex flex-col justify-between rounded-xl border bg-card p-6 shadow-sm";
@@ -177,6 +183,10 @@ type Internship = {
   url: string;
   certificate: string;
   photos: Media[];
+  certificateCaption?: string;
+  documents?: DocFile[];
+  documentNote?: string;
+  videos?: Media[];
 };
 
 const internships: Internship[] = [
@@ -192,7 +202,7 @@ const internships: Internship[] = [
     certificate: "",
     photos: [],
   },
-  {
+    {
     id: "bscl",
     title: "Bangladesh Satellite Company Ltd. (BSCL)",
     role: "Engineering Intern · Certificate Obtained",
@@ -201,8 +211,38 @@ const internships: Internship[] = [
     description:
       "Gained experience in satellite ground station operations and infrastructure.",
     url: "https://bsccl.gov.bd",
-    certificate: "",
-    photos: [],
+    certificate: bsclCertificate,
+    certificateCaption:
+      "Internship certificate issued by the CEO of BSCL and BTCL, two leading national companies of Bangladesh.",
+    photos: [
+      {
+        src: bsclCeoBriefing,
+        caption: "BSCL CEO briefing the interns in a meeting room about ongoing work.",
+      },
+      {
+        src: bsclStation,
+        caption: "At the Gazipur ground station with the satellite dish in the background.",
+      },
+      {
+        src: bsclGroup,
+        caption: "The intern team together at the Gazipur ground station.",
+      },
+    ],
+    documents: [
+      {
+        label: "BSCL Final Internship Report",
+        file: bsclReport,
+      },
+    ],
+    documentNote:
+      "My own final report: honest observations on planning gaps and server issues, worth reading for a practical view of operations.",
+    videos: [
+      {
+        src: bsclPresentation,
+        caption:
+          "Final internship presentation I prepared, delivered before BSCL, BTCL and ministry officials.",
+      },
+    ],
   },
 ];
 
@@ -598,8 +638,9 @@ export function MilestonesSection() {
                           <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                             <Award className="h-4 w-4 text-primary" /> Certificate
                           </p>
-                          <CertificateView
+                                                    <CertificateView
                             file={item.certificate}
+                            caption={item.certificateCaption}
                             label={`${item.title} Certificate`}
                           />
                         </div>
@@ -609,6 +650,34 @@ export function MilestonesSection() {
                           </p>
                           <Photos items={item.photos} label={item.title} />
                         </div>
+                                                {item.documents && item.documents.length > 0 ? (
+                          <div className="space-y-2">
+                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <FileText className="h-4 w-4 text-primary" /> Final Report
+                            </p>
+                            {item.documentNote ? (
+                              <p className="text-xs leading-5 text-muted-foreground">
+                                {item.documentNote}
+                              </p>
+                            ) : null}
+                            {item.documents.map((doc) => (
+                              <AssetLink
+                                key={doc.file}
+                                href={doc.file}
+                                label={doc.label}
+                                icon={FileText}
+                              />
+                            ))}
+                          </div>
+                        ) : null}
+                        {item.videos && item.videos.length > 0 ? (
+                          <div className="space-y-2">
+                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <ImageIcon className="h-4 w-4 text-primary" /> Final Presentation
+                            </p>
+                            <Videos items={item.videos} />
+                          </div>
+                        ) : null}
                       </div>
                     )}
                   </div>
