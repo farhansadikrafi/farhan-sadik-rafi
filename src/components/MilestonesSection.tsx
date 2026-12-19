@@ -210,7 +210,7 @@ const internships: Internship[] = [
     icon: Satellite,
     description:
       "Gained experience in satellite ground station operations and infrastructure.",
-    url: "https://bsccl.gov.bd",
+    url: "https://bscl.gov.bd/",
     certificate: bsclCertificate,
     certificateCaption:
       "Internship certificate issued by the CEO of BSCL and BTCL, two leading national companies of Bangladesh.",
