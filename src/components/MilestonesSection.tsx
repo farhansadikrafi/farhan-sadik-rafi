@@ -35,6 +35,7 @@ import dbf2024FinalAircraft from "@/assets/real_final_rc_aircraft_blue_wing_carb
 import dbf2024Group from "@/assets/group_photo_aiaa_2024_dbf_team_two_faculty_members_rc_aircraft_mist_campus_steps.jpeg";
 import dbf2024LaserCutting from "@/assets/laser_cutting_wooden_sheet_airfoil_wing_aiaa_2024_dbf_cnc_machine.mp4";
 import dbf2024Certificate from "@/assets/framed_certificate_aiaa_2024_dbf_mist_team_members_farhan_sadik_rafi_department_wall.jpeg";
+import dbf2025Report from "../assets/2025_dbf_report.pdf";
 
 import dbf2025AllAssembly from "@/assets/dbf-2025-all-assembly.jpg";
 import dbf2025Plane from "@/assets/dbf-2025-plane.jpg";
@@ -129,12 +130,15 @@ const dbfProjects: DbfProject[] = [
       },
     ],
   },
-  {
+   {
     year: "2025",
     summary:
       "DBF 2025 campaign documentation: mission planning, the air-launched glider prototype, complete aircraft assembly, flight testing, team, and overall competition position.",
-    report: "",
-    documents: [{ label: "DBF 2025 Planning Document", file: dbf2025Planning }],
+    report: dbf2025Report,
+    documents: [
+      { label: "DBF 2025 Design Report", file: dbf2025Report },
+      { label: "DBF 2025 Planning Document", file: dbf2025Planning },
+    ],
     photos: [
       { src: dbf2025AllAssembly, caption: "Complete assembly of the DBF 2025 aircraft." },
       { src: dbf2025Plane, caption: "The DBF 2025 competition aircraft." },
@@ -144,6 +148,7 @@ const dbfProjects: DbfProject[] = [
     ],
     videos: [{ src: dbf2025FlyTest, caption: "Flight test, DBF 2025." }],
   },
+
 ];
 
 type DbfCertificate = {
