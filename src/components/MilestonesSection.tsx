@@ -289,7 +289,7 @@ function clearOwnHash() {
 
 const isPdf = (path: string) => path.toLowerCase().endsWith(".pdf");
 
-function CopyLinkButton({ hashId, label = "Copy direct link" }: { hashId: string; label?: string }) {
+function CopyLinkButton({ hashId, label = "Link" }: { hashId: string; label?: string }) {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = (e: React.MouseEvent) => {
@@ -343,22 +343,27 @@ function AssetLink({
 function Photos({ items, label }: { items: Media[]; label: string }) {
   if (items.length === 0) return <Soon text="Photos will be added soon" />;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
       {items.map((item, index) => (
         <figure
           key={item.src}
-          className="group space-y-1.5 transition-transform duration-300 hover:scale-[1.03]"
+          className="group relative z-0 space-y-1.5 transition-all duration-300 hover:z-50 hover:scale-[1.35] hover:-translate-y-2"
         >
-          <a href={item.src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-md border border-border">
+          <a
+            href={item.src}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block rounded-md border border-border bg-card shadow-sm transition-shadow duration-300 group-hover:border-primary/60 group-hover:shadow-2xl"
+          >
             <img
               src={item.src}
               alt={item.caption || `${label} photo ${index + 1}`}
               loading="lazy"
-              className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="aspect-video w-full rounded-md object-cover"
             />
           </a>
           {item.caption ? (
-            <figcaption className="text-xs leading-5 text-muted-foreground">
+            <figcaption className="rounded bg-background/95 px-1.5 py-1 text-xs leading-5 text-muted-foreground shadow-sm border border-border/50 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
               {item.caption}
             </figcaption>
           ) : null}
@@ -417,22 +422,22 @@ function CertificateView({
   if (isPdf(file)) return <AssetLink href={file} label={`${label} (PDF)`} icon={FileText} />;
   return (
     <div className="space-y-2">
-      <figure className="group space-y-1.5 transition-transform duration-300 hover:scale-[1.03]">
+      <figure className="group relative z-0 space-y-1.5 transition-all duration-300 hover:z-50 hover:scale-[1.35] hover:-translate-y-2">
         <a
           href={file}
           target="_blank"
           rel="noopener noreferrer"
-          className="block overflow-hidden rounded-md border border-border transition-shadow duration-300 group-hover:shadow-md"
+          className="block rounded-md border border-border bg-card shadow-sm transition-shadow duration-300 group-hover:border-primary/60 group-hover:shadow-2xl"
         >
           <img
             src={file}
             alt={caption || label}
             loading="lazy"
-            className="w-full object-contain transition-transform duration-300 group-hover:scale-105"
+            className="max-h-72 w-full rounded-md object-contain"
           />
         </a>
         {caption ? (
-          <figcaption className="text-xs leading-5 text-muted-foreground">
+          <figcaption className="rounded bg-background/95 px-1.5 py-1 text-xs leading-5 text-muted-foreground shadow-sm border border-border/50 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
             {caption}
           </figcaption>
         ) : null}
@@ -509,7 +514,7 @@ export function MilestonesSection() {
         {/* AIAA DBF SECTION */}
         <section
           id="milestone-dbf"
-          className={`${blockClass} scroll-mt-24`}
+          className={`${blockClass} scroll-mt-24 overflow-visible`}
           aria-labelledby="dbf-heading"
           onMouseLeave={() => {
             setDbfHover(null);
@@ -543,20 +548,20 @@ export function MilestonesSection() {
               </p>
             </div>
 
-            {/* Right Square Hover-Zoom Certificate Preview Box */}
-            <div className="w-full max-w-[200px] shrink-0 lg:w-48">
+            {/* Right Square Pop-Out Hover-Zoom Certificate Preview Box */}
+            <div className="w-full max-w-[210px] shrink-0 lg:w-52">
               <a
                 href={aiaaCertificate}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative block overflow-hidden rounded-xl border border-border bg-background/60 p-2 shadow-sm transition-all duration-300 ease-out hover:z-20 hover:scale-125 hover:border-primary/60 hover:shadow-xl"
+                className="group relative z-0 block rounded-xl border border-border bg-card p-2.5 shadow-sm transition-all duration-300 ease-out hover:z-50 hover:scale-[1.4] hover:-translate-y-2 hover:border-primary/60 hover:shadow-2xl"
                 title="Click to open Recruitment Director Certificate"
               >
                 <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted/40">
                   <img
                     src={aiaaCertificate}
                     alt="AIAA Recruitment Director Certificate"
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="h-full w-full object-cover"
                   />
                 </div>
                 <p className="mt-2 flex items-center justify-center gap-1 text-center text-[11px] font-medium text-muted-foreground group-hover:text-primary">
@@ -605,99 +610,83 @@ export function MilestonesSection() {
             </Button>
           </div>
 
-          {/* Expandable Projects Panel (Hover to peek, Click to pin, Mouse leave to close) */}
-          <div
-            className={`grid transition-all duration-300 ease-in-out ${
-              activeDbfPanel === "projects"
-                ? "mt-6 grid-rows-[1fr] opacity-100"
-                : "mt-0 grid-rows-[0fr] opacity-0 pointer-events-none"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="space-y-6 rounded-lg border border-border/50 bg-background/50 p-4">
-                {dbfProjects.map((project) => (
+          {/* Expandable Projects Panel */}
+          {activeDbfPanel === "projects" && (
+            <div className="mt-6 space-y-6 rounded-lg border border-border/50 bg-background/50 p-4 overflow-visible">
+              {dbfProjects.map((project) => (
+                <div
+                  key={project.year}
+                  id={`dbf-${project.year}`}
+                  className="scroll-mt-24 space-y-4 rounded-lg border border-border/60 bg-card/70 p-4 transition-all duration-300 hover:border-primary/40 hover:shadow-md overflow-visible"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="font-display text-lg font-semibold text-foreground">
+                      <a
+                        href={`#dbf-${project.year}`}
+                        className="transition-colors hover:text-primary"
+                      >
+                        DBF {project.year}
+                      </a>
+                    </h4>
+                    <CopyLinkButton hashId={`dbf-${project.year}`} label={`#dbf-${project.year}`} />
+                  </div>
+                  {project.summary ? (
+                    <p className="text-sm leading-6 text-muted-foreground">{project.summary}</p>
+                  ) : null}
+                  <AssetLink
+                    href={project.report}
+                    label={`DBF ${project.year} Design Report`}
+                    icon={FileText}
+                  />
+                  {project.documents.map((doc) => (
+                    <AssetLink key={doc.file} href={doc.file} label={doc.label} icon={FileText} />
+                  ))}
+                  <Photos items={project.photos} label={`DBF ${project.year}`} />
+                  <Videos items={project.videos} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Expandable Certificates Panel */}
+          {activeDbfPanel === "certificates" && (
+            <div
+              id="dbf-certificates"
+              className="mt-6 scroll-mt-24 space-y-4 rounded-lg border border-border/50 bg-background/50 p-4 overflow-visible"
+            >
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-mono text-muted-foreground">
+                  3-Year DBF Certificate Archive
+                </p>
+                <CopyLinkButton hashId="dbf-certificates" label="#dbf-certificates" />
+              </div>
+              <div className="grid gap-6 sm:grid-cols-3">
+                {dbfCertificates.map((cert) => (
                   <div
-                    key={project.year}
-                    id={`dbf-${project.year}`}
-                    className="scroll-mt-24 space-y-3 rounded-lg border border-border/60 bg-card/60 p-4 transition-all duration-300 hover:scale-[1.01] hover:border-primary/40 hover:shadow-sm"
+                    key={cert.year}
+                    className="space-y-2 rounded-lg border border-border/60 bg-card/70 p-3 transition-all duration-300 hover:border-primary/40 hover:shadow-md overflow-visible"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h4 className="font-display text-lg font-semibold text-foreground">
-                        <a
-                          href={`#dbf-${project.year}`}
-                          className="transition-colors hover:text-primary"
-                        >
-                          DBF {project.year}
-                        </a>
-                      </h4>
-                      <CopyLinkButton hashId={`dbf-${project.year}`} label={`#dbf-${project.year}`} />
-                    </div>
-                    {project.summary ? (
-                      <p className="text-sm leading-6 text-muted-foreground">{project.summary}</p>
-                    ) : null}
-                    <AssetLink
-                      href={project.report}
-                      label={`DBF ${project.year} Design Report`}
-                      icon={FileText}
+                    <h4 className="font-display text-base font-semibold text-foreground">
+                      DBF {cert.year}
+                    </h4>
+                    <CertificateView
+                      file={cert.file}
+                      pdf={cert.pdf}
+                      caption={cert.caption}
+                      label={`DBF ${cert.year} Certificate`}
+                      note={cert.note}
                     />
-                    {project.documents.map((doc) => (
-                      <AssetLink key={doc.file} href={doc.file} label={doc.label} icon={FileText} />
-                    ))}
-                    <Photos items={project.photos} label={`DBF ${project.year}`} />
-                    <Videos items={project.videos} />
                   </div>
                 ))}
               </div>
             </div>
-          </div>
-
-          {/* Expandable Certificates Panel (Hover to peek, Click to pin, Mouse leave to close) */}
-          <div
-            className={`grid transition-all duration-300 ease-in-out ${
-              activeDbfPanel === "certificates"
-                ? "mt-6 grid-rows-[1fr] opacity-100"
-                : "mt-0 grid-rows-[0fr] opacity-0 pointer-events-none"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div
-                id="dbf-certificates"
-                className="scroll-mt-24 space-y-4 rounded-lg border border-border/50 bg-background/50 p-4"
-              >
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-mono text-muted-foreground">
-                    3-Year DBF Certificate Archive
-                  </p>
-                  <CopyLinkButton hashId="dbf-certificates" label="#dbf-certificates" />
-                </div>
-                <div className="grid gap-4 sm:grid-cols-3">
-                  {dbfCertificates.map((cert) => (
-                    <div
-                      key={cert.year}
-                      className="space-y-2 rounded-lg border border-border/60 bg-card/60 p-3 transition-all duration-300 hover:scale-[1.03] hover:border-primary/40 hover:shadow-md"
-                    >
-                      <h4 className="font-display text-base font-semibold text-foreground">
-                        DBF {cert.year}
-                      </h4>
-                      <CertificateView
-                        file={cert.file}
-                        pdf={cert.pdf}
-                        caption={cert.caption}
-                        label={`DBF ${cert.year} Certificate`}
-                        note={cert.note}
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
         </section>
 
         {/* AVIATION INTERNSHIPS SECTION */}
         <section
           id="milestone-internships"
-          className={`${blockClass} scroll-mt-24`}
+          className={`${blockClass} scroll-mt-24 overflow-visible`}
           aria-labelledby="internships-heading"
         >
           <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
@@ -717,7 +706,7 @@ export function MilestonesSection() {
                 <article
                   key={item.id}
                   id={`internship-${item.id}`}
-                  className={`${cardClass} scroll-mt-24`}
+                  className={`${cardClass} scroll-mt-24 overflow-visible`}
                   onMouseLeave={() => {
                     setHoverProof(null);
                     setOpenProof((prev) => (prev === item.id ? null : prev));
@@ -762,62 +751,54 @@ export function MilestonesSection() {
                       </Button>
                     </div>
 
-                    <div
-                      className={`grid transition-all duration-300 ease-in-out ${
-                        isOpen
-                          ? "mt-4 grid-rows-[1fr] opacity-100"
-                          : "mt-0 grid-rows-[0fr] opacity-0 pointer-events-none"
-                      }`}
-                    >
-                      <div className="overflow-hidden">
-                        <div className="space-y-4 rounded-lg border border-border/50 bg-background/50 p-3">
-                          <div className="space-y-2">
-                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                              <Award className="h-4 w-4 text-primary" /> Certificate
-                            </p>
-                            <CertificateView
-                              file={item.certificate}
-                              caption={item.certificateCaption}
-                              label={`${item.title} Certificate`}
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                              <ImageIcon className="h-4 w-4 text-primary" /> Experience Photos
-                            </p>
-                            <Photos items={item.photos} label={item.title} />
-                          </div>
-                          {item.documents && item.documents.length > 0 ? (
-                            <div className="space-y-2">
-                              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                                <FileText className="h-4 w-4 text-primary" /> Final Report
-                              </p>
-                              {item.documentNote ? (
-                                <p className="text-xs leading-5 text-muted-foreground">
-                                  {item.documentNote}
-                                </p>
-                              ) : null}
-                              {item.documents.map((doc) => (
-                                <AssetLink
-                                  key={doc.file}
-                                  href={doc.file}
-                                  label={doc.label}
-                                  icon={FileText}
-                                />
-                              ))}
-                            </div>
-                          ) : null}
-                          {item.videos && item.videos.length > 0 ? (
-                            <div className="space-y-2">
-                              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                                <ImageIcon className="h-4 w-4 text-primary" /> Final Presentation
-                              </p>
-                              <Videos items={item.videos} />
-                            </div>
-                          ) : null}
+                    {isOpen && (
+                      <div className="mt-4 space-y-4 rounded-lg border border-border/50 bg-background/50 p-3 overflow-visible">
+                        <div className="space-y-2">
+                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <Award className="h-4 w-4 text-primary" /> Certificate
+                          </p>
+                          <CertificateView
+                            file={item.certificate}
+                            caption={item.certificateCaption}
+                            label={`${item.title} Certificate`}
+                          />
                         </div>
+                        <div className="space-y-2">
+                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <ImageIcon className="h-4 w-4 text-primary" /> Experience Photos
+                          </p>
+                          <Photos items={item.photos} label={item.title} />
+                        </div>
+                        {item.documents && item.documents.length > 0 ? (
+                          <div className="space-y-2">
+                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <FileText className="h-4 w-4 text-primary" /> Final Report
+                            </p>
+                            {item.documentNote ? (
+                              <p className="text-xs leading-5 text-muted-foreground">
+                                {item.documentNote}
+                              </p>
+                            ) : null}
+                            {item.documents.map((doc) => (
+                              <AssetLink
+                                key={doc.file}
+                                href={doc.file}
+                                label={doc.label}
+                                icon={FileText}
+                              />
+                            ))}
+                          </div>
+                        ) : null}
+                        {item.videos && item.videos.length > 0 ? (
+                          <div className="space-y-2">
+                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <ImageIcon className="h-4 w-4 text-primary" /> Final Presentation
+                            </p>
+                            <Videos items={item.videos} />
+                          </div>
+                        ) : null}
                       </div>
-                    </div>
+                    )}
                   </div>
                 </article>
               );
