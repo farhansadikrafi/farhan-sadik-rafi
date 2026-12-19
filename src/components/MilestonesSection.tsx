@@ -10,6 +10,8 @@ import {
   Image as ImageIcon,
   ChevronDown,
   ChevronUp,
+  Link2,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -51,11 +53,12 @@ import bsclPresentation from "@/assets/bscl-final-presentation.mp4";
 import bsclStation from "@/assets/bscl-gazipur-station.jpg";
 import bsclGroup from "@/assets/bscl-gazipur-group.jpg";
 
-const blockClass = "rounded-xl border bg-card p-6 shadow-sm";
-const cardClass = "flex flex-col justify-between rounded-xl border bg-card p-6 shadow-sm";
-const proofClass = "font-medium";
+const blockClass = "rounded-xl border bg-card p-6 shadow-sm transition-all duration-300";
+const cardClass =
+  "flex flex-col justify-between rounded-xl border bg-card p-6 shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-md";
+const proofClass = "font-medium transition-transform duration-200 hover:scale-[1.02]";
 const linkRowClass =
-  "flex items-center gap-2 rounded-md border border-border p-2.5 text-sm transition-colors hover:bg-primary/10 hover:border-primary/50";
+  "flex items-center gap-2 rounded-md border border-border p-2.5 text-sm transition-all duration-200 hover:scale-[1.01] hover:bg-primary/10 hover:border-primary/50 hover:shadow-sm";
 
 type Media = { src: string; caption: string };
 type DocFile = { label: string; file: string };
@@ -131,15 +134,12 @@ const dbfProjects: DbfProject[] = [
       },
     ],
   },
-   {
+  {
     year: "2025",
     summary:
       "DBF 2025 campaign documentation: mission planning, the air-launched glider prototype, complete aircraft assembly, flight testing, team, and overall competition position.",
     report: dbf2025Report,
-    documents: [
-      
-      { label: "DBF 2025 Planning Document", file: dbf2025Planning },
-    ],
+    documents: [{ label: "DBF 2025 Planning Document", file: dbf2025Planning }],
     photos: [
       { src: dbf2025AllAssembly, caption: "Complete assembly of the DBF 2025 aircraft." },
       { src: dbf2025Plane, caption: "The DBF 2025 competition aircraft." },
@@ -149,7 +149,6 @@ const dbfProjects: DbfProject[] = [
     ],
     videos: [{ src: dbf2025FlyTest, caption: "Flight test, DBF 2025." }],
   },
-
 ];
 
 type DbfCertificate = {
@@ -208,7 +207,7 @@ const internships: Internship[] = [
     certificate: "",
     photos: [],
   },
-    {
+  {
     id: "bscl",
     title: "Bangladesh Satellite Company Ltd. (BSCL)",
     role: "Engineering Intern · Certificate Obtained",
@@ -290,6 +289,31 @@ function clearOwnHash() {
 
 const isPdf = (path: string) => path.toLowerCase().endsWith(".pdf");
 
+function CopyLinkButton({ hashId, label = "Copy direct link" }: { hashId: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}${window.location.pathname}#${hashId}`;
+    navigator.clipboard.writeText(url);
+    writeHash(hashId);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      title={`Copy direct link (#${hashId}) for CV or portfolio`}
+      className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-mono text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/10 hover:text-primary"
+    >
+      {copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Link2 className="h-3.5 w-3.5" />}
+      <span>{copied ? "Copied!" : label}</span>
+    </button>
+  );
+}
+
 function Soon({ text }: { text: string }) {
   return (
     <p className="rounded-md border border-dashed border-border p-3 text-sm text-muted-foreground">
@@ -321,13 +345,16 @@ function Photos({ items, label }: { items: Media[]; label: string }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
       {items.map((item, index) => (
-        <figure key={item.src} className="space-y-1.5">
-          <a href={item.src} target="_blank" rel="noopener noreferrer">
+        <figure
+          key={item.src}
+          className="group space-y-1.5 transition-transform duration-300 hover:scale-[1.03]"
+        >
+          <a href={item.src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-md border border-border">
             <img
               src={item.src}
               alt={item.caption || `${label} photo ${index + 1}`}
               loading="lazy"
-              className="aspect-video w-full rounded-md border border-border object-cover"
+              className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </a>
           {item.caption ? (
@@ -390,13 +417,18 @@ function CertificateView({
   if (isPdf(file)) return <AssetLink href={file} label={`${label} (PDF)`} icon={FileText} />;
   return (
     <div className="space-y-2">
-      <figure className="space-y-1.5">
-        <a href={file} target="_blank" rel="noopener noreferrer">
+      <figure className="group space-y-1.5 transition-transform duration-300 hover:scale-[1.03]">
+        <a
+          href={file}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block overflow-hidden rounded-md border border-border transition-shadow duration-300 group-hover:shadow-md"
+        >
           <img
             src={file}
             alt={caption || label}
             loading="lazy"
-            className="w-full rounded-md border border-border object-contain"
+            className="w-full object-contain transition-transform duration-300 group-hover:scale-105"
           />
         </a>
         {caption ? (
@@ -412,7 +444,9 @@ function CertificateView({
 
 export function MilestonesSection() {
   const [dbfPanel, setDbfPanel] = useState<"projects" | "certificates" | null>(null);
+  const [dbfHover, setDbfHover] = useState<"projects" | "certificates" | null>(null);
   const [openProof, setOpenProof] = useState<string | null>(null);
+  const [hoverProof, setHoverProof] = useState<string | null>(null);
 
   useEffect(() => {
     let timer: number | undefined;
@@ -440,6 +474,8 @@ export function MilestonesSection() {
       window.removeEventListener("popstate", applyHash);
     };
   }, []);
+
+  const activeDbfPanel = dbfHover ?? dbfPanel;
 
   const toggleDbf = (panel: "projects" | "certificates") => {
     if (dbfPanel === panel) {
@@ -470,40 +506,78 @@ export function MilestonesSection() {
           </h2>
         </header>
 
+        {/* AIAA DBF SECTION */}
         <section
           id="milestone-dbf"
           className={`${blockClass} scroll-mt-24`}
           aria-labelledby="dbf-heading"
+          onMouseLeave={() => {
+            setDbfHover(null);
+            setDbfPanel(null);
+          }}
         >
-          <div className="mb-6 flex items-center gap-3">
-            <Plane className="h-6 w-6 shrink-0 text-primary" />
-            <h3 id="dbf-heading" className="font-display text-2xl font-semibold text-foreground">
-              AIAA DBF International Competition
-            </h3>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            {/* Left Info */}
+            <div className="flex-1 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <Plane className="h-6 w-6 shrink-0 text-primary" />
+                  <h3 id="dbf-heading" className="font-display text-2xl font-semibold text-foreground">
+                    AIAA DBF International Competition
+                  </h3>
+                </div>
+                <CopyLinkButton hashId="milestone-dbf" label="Link" />
+              </div>
+
+              <p className="font-mono text-base font-medium text-primary">
+                Recruitment Director (2024–2025) · AIAA MIST Student Branch · UAV Lead
+              </p>
+              <p className="text-sm text-muted-foreground">
+                AIAA — American Institute of Aeronautics &amp; Astronautics (Official International Student Branch at MIST)
+              </p>
+              <p className="text-sm text-muted-foreground">
+                AIAA Membership ID: <strong className="font-mono text-foreground">1368430</strong>
+              </p>
+              <p className="max-w-3xl text-base leading-7 text-muted-foreground">
+                My journey started in the Design/Build/Fly (DBF) competition team. Together with my close friends, we took the initiative to communicate, coordinate, and push forward the effort to establish the official international AIAA Student Branch at MIST with full institutional backing. Serving as Recruitment Director (2024–2025), I led talent recruitment and cross-team coordination while representing MIST internationally in the design, build, and flight testing of competition UAVs.
+              </p>
+            </div>
+
+            {/* Right Square Hover-Zoom Certificate Preview Box */}
+            <div className="w-full max-w-[200px] shrink-0 lg:w-48">
+              <a
+                href={aiaaCertificate}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block overflow-hidden rounded-xl border border-border bg-background/60 p-2 shadow-sm transition-all duration-300 ease-out hover:z-20 hover:scale-125 hover:border-primary/60 hover:shadow-xl"
+                title="Click to open Recruitment Director Certificate"
+              >
+                <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted/40">
+                  <img
+                    src={aiaaCertificate}
+                    alt="AIAA Recruitment Director Certificate"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                </div>
+                <p className="mt-2 flex items-center justify-center gap-1 text-center text-[11px] font-medium text-muted-foreground group-hover:text-primary">
+                  <Award className="h-3 w-3 shrink-0" />
+                  <span>Recruitment Director Cert</span>
+                </p>
+              </a>
+            </div>
           </div>
-                    <p className="font-mono text-sm text-primary">
-            Recruitment Director (2024–2025) · AIAA MIST Student Branch · UAV Lead
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            AIAA — American Institute of Aeronautics &amp; Astronautics (Official International Student Branch at MIST)
-          </p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            AIAA Membership ID: <strong className="font-mono text-foreground">1368430</strong>
-          </p>
-          <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-            Helped establish the official AIAA Student Branch at MIST with full institutional backing, serving as Recruitment Director (2024–2025) to recruit and coordinate engineering talent while representing MIST internationally in the design, build, and flight testing of competition UAVs.
-          </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Button
               variant="outline"
               className={proofClass}
-              aria-expanded={dbfPanel === "projects"}
+              aria-expanded={activeDbfPanel === "projects"}
+              onMouseEnter={() => setDbfHover("projects")}
               onClick={() => toggleDbf("projects")}
             >
               <Folder className="mr-2 h-4 w-4" />
               View My DBF Projects
-              {dbfPanel === "projects" ? (
+              {activeDbfPanel === "projects" ? (
                 <ChevronUp className="ml-2 h-4 w-4" />
               ) : (
                 <ChevronDown className="ml-2 h-4 w-4" />
@@ -512,112 +586,148 @@ export function MilestonesSection() {
             <Button
               variant="outline"
               className={proofClass}
-              aria-expanded={dbfPanel === "certificates"}
+              aria-expanded={activeDbfPanel === "certificates"}
+              onMouseEnter={() => setDbfHover("certificates")}
               onClick={() => toggleDbf("certificates")}
             >
               <Award className="mr-2 h-4 w-4" />
               View My DBF Certificate
-              {dbfPanel === "certificates" ? (
+              {activeDbfPanel === "certificates" ? (
                 <ChevronUp className="ml-2 h-4 w-4" />
               ) : (
                 <ChevronDown className="ml-2 h-4 w-4" />
               )}
             </Button>
-            <Button asChild variant="outline" className={proofClass}>
-              <a href={aiaaCertificate} target="_blank" rel="noopener noreferrer">
-                <Award className="mr-2 h-4 w-4" />
-                View Recruitment Director Certificate
-                <ExternalLink className="ml-2 h-4 w-4" />
-              </a>
-            </Button>
-            <Button asChild variant="ghost">
+            <Button asChild variant="ghost" className={proofClass}>
               <a href="https://www.aiaa.org/dbf" target="_blank" rel="noopener noreferrer">
                 AIAA Design / Build / Fly <ExternalLink className="ml-2 h-4 w-4" />
               </a>
             </Button>
           </div>
 
+          {/* Expandable Projects Panel (Hover to peek, Click to pin, Mouse leave to close) */}
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${
+              activeDbfPanel === "projects"
+                ? "mt-6 grid-rows-[1fr] opacity-100"
+                : "mt-0 grid-rows-[0fr] opacity-0 pointer-events-none"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div className="space-y-6 rounded-lg border border-border/50 bg-background/50 p-4">
+                {dbfProjects.map((project) => (
+                  <div
+                    key={project.year}
+                    id={`dbf-${project.year}`}
+                    className="scroll-mt-24 space-y-3 rounded-lg border border-border/60 bg-card/60 p-4 transition-all duration-300 hover:scale-[1.01] hover:border-primary/40 hover:shadow-sm"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="font-display text-lg font-semibold text-foreground">
+                        <a
+                          href={`#dbf-${project.year}`}
+                          className="transition-colors hover:text-primary"
+                        >
+                          DBF {project.year}
+                        </a>
+                      </h4>
+                      <CopyLinkButton hashId={`dbf-${project.year}`} label={`#dbf-${project.year}`} />
+                    </div>
+                    {project.summary ? (
+                      <p className="text-sm leading-6 text-muted-foreground">{project.summary}</p>
+                    ) : null}
+                    <AssetLink
+                      href={project.report}
+                      label={`DBF ${project.year} Design Report`}
+                      icon={FileText}
+                    />
+                    {project.documents.map((doc) => (
+                      <AssetLink key={doc.file} href={doc.file} label={doc.label} icon={FileText} />
+                    ))}
+                    <Photos items={project.photos} label={`DBF ${project.year}`} />
+                    <Videos items={project.videos} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
 
-          {dbfPanel === "projects" && (
-            <div className="mt-6 space-y-6 rounded-lg border border-border/50 bg-background/50 p-4">
-              {dbfProjects.map((project) => (
-                <div
-                  key={project.year}
-                  id={`dbf-${project.year}`}
-                  className="scroll-mt-24 space-y-3"
-                >
-                  <h4 className="font-display text-lg font-semibold text-foreground">
-                    <a
-                      href={`#dbf-${project.year}`}
-                      className="transition-colors hover:text-primary"
+          {/* Expandable Certificates Panel (Hover to peek, Click to pin, Mouse leave to close) */}
+          <div
+            className={`grid transition-all duration-300 ease-in-out ${
+              activeDbfPanel === "certificates"
+                ? "mt-6 grid-rows-[1fr] opacity-100"
+                : "mt-0 grid-rows-[0fr] opacity-0 pointer-events-none"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div
+                id="dbf-certificates"
+                className="scroll-mt-24 space-y-4 rounded-lg border border-border/50 bg-background/50 p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-mono text-muted-foreground">
+                    3-Year DBF Certificate Archive
+                  </p>
+                  <CopyLinkButton hashId="dbf-certificates" label="#dbf-certificates" />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  {dbfCertificates.map((cert) => (
+                    <div
+                      key={cert.year}
+                      className="space-y-2 rounded-lg border border-border/60 bg-card/60 p-3 transition-all duration-300 hover:scale-[1.03] hover:border-primary/40 hover:shadow-md"
                     >
-                      DBF {project.year}
-                    </a>
-                  </h4>
-                  {project.summary ? (
-                    <p className="text-sm leading-6 text-muted-foreground">{project.summary}</p>
-                  ) : null}
-                  <AssetLink
-                    href={project.report}
-                    label={`DBF ${project.year} Design Report`}
-                    icon={FileText}
-                  />
-                  {project.documents.map((doc) => (
-                    <AssetLink key={doc.file} href={doc.file} label={doc.label} icon={FileText} />
+                      <h4 className="font-display text-base font-semibold text-foreground">
+                        DBF {cert.year}
+                      </h4>
+                      <CertificateView
+                        file={cert.file}
+                        pdf={cert.pdf}
+                        caption={cert.caption}
+                        label={`DBF ${cert.year} Certificate`}
+                        note={cert.note}
+                      />
+                    </div>
                   ))}
-                  <Photos items={project.photos} label={`DBF ${project.year}`} />
-                  <Videos items={project.videos} />
                 </div>
-              ))}
+              </div>
             </div>
-          )}
-
-          {dbfPanel === "certificates" && (
-            <div
-              id="dbf-certificates"
-              className="mt-6 grid scroll-mt-24 gap-4 rounded-lg border border-border/50 bg-background/50 p-4 sm:grid-cols-3"
-            >
-              {dbfCertificates.map((cert) => (
-                <div key={cert.year} className="space-y-2">
-                  <h4 className="font-display text-base font-semibold text-foreground">
-                    DBF {cert.year}
-                  </h4>
-                  <CertificateView
-                    file={cert.file}
-                    pdf={cert.pdf}
-                    caption={cert.caption}
-                    label={`DBF ${cert.year} Certificate`}
-                    note={cert.note}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          </div>
         </section>
 
+        {/* AVIATION INTERNSHIPS SECTION */}
         <section
           id="milestone-internships"
           className={`${blockClass} scroll-mt-24`}
           aria-labelledby="internships-heading"
         >
-          <h3
-            id="internships-heading"
-            className="mb-6 font-display text-2xl font-semibold text-foreground"
-          >
-            2 Aviation Industry Internships
-          </h3>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+            <h3
+              id="internships-heading"
+              className="font-display text-2xl font-semibold text-foreground"
+            >
+              2 Aviation Industry Internships
+            </h3>
+            <CopyLinkButton hashId="milestone-internships" label="Link" />
+          </div>
           <div className="grid gap-4 md:grid-cols-2">
             {internships.map((item) => {
               const Icon = item.icon;
-              const isOpen = openProof === item.id;
+              const isOpen = openProof === item.id || hoverProof === item.id;
               return (
                 <article
                   key={item.id}
                   id={`internship-${item.id}`}
                   className={`${cardClass} scroll-mt-24`}
+                  onMouseLeave={() => {
+                    setHoverProof(null);
+                    setOpenProof((prev) => (prev === item.id ? null : prev));
+                  }}
                 >
                   <div>
-                    <Icon className="mb-4 h-6 w-6 text-primary" />
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <Icon className="h-6 w-6 text-primary" />
+                      <CopyLinkButton hashId={`internship-${item.id}`} label="Link" />
+                    </div>
                     <h4 className="font-display text-lg font-semibold text-foreground">
                       {item.title}
                     </h4>
@@ -639,6 +749,7 @@ export function MilestonesSection() {
                         variant="outline"
                         className={proofClass}
                         aria-expanded={isOpen}
+                        onMouseEnter={() => setHoverProof(item.id)}
                         onClick={() => toggleProof(item.id)}
                       >
                         <Folder className="mr-2 h-4 w-4" />
@@ -651,54 +762,62 @@ export function MilestonesSection() {
                       </Button>
                     </div>
 
-                    {isOpen && (
-                      <div className="mt-4 space-y-4 rounded-lg border border-border/50 bg-background/50 p-3">
-                        <div className="space-y-2">
-                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            <Award className="h-4 w-4 text-primary" /> Certificate
-                          </p>
-                                                    <CertificateView
-                            file={item.certificate}
-                            caption={item.certificateCaption}
-                            label={`${item.title} Certificate`}
-                          />
-                        </div>
-                        <div className="space-y-2">
-                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            <ImageIcon className="h-4 w-4 text-primary" /> Experience Photos
-                          </p>
-                          <Photos items={item.photos} label={item.title} />
-                        </div>
-                                                {item.documents && item.documents.length > 0 ? (
+                    <div
+                      className={`grid transition-all duration-300 ease-in-out ${
+                        isOpen
+                          ? "mt-4 grid-rows-[1fr] opacity-100"
+                          : "mt-0 grid-rows-[0fr] opacity-0 pointer-events-none"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="space-y-4 rounded-lg border border-border/50 bg-background/50 p-3">
                           <div className="space-y-2">
                             <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                              <FileText className="h-4 w-4 text-primary" /> Final Report
+                              <Award className="h-4 w-4 text-primary" /> Certificate
                             </p>
-                            {item.documentNote ? (
-                              <p className="text-xs leading-5 text-muted-foreground">
-                                {item.documentNote}
+                            <CertificateView
+                              file={item.certificate}
+                              caption={item.certificateCaption}
+                              label={`${item.title} Certificate`}
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                              <ImageIcon className="h-4 w-4 text-primary" /> Experience Photos
+                            </p>
+                            <Photos items={item.photos} label={item.title} />
+                          </div>
+                          {item.documents && item.documents.length > 0 ? (
+                            <div className="space-y-2">
+                              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                                <FileText className="h-4 w-4 text-primary" /> Final Report
                               </p>
-                            ) : null}
-                            {item.documents.map((doc) => (
-                              <AssetLink
-                                key={doc.file}
-                                href={doc.file}
-                                label={doc.label}
-                                icon={FileText}
-                              />
-                            ))}
-                          </div>
-                        ) : null}
-                        {item.videos && item.videos.length > 0 ? (
-                          <div className="space-y-2">
-                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                              <ImageIcon className="h-4 w-4 text-primary" /> Final Presentation
-                            </p>
-                            <Videos items={item.videos} />
-                          </div>
-                        ) : null}
+                              {item.documentNote ? (
+                                <p className="text-xs leading-5 text-muted-foreground">
+                                  {item.documentNote}
+                                </p>
+                              ) : null}
+                              {item.documents.map((doc) => (
+                                <AssetLink
+                                  key={doc.file}
+                                  href={doc.file}
+                                  label={doc.label}
+                                  icon={FileText}
+                                />
+                              ))}
+                            </div>
+                          ) : null}
+                          {item.videos && item.videos.length > 0 ? (
+                            <div className="space-y-2">
+                              <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                                <ImageIcon className="h-4 w-4 text-primary" /> Final Presentation
+                              </p>
+                              <Videos items={item.videos} />
+                            </div>
+                          ) : null}
+                        </div>
                       </div>
-                    )}
+                    </div>
                   </div>
                 </article>
               );
