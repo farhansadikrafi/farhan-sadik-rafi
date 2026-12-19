@@ -136,7 +136,7 @@ const dbfProjects: DbfProject[] = [
       "DBF 2025 campaign documentation: mission planning, the air-launched glider prototype, complete aircraft assembly, flight testing, team, and overall competition position.",
     report: dbf2025Report,
     documents: [
-      { label: "DBF 2025 Design Report", file: dbf2025Report },
+      
       { label: "DBF 2025 Planning Document", file: dbf2025Planning },
     ],
     photos: [
