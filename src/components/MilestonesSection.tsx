@@ -36,6 +36,7 @@ import dbf2024Group from "@/assets/group_photo_aiaa_2024_dbf_team_two_faculty_me
 import dbf2024LaserCutting from "@/assets/laser_cutting_wooden_sheet_airfoil_wing_aiaa_2024_dbf_cnc_machine.mp4";
 import dbf2024Certificate from "@/assets/framed_certificate_aiaa_2024_dbf_mist_team_members_farhan_sadik_rafi_department_wall.jpeg";
 import dbf2025Report from "../assets/2025_dbf_report.pdf";
+import aiaaCertificate from "@/assets/aiaa_certificate.jpeg";
 
 import dbf2025AllAssembly from "@/assets/dbf-2025-all-assembly.jpg";
 import dbf2025Plane from "@/assets/dbf-2025-plane.jpg";
@@ -480,12 +481,17 @@ export function MilestonesSection() {
               AIAA DBF International Competition
             </h3>
           </div>
-          <p className="font-mono text-sm text-primary">3-Year Tenure · UAV Lead</p>
-          <p className="mt-3 text-sm text-muted-foreground">
-            AIAA — American Institute of Aeronautics &amp; Astronautics
+                    <p className="font-mono text-sm text-primary">
+            Recruitment Director (2024–2025) · AIAA MIST Student Branch · UAV Lead
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            AIAA — American Institute of Aeronautics &amp; Astronautics (Official International Student Branch at MIST)
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            AIAA Membership ID: <strong className="font-mono text-foreground">1368430</strong>
           </p>
           <p className="mt-4 max-w-3xl text-base leading-7 text-muted-foreground">
-            Represented MIST internationally in design, build, and flight performance of competition UAVs.
+            Helped establish the official AIAA Student Branch at MIST with full institutional backing, serving as Recruitment Director (2024–2025) to recruit and coordinate engineering talent while representing MIST internationally in the design, build, and flight testing of competition UAVs.
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
@@ -517,12 +523,20 @@ export function MilestonesSection() {
                 <ChevronDown className="ml-2 h-4 w-4" />
               )}
             </Button>
+            <Button asChild variant="outline" className={proofClass}>
+              <a href={aiaaCertificate} target="_blank" rel="noopener noreferrer">
+                <Award className="mr-2 h-4 w-4" />
+                View Recruitment Director Certificate
+                <ExternalLink className="ml-2 h-4 w-4" />
+              </a>
+            </Button>
             <Button asChild variant="ghost">
               <a href="https://www.aiaa.org/dbf" target="_blank" rel="noopener noreferrer">
                 AIAA Design / Build / Fly <ExternalLink className="ml-2 h-4 w-4" />
               </a>
             </Button>
           </div>
+
 
           {dbfPanel === "projects" && (
             <div className="mt-6 space-y-6 rounded-lg border border-border/50 bg-background/50 p-4">
