@@ -56,15 +56,27 @@ import bsclGroup from "@/assets/bscl-gazipur-group.jpg";
 
 /**
  * Safe asset loader for the US-Bangla files.
- * If a file name below does not match a file in src/assets, the build still
- * succeeds and the page shows a "will be added soon" placeholder instead.
+ * Uses a relative glob and tolerant filename matching, so it works in both
+ * Vercel and Lovable builds. If a file is missing, the page shows a
+ * "will be added soon" placeholder instead of breaking.
  */
-const localAssets = import.meta.glob("/src/assets/*.{jpg,jpeg,png,webp,mp4,pdf}", {
+const localAssets = import.meta.glob("../assets/*.{jpg,jpeg,png,webp,mp4,pdf,JPG,JPEG,PNG,WEBP,MP4,PDF}", {
   eager: true,
-}) as Record<string, { default: string }>;
+}) as Record<string, string | { default: string }>;
+
+// Matches names ignoring case, spaces, dashes, underscores and the extension.
+const normalizeName = (name: string) =>
+  name.toLowerCase().replace(/\.[^.]+$/, "").replace(/[^a-z0-9]+/g, "");
+
+const assetIndex: Record<string, string> = {};
+for (const [path, mod] of Object.entries(localAssets)) {
+  const base = path.split("/").pop() ?? path;
+  const url = typeof mod === "string" ? mod : mod?.default ?? "";
+  if (url) assetIndex[normalizeName(base)] = url;
+}
 
 function asset(fileName: string): string {
-  const url = localAssets[`/src/assets/${fileName}`]?.default ?? "";
+  const url = assetIndex[normalizeName(fileName)] ?? "";
   if (!url && import.meta.env.DEV) {
     console.warn(`[MilestonesSection] File not found in src/assets: "${fileName}"`);
   }
@@ -479,33 +491,41 @@ function Videos({ items }: { items: Media[] }) {
   );
 }
 
-function FeaturedPhoto({ src, title, caption }: FeaturedPhotoData) {
-  if (!src) return <Soon text={`${title} — will be added soon`} />;
+function PassBox({ src, title, caption }: FeaturedPhotoData) {
+  if (!src) {
+    return (
+      <div className={certBoxWidth}>
+        <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 p-3 text-center">
+          <Award className="h-6 w-6 text-muted-foreground" />
+          <p className="text-xs leading-5 text-muted-foreground">{title} — will be added soon</p>
+        </div>
+      </div>
+    );
+  }
   return (
-    <figure className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <div className={`${popOutClass} w-full shrink-0 sm:w-64`}>
-        <a
-          href={src}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block rounded-md border-2 border-primary/50 bg-card shadow-md transition-shadow duration-300 group-hover:border-primary group-hover:shadow-2xl"
-        >
+    <div className={`${certBoxWidth} space-y-2`}>
+      <a
+        href={src}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${popOutClass} block rounded-xl border border-border bg-card p-2.5 shadow-sm hover:border-primary/60 hover:shadow-2xl`}
+        title={`Click to open ${title}`}
+      >
+        <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted/40">
           <img
             src={src}
             alt={`${title}: ${caption}`}
             loading="lazy"
-            className="aspect-video w-full rounded-md object-cover"
+            className="h-full w-full object-contain"
           />
-        </a>
-      </div>
-      <figcaption className="space-y-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
-          <Award className="h-3.5 w-3.5" />
-          {title}
-        </span>
-        <p className="text-sm leading-6 text-muted-foreground">{caption}</p>
-      </figcaption>
-    </figure>
+        </div>
+        <p className="mt-2 flex items-center justify-center gap-1 text-center text-[11px] font-medium text-muted-foreground group-hover:text-primary">
+          <Award className="h-3 w-3 shrink-0" />
+          <span>{title}</span>
+        </p>
+      </a>
+      <p className="text-[11px] leading-4 text-muted-foreground">{caption}</p>
+    </div>
   );
 }
 
@@ -903,13 +923,17 @@ export function MilestonesSection() {
                       </p>
                     </div>
 
-                    {/* Right Certificate Box */}
-                    <CertificateBox
-                      file={item.certificate}
-                      caption={item.certificateCaption}
-                      label={`${item.title} Certificate`}
-                      shortLabel="Internship Certificate"
-                    />
+                    {/* Right Box: Airport Pass for US-Bangla, Certificate for others */}
+                    {item.featuredPhoto ? (
+                      <PassBox {...item.featuredPhoto} />
+                    ) : (
+                      <CertificateBox
+                        file={item.certificate}
+                        caption={item.certificateCaption}
+                        label={`${item.title} Certificate`}
+                        shortLabel="Internship Certificate"
+                      />
+                    )}
                   </div>
 
                   <div className="mt-6 flex flex-wrap gap-3">
@@ -939,11 +963,14 @@ export function MilestonesSection() {
                   {isOpen && (
                     <div className="mt-6 space-y-5 rounded-lg border border-border/50 bg-background/50 p-4 overflow-visible">
                       {item.featuredPhoto ? (
-                        <div className="space-y-2">
-                          <FeaturedPhoto
-                            src={item.featuredPhoto.src}
-                            title={item.featuredPhoto.title}
-                            caption={item.featuredPhoto.caption}
+                        <div className="max-w-xs space-y-2">
+                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <Award className="h-4 w-4 text-primary" /> Certificate
+                          </p>
+                          <CertificateView
+                            file={item.certificate}
+                            caption={item.certificateCaption}
+                            label={`${item.title} Certificate`}
                           />
                         </div>
                       ) : null}
