@@ -5,8 +5,8 @@ import aboutMeImg from "../assets/farhan_rafi_aboutme.jpeg";
  * Vine canvas (SVG units). The canvas sits directly UNDER the photo card,
  * so nothing here can ever overlap the card itself.
  * The vine sprouts from the card's bottom-right corner (opposite the name /
- * role text on the bottom-left), runs down the open space and sweeps left,
- * fading out at the tail.
+ * role text on the bottom-left) and winds down the open space like a snake,
+ * then sweeps left and fades out at the tail.
  */
 const VINE_W = 340;
 const VINE_H = 300;
@@ -19,8 +19,8 @@ const academicNodes = [
     gpa: "GPA 5.00",
     school: "BAF Shaheen College Shamshernagar",
     href: "https://www.bafss.edu.bd/",
-    edgeX: 298, // x of the node's right edge, where its sub-branch ends
-    centerY: 64, // y of the node's vertical center, same as the sub-branch end
+    edgeX: 292, // x of the node's right edge, where its sub-branch ends
+    centerY: 60, // y of the node's vertical center, same as the sub-branch end
     delay: 650,
   },
   {
@@ -29,8 +29,8 @@ const academicNodes = [
     gpa: "GPA 5.00",
     school: "BAF Shaheen College Shamshernagar",
     href: "https://www.bafss.edu.bd/",
-    edgeX: 270,
-    centerY: 146,
+    edgeX: 280,
+    centerY: 170,
     delay: 850,
   },
 ];
@@ -129,8 +129,8 @@ export function AboutSummary() {
             </p>
           </div>
 
-          {/* Right Column: Graduation Card + Organic Vine */}
-          <div className="flex justify-center pb-80 pt-10 lg:col-span-5 lg:justify-end lg:pb-60">
+          {/* Right Column: Graduation Card + Organic Vine (card sits a little lower than before) */}
+          <div className="flex justify-center pb-[18rem] pt-[4.5rem] lg:col-span-5 lg:justify-end lg:pb-[13rem]">
             {/*
               Outer wrapper: never rotates, so the hover area stays stable
               (no flicker or snapping at the card edges while it straightens).
@@ -238,19 +238,19 @@ export function AboutSummary() {
                     </linearGradient>
                   </defs>
 
-                  {/* Main vine: sprouts from the bottom-right corner, curves down, sweeps left and fades out */}
+                  {/* Main vine: wide snake-like waves, right peaks and left troughs, fading out at the tail */}
                   <path
-                    d="M 330 0 C 338 55, 334 112, 304 158 C 274 204, 150 246, 30 282"
+                    d="M 332 0 C 340 20, 318 40, 325 60 C 325 88, 205 88, 205 115 C 205 142, 325 142, 325 170 C 325 198, 205 198, 205 225 C 205 250, 160 246, 140 266 C 124 282, 90 286, 58 296"
                     stroke="url(#about-vine-fade)"
                     strokeWidth="3"
                     strokeLinecap="round"
                     pathLength={1}
-                    style={draw(0, 1100)}
+                    style={draw(0, 1500)}
                   />
 
-                  {/* Upper sub-branch -> HSC node */}
+                  {/* Upper sub-branch (wavy) -> HSC node, leaves the vine at its right peak */}
                   <path
-                    d="M 332 60 C 322 58, 310 66, 298 64"
+                    d="M 323 60 C 314 46, 304 74, 292 60"
                     stroke="currentColor"
                     strokeOpacity="0.6"
                     strokeWidth="2"
@@ -259,35 +259,44 @@ export function AboutSummary() {
                     style={draw(450, 350)}
                   />
 
-                  {/* Lower sub-branch -> SSC node */}
+                  {/* Lower sub-branch (wavy) -> SSC node, leaves the vine at the next right peak */}
                   <path
-                    d="M 312 142 C 300 138, 284 148, 270 146"
+                    d="M 323 170 C 312 156, 294 184, 280 170"
                     stroke="currentColor"
                     strokeOpacity="0.5"
                     strokeWidth="2"
                     strokeLinecap="round"
                     pathLength={1}
-                    style={draw(650, 350)}
+                    style={draw(750, 350)}
                   />
 
-                  {/* Small decorative tendrils */}
+                  {/* Small curling tendrils at the left troughs */}
                   <path
-                    d="M 266 192 C 278 206, 276 224, 262 230"
+                    d="M 206 117 C 190 122, 182 138, 195 143"
                     stroke="currentColor"
-                    strokeOpacity="0.35"
+                    strokeOpacity="0.4"
                     strokeWidth="1.5"
                     strokeLinecap="round"
                     pathLength={1}
                     style={draw(800, 400)}
                   />
                   <path
-                    d="M 152 240 C 148 258, 160 272, 176 270"
+                    d="M 207 226 C 191 234, 186 252, 200 256"
+                    stroke="currentColor"
+                    strokeOpacity="0.32"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    pathLength={1}
+                    style={draw(1000, 400)}
+                  />
+                  <path
+                    d="M 140 266 C 128 270, 124 284, 136 288"
                     stroke="currentColor"
                     strokeOpacity="0.25"
                     strokeWidth="1.5"
                     strokeLinecap="round"
                     pathLength={1}
-                    style={draw(950, 400)}
+                    style={draw(1150, 400)}
                   />
 
                   {/* Junction dots where the sub-branches meet their nodes */}
@@ -304,7 +313,7 @@ export function AboutSummary() {
                   ))}
                 </svg>
 
-                {/* Transparent academic nodes, anchored to their sub-branches */}
+                {/* Transparent academic nodes (text only, no border / background) */}
                 {academicNodes.map((node) => (
                   <div
                     key={node.id}
@@ -320,7 +329,7 @@ export function AboutSummary() {
                       }`}
                       style={{ transitionDelay: isHovered ? `${node.delay}ms` : "0ms" }}
                     >
-                      <div className="w-max rounded-xl border border-border/70 bg-card/60 px-4 py-2.5 shadow-lg backdrop-blur-md transition-transform duration-300 hover:scale-105">
+                      <div className="w-max px-3 py-1.5 transition-transform duration-300 hover:scale-105">
                         <div className="flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                           <span className="font-semibold text-foreground/90">{node.label}</span>
                           <span className="font-medium text-emerald-600 dark:text-emerald-400">
@@ -332,7 +341,7 @@ export function AboutSummary() {
                           target="_blank"
                           rel="noopener noreferrer"
                           tabIndex={isHovered ? 0 : -1}
-                          className="mt-0.5 block whitespace-nowrap text-[11.5px] font-medium leading-tight text-foreground/95 underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                          className="mt-0.5 block whitespace-nowrap text-right text-[11.5px] font-medium leading-tight text-foreground/95 underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
                         >
                           {node.school}
                         </a>
