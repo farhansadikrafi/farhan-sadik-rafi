@@ -8,6 +8,7 @@ import {
   Award,
   Folder,
   Image as ImageIcon,
+  Video,
   ChevronDown,
   ChevronUp,
   Link2,
@@ -53,15 +54,54 @@ import bsclPresentation from "@/assets/bscl-final-presentation.mp4";
 import bsclStation from "@/assets/bscl-gazipur-station.jpg";
 import bsclGroup from "@/assets/bscl-gazipur-group.jpg";
 
+/**
+ * Safe asset loader for the US-Bangla files.
+ * If a file name below does not match a file in src/assets, the build still
+ * succeeds and the page shows a "will be added soon" placeholder instead.
+ */
+const localAssets = import.meta.glob("/src/assets/*.{jpg,jpeg,png,webp,mp4,pdf}", {
+  eager: true,
+}) as Record<string, { default: string }>;
+
+function asset(fileName: string): string {
+  const url = localAssets[`/src/assets/${fileName}`]?.default ?? "";
+  if (!url && import.meta.env.DEV) {
+    console.warn(`[MilestonesSection] File not found in src/assets: "${fileName}"`);
+  }
+  return url;
+}
+
+// Exact file names inside src/assets. If you rename a file, change it here only.
+const usBanglaFiles = {
+  certificate: "us-bangla-certificate.jpeg",
+  airportPass:
+    "for internship airport pass all of aircraft carrier and ranway it means overall airport for 1 month.jpg",
+  firstDay: "1st day of intership in airport.jpg",
+  boeingEngine: "boing 787 aircraft engine front side and me.jpg",
+  ndtTesting: "ndt testing time.jpg",
+  testing: "testing time but i dont know test name.jpg",
+  videoMaintenanceTest: "aircraft maitainance test going time.mp4",
+  videoRunway: "aircraft_maintance see going time in airport run way.mp4",
+  videoGroundCrew: "Biman_Dash8-Q400_Maintenance_Ground_Crew.mp4",
+  videoPropeller: "Biman_Dash8-Q400_Propeller_Spin.mp4",
+};
+
 const blockClass = "rounded-xl border bg-card p-6 shadow-sm transition-all duration-300";
-const cardClass =
-  "flex flex-col justify-between rounded-xl border bg-card p-6 shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-md";
+const rowClass =
+  "rounded-xl border bg-card/70 p-6 shadow-sm transition-all duration-300 hover:border-primary/40 hover:shadow-md";
 const proofClass = "font-medium transition-transform duration-200 hover:scale-[1.02]";
 const linkRowClass =
   "flex items-center gap-2 rounded-md border border-border p-2.5 text-sm transition-all duration-200 hover:scale-[1.01] hover:bg-primary/10 hover:border-primary/50 hover:shadow-sm";
+const popOutClass =
+  "group relative z-0 transition-all duration-300 ease-out hover:z-50 hover:scale-[1.35] hover:-translate-y-2";
+const popOutVideoClass =
+  "group relative z-0 transition-all duration-300 ease-out hover:z-50 hover:scale-[1.25] hover:-translate-y-2";
+const certBoxWidth = "w-full max-w-[210px] shrink-0 lg:w-52";
 
 type Media = { src: string; caption: string };
 type DocFile = { label: string; file: string };
+
+const hasMedia = (items?: Media[]) => !!items && items.some((item) => item.src);
 
 type DbfProject = {
   year: string;
@@ -178,6 +218,8 @@ const dbfCertificates: DbfCertificate[] = [
   },
 ];
 
+type FeaturedPhotoData = { src: string; title: string; caption: string };
+
 type Internship = {
   id: string;
   title: string;
@@ -189,9 +231,12 @@ type Internship = {
   certificate: string;
   photos: Media[];
   certificateCaption?: string;
+  featuredPhoto?: FeaturedPhotoData;
   documents?: DocFile[];
+  documentsLabel?: string;
   documentNote?: string;
   videos?: Media[];
+  videosLabel?: string;
 };
 
 const internships: Internship[] = [
@@ -202,10 +247,46 @@ const internships: Internship[] = [
     duration: "1 Month",
     icon: Plane,
     description:
-      "Hands-on exposure to aircraft maintenance procedures and airline engineering operations.",
+      "Hands-on exposure to aircraft maintenance procedures and airline engineering operations. Gained practical exposure in airport operations, including hangar maintenance protocols, line servicing, and Non-Destructive Testing (NDT) procedures used to ensure airworthiness.",
     url: "https://www.usbair.com",
-    certificate: "",
-    photos: [],
+    certificate: asset(usBanglaFiles.certificate),
+    featuredPhoto: {
+      src: asset(usBanglaFiles.airportPass),
+      title: "Airport Pass",
+      caption:
+        "One-month airport pass giving access to the aircraft apron and runway area, covering the whole airport operations environment during the internship.",
+    },
+    photos: [
+      { src: asset(usBanglaFiles.firstDay), caption: "First day of the internship at the airport." },
+      { src: asset(usBanglaFiles.boeingEngine), caption: "In front of a Boeing 787 engine." },
+      {
+        src: asset(usBanglaFiles.ndtTesting),
+        caption: "Non-Destructive Testing (NDT) session during the internship.",
+      },
+      {
+        src: asset(usBanglaFiles.testing),
+        caption: "Component testing session during the internship.",
+      },
+    ],
+    videosLabel: "Videos",
+    videos: [
+      {
+        src: asset(usBanglaFiles.videoMaintenanceTest),
+        caption: "Aircraft maintenance testing in progress during the internship.",
+      },
+      {
+        src: asset(usBanglaFiles.videoRunway),
+        caption: "Aircraft maintenance activity observed at the airport runway area.",
+      },
+      {
+        src: asset(usBanglaFiles.videoGroundCrew),
+        caption: "Dash 8-Q400 maintenance work by the ground crew.",
+      },
+      {
+        src: asset(usBanglaFiles.videoPropeller),
+        caption: "Dash 8-Q400 propeller spinning.",
+      },
+    ],
   },
   {
     id: "bscl",
@@ -233,6 +314,7 @@ const internships: Internship[] = [
         caption: "The intern team together at the Gazipur ground station.",
       },
     ],
+    documentsLabel: "Final Report",
     documents: [
       {
         label: "BSCL Final Internship Report",
@@ -241,6 +323,7 @@ const internships: Internship[] = [
     ],
     documentNote:
       "My own final report: honest observations on planning gaps and server issues, worth reading for a practical view of operations.",
+    videosLabel: "Final Presentation",
     videos: [
       {
         src: bsclPresentation,
@@ -341,14 +424,12 @@ function AssetLink({
 }
 
 function Photos({ items, label }: { items: Media[]; label: string }) {
-  if (items.length === 0) return <Soon text="Photos will be added soon" />;
+  const valid = items.filter((item) => item.src);
+  if (valid.length === 0) return <Soon text="Photos will be added soon" />;
   return (
     <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-      {items.map((item, index) => (
-        <figure
-          key={item.src}
-          className="group relative z-0 space-y-1.5 transition-all duration-300 hover:z-50 hover:scale-[1.35] hover:-translate-y-2"
-        >
+      {valid.map((item, index) => (
+        <figure key={item.src} className={`${popOutClass} space-y-1.5`}>
           <a
             href={item.src}
             target="_blank"
@@ -374,17 +455,18 @@ function Photos({ items, label }: { items: Media[]; label: string }) {
 }
 
 function Videos({ items }: { items: Media[] }) {
-  if (items.length === 0) return null;
+  const valid = items.filter((item) => item.src);
+  if (valid.length === 0) return null;
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {items.map((item) => (
-        <figure key={item.src} className="space-y-1.5">
+    <div className="grid gap-4 sm:grid-cols-2">
+      {valid.map((item) => (
+        <figure key={item.src} className={`${popOutVideoClass} space-y-1.5`}>
           <video
             src={item.src}
             controls
             preload="metadata"
             aria-label={item.caption}
-            className="aspect-video w-full rounded-md border border-border bg-black"
+            className="aspect-video w-full rounded-md border border-border bg-black shadow-sm transition-shadow duration-300 group-hover:border-primary/60 group-hover:shadow-2xl"
           />
           {item.caption ? (
             <figcaption className="text-xs leading-5 text-muted-foreground">
@@ -394,6 +476,36 @@ function Videos({ items }: { items: Media[] }) {
         </figure>
       ))}
     </div>
+  );
+}
+
+function FeaturedPhoto({ src, title, caption }: FeaturedPhotoData) {
+  if (!src) return <Soon text={`${title} — will be added soon`} />;
+  return (
+    <figure className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className={`${popOutClass} w-full shrink-0 sm:w-64`}>
+        <a
+          href={src}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block rounded-md border-2 border-primary/50 bg-card shadow-md transition-shadow duration-300 group-hover:border-primary group-hover:shadow-2xl"
+        >
+          <img
+            src={src}
+            alt={`${title}: ${caption}`}
+            loading="lazy"
+            className="aspect-video w-full rounded-md object-cover"
+          />
+        </a>
+      </div>
+      <figcaption className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
+          <Award className="h-3.5 w-3.5" />
+          {title}
+        </span>
+        <p className="text-sm leading-6 text-muted-foreground">{caption}</p>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -422,7 +534,7 @@ function CertificateView({
   if (isPdf(file)) return <AssetLink href={file} label={`${label} (PDF)`} icon={FileText} />;
   return (
     <div className="space-y-2">
-      <figure className="group relative z-0 space-y-1.5 transition-all duration-300 hover:z-50 hover:scale-[1.35] hover:-translate-y-2">
+      <figure className={`${popOutClass} space-y-1.5`}>
         <a
           href={file}
           target="_blank"
@@ -443,6 +555,65 @@ function CertificateView({
         ) : null}
       </figure>
       {pdf ? <AssetLink href={pdf} label={`${label} (PDF)`} icon={FileText} /> : null}
+    </div>
+  );
+}
+
+function CertificateBox({
+  file,
+  caption,
+  label,
+  shortLabel,
+}: {
+  file: string;
+  caption?: string;
+  label: string;
+  shortLabel: string;
+}) {
+  if (!file) {
+    return (
+      <div className={certBoxWidth}>
+        <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-muted/30 p-3 text-center">
+          <Award className="h-6 w-6 text-muted-foreground" />
+          <p className="text-xs leading-5 text-muted-foreground">
+            {label} — will be added soon
+          </p>
+        </div>
+      </div>
+    );
+  }
+  if (isPdf(file)) {
+    return (
+      <div className={certBoxWidth}>
+        <AssetLink href={file} label={`${label} (PDF)`} icon={FileText} />
+      </div>
+    );
+  }
+  return (
+    <div className={`${certBoxWidth} space-y-2`}>
+      <a
+        href={file}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`${popOutClass} block rounded-xl border border-border bg-card p-2.5 shadow-sm hover:border-primary/60 hover:shadow-2xl`}
+        title={`Click to open ${label}`}
+      >
+        <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted/40">
+          <img
+            src={file}
+            alt={caption || label}
+            loading="lazy"
+            className="h-full w-full object-contain"
+          />
+        </div>
+        <p className="mt-2 flex items-center justify-center gap-1 text-center text-[11px] font-medium text-muted-foreground group-hover:text-primary">
+          <Award className="h-3 w-3 shrink-0" />
+          <span>{shortLabel}</span>
+        </p>
+      </a>
+      {caption ? (
+        <p className="text-[11px] leading-4 text-muted-foreground">{caption}</p>
+      ) : null}
     </div>
   );
 }
@@ -698,7 +869,8 @@ export function MilestonesSection() {
             </h3>
             <CopyLinkButton hashId="milestone-internships" label="Link" />
           </div>
-          <div className="grid gap-4 md:grid-cols-2">
+
+          <div className="space-y-6">
             {internships.map((item) => {
               const Icon = item.icon;
               const isOpen = openProof === item.id || hoverProof === item.id;
@@ -706,100 +878,116 @@ export function MilestonesSection() {
                 <article
                   key={item.id}
                   id={`internship-${item.id}`}
-                  className={`${cardClass} scroll-mt-24 overflow-visible`}
+                  className={`${rowClass} scroll-mt-24 overflow-visible`}
                   onMouseLeave={() => {
                     setHoverProof(null);
                     setOpenProof((prev) => (prev === item.id ? null : prev));
                   }}
                 >
-                  <div>
-                    <div className="mb-4 flex items-center justify-between gap-2">
-                      <Icon className="h-6 w-6 text-primary" />
-                      <CopyLinkButton hashId={`internship-${item.id}`} label="Link" />
+                  <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+                    {/* Left Info */}
+                    <div className="flex-1 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <Icon className="h-6 w-6 shrink-0 text-primary" />
+                          <h4 className="font-display text-2xl font-semibold text-foreground">
+                            {item.title}
+                          </h4>
+                        </div>
+                        <CopyLinkButton hashId={`internship-${item.id}`} label="Link" />
+                      </div>
+                      <p className="font-mono text-base font-medium text-primary">{item.role}</p>
+                      <p className="font-mono text-xs text-muted-foreground">{item.duration}</p>
+                      <p className="max-w-3xl text-base leading-7 text-muted-foreground">
+                        {item.description}
+                      </p>
                     </div>
-                    <h4 className="font-display text-lg font-semibold text-foreground">
-                      {item.title}
-                    </h4>
-                    <p className="mt-2 text-sm text-primary">{item.role}</p>
-                    <p className="mt-2 font-mono text-xs text-muted-foreground">{item.duration}</p>
-                    <p className="mb-6 mt-4 text-sm leading-6 text-muted-foreground">
-                      {item.description}
-                    </p>
+
+                    {/* Right Certificate Box */}
+                    <CertificateBox
+                      file={item.certificate}
+                      caption={item.certificateCaption}
+                      label={`${item.title} Certificate`}
+                      shortLabel="Internship Certificate"
+                    />
                   </div>
 
-                  <div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button asChild variant="outline" className={proofClass}>
-                        <a href={item.url} target="_blank" rel="noopener noreferrer">
-                          Visit Organization <ExternalLink className="ml-2 h-4 w-4" />
-                        </a>
-                      </Button>
-                      <Button
-                        variant="outline"
-                        className={proofClass}
-                        aria-expanded={isOpen}
-                        onMouseEnter={() => setHoverProof(item.id)}
-                        onClick={() => toggleProof(item.id)}
-                      >
-                        <Folder className="mr-2 h-4 w-4" />
-                        View My Proof
-                        {isOpen ? (
-                          <ChevronUp className="ml-2 h-4 w-4" />
-                        ) : (
-                          <ChevronDown className="ml-2 h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Button asChild variant="outline" className={proofClass}>
+                      <a href={item.url} target="_blank" rel="noopener noreferrer">
+                        Visit Organization <ExternalLink className="ml-2 h-4 w-4" />
+                      </a>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className={proofClass}
+                      aria-expanded={isOpen}
+                      onMouseEnter={() => setHoverProof(item.id)}
+                      onClick={() => toggleProof(item.id)}
+                    >
+                      <Folder className="mr-2 h-4 w-4" />
+                      View My Proof
+                      {isOpen ? (
+                        <ChevronUp className="ml-2 h-4 w-4" />
+                      ) : (
+                        <ChevronDown className="ml-2 h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
 
-                    {isOpen && (
-                      <div className="mt-4 space-y-4 rounded-lg border border-border/50 bg-background/50 p-3 overflow-visible">
+                  {/* Expandable Proof Area */}
+                  {isOpen && (
+                    <div className="mt-6 space-y-5 rounded-lg border border-border/50 bg-background/50 p-4 overflow-visible">
+                      {item.featuredPhoto ? (
                         <div className="space-y-2">
-                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            <Award className="h-4 w-4 text-primary" /> Certificate
-                          </p>
-                          <CertificateView
-                            file={item.certificate}
-                            caption={item.certificateCaption}
-                            label={`${item.title} Certificate`}
+                          <FeaturedPhoto
+                            src={item.featuredPhoto.src}
+                            title={item.featuredPhoto.title}
+                            caption={item.featuredPhoto.caption}
                           />
                         </div>
+                      ) : null}
+
+                      <div className="space-y-2">
+                        <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                          <ImageIcon className="h-4 w-4 text-primary" /> Experience Photos
+                        </p>
+                        <Photos items={item.photos} label={item.title} />
+                      </div>
+
+                      {item.documents && item.documents.length > 0 ? (
                         <div className="space-y-2">
                           <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            <ImageIcon className="h-4 w-4 text-primary" /> Experience Photos
+                            <FileText className="h-4 w-4 text-primary" />{" "}
+                            {item.documentsLabel ?? "Documents"}
                           </p>
-                          <Photos items={item.photos} label={item.title} />
+                          {item.documentNote ? (
+                            <p className="text-xs leading-5 text-muted-foreground">
+                              {item.documentNote}
+                            </p>
+                          ) : null}
+                          {item.documents.map((doc) => (
+                            <AssetLink
+                              key={doc.file || doc.label}
+                              href={doc.file}
+                              label={doc.label}
+                              icon={FileText}
+                            />
+                          ))}
                         </div>
-                        {item.documents && item.documents.length > 0 ? (
-                          <div className="space-y-2">
-                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                              <FileText className="h-4 w-4 text-primary" /> Final Report
-                            </p>
-                            {item.documentNote ? (
-                              <p className="text-xs leading-5 text-muted-foreground">
-                                {item.documentNote}
-                              </p>
-                            ) : null}
-                            {item.documents.map((doc) => (
-                              <AssetLink
-                                key={doc.file}
-                                href={doc.file}
-                                label={doc.label}
-                                icon={FileText}
-                              />
-                            ))}
-                          </div>
-                        ) : null}
-                        {item.videos && item.videos.length > 0 ? (
-                          <div className="space-y-2">
-                            <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                              <ImageIcon className="h-4 w-4 text-primary" /> Final Presentation
-                            </p>
-                            <Videos items={item.videos} />
-                          </div>
-                        ) : null}
-                      </div>
-                    )}
-                  </div>
+                      ) : null}
+
+                      {hasMedia(item.videos) ? (
+                        <div className="space-y-2">
+                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            <Video className="h-4 w-4 text-primary" />{" "}
+                            {item.videosLabel ?? "Videos"}
+                          </p>
+                          <Videos items={item.videos ?? []} />
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
                 </article>
               );
             })}
