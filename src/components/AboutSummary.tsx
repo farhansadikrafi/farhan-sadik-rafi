@@ -3,22 +3,6 @@ import aboutMeImg from "../assets/farhan_rafi_aboutme.jpeg";
 
 export function AboutSummary() {
   const [isHovered, setIsHovered] = useState(false);
-  const [branchShift, setBranchShift] = useState({ x: 0, y: 0 });
-
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const normX = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to 0.5
-    const normY = (e.clientY - rect.top) / rect.height - 0.5;
-    setBranchShift({
-      x: Number((normX * 16).toFixed(1)),
-      y: Number((normY * 10).toFixed(1)),
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setBranchShift({ x: 0, y: 0 });
-  };
 
   return (
     <section
@@ -45,7 +29,7 @@ export function AboutSummary() {
                   rel="noopener noreferrer"
                   className="text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary"
                 >
-                  Military Institute of Science &amp; Technology (MIST)
+                  Military Institute of Science & Technology (MIST)
                 </a>{' '}
                 is driven by a fundamental conviction: true mastery lies in creation rather than mere observation.
               </span>{' '}
@@ -95,131 +79,107 @@ export function AboutSummary() {
             </p>
           </div>
 
-          {/* Right Column: Graduation Card + Mouse-Responsive Organic Branch Growth */}
-          <div className="flex justify-center pb-36 lg:col-span-5 lg:justify-end lg:pb-24">
+          {/* Right Column: Graduation Card + Precision Organic Branch Growth */}
+          <div className="flex justify-center pb-80 pt-10 lg:col-span-5 lg:justify-end lg:pb-60">
             <div
               onMouseEnter={() => setIsHovered(true)}
-              onMouseMove={handleMouseMove}
-              onMouseLeave={handleMouseLeave}
+              onMouseLeave={() => setIsHovered(false)}
               className={`group relative w-full max-w-[340px] transition-all duration-500 ease-out ${
                 isHovered
-                  ? "rotate-0 scale-[1.02]"
+                  ? "rotate-0 scale-[1.01]"
                   : "rotate-0 lg:rotate-[2.5deg]"
               }`}
             >
               {/* Subtle architectural offset */}
               <div
                 aria-hidden="true"
-                className={`absolute -inset-2 z-0 rounded-2xl border border-[#1E4D3B]/30 bg-[#1E4D3B]/5 transition-transform duration-500 ${
+                className={`absolute -inset-2 z-0 rounded-2xl border border-muted/40 bg-muted/5 transition-transform duration-500 ${
                   isHovered ? "translate-x-1 translate-y-1" : ""
                 }`}
               />
 
-              {/* Organic Corner Branches (Retract/coil smoothly behind card on leave) */}
+              {/* Organic Vine System (Sprouts from corner, uncoils downward & fades out) */}
               <div
-                style={{
-                  transform: isHovered
-                    ? `translate3d(${branchShift.x}px, ${16 + branchShift.y}px, 0) scaleY(1)`
-                    : "translate3d(0px, -28px, 0) scaleY(0.08)",
-                }}
-                className={`pointer-events-none absolute -bottom-2 left-1/2 z-0 w-[390px] -translate-x-1/2 origin-top transition-all ${
+                className={`pointer-events-none absolute -bottom-16 -left-32 z-0 w-[480px] origin-top-left transition-all duration-700 ease-out ${
                   isHovered
-                    ? "pointer-events-auto opacity-100 duration-500 ease-out"
-                    : "opacity-0 duration-300 ease-in"
+                    ? "pointer-events-auto scale-100 opacity-100"
+                    : "scale-50 opacity-0"
                 }`}
-                aria-label="Academic Foundation Branches"
+                aria-label="Academic Foundation Vine"
               >
                 <svg
-                  viewBox="0 0 390 230"
+                  viewBox="0 0 480 400"
                   fill="none"
                   className="h-auto w-full overflow-visible"
                   aria-hidden="true"
                 >
                   <defs>
-                    <linearGradient id="mistSpineFade" x1="50%" y1="0%" x2="50%" y2="100%">
+                    <linearGradient id="vineFadeEnd" x1="20%" y1="0%" x2="45%" y2="100%">
                       <stop offset="0%" stopColor="#1E4D3B" stopOpacity="0.85" />
-                      <stop offset="65%" stopColor="#1E4D3B" stopOpacity="0.38" />
+                      <stop offset="60%" stopColor="#1E4D3B" stopOpacity="0.45" />
+                      <stop offset="90%" stopColor="#1E4D3B" stopOpacity="0.08" />
                       <stop offset="100%" stopColor="#1E4D3B" stopOpacity="0" />
-                    </linearGradient>
-                    <linearGradient id="leftBranchGrad" x1="100%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#1E4D3B" stopOpacity="0.8" />
-                      <stop offset="100%" stopColor="#1E4D3B" stopOpacity="0.22" />
-                    </linearGradient>
-                    <linearGradient id="rightBranchGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#1E4D3B" stopOpacity="0.8" />
-                      <stop offset="100%" stopColor="#1E4D3B" stopOpacity="0.22" />
                     </linearGradient>
                   </defs>
 
-                  {/* Main curving stem from card edge fading down */}
+                  {/* Main curving vine following a natural parabolic trajectory */}
                   <path
-                    d="M 195 0 C 186 48, 204 92, 192 146 C 184 180, 198 205, 190 232"
-                    stroke="url(#mistSpineFade)"
-                    strokeWidth="2"
+                    d="M 180 0 Q 120 140, 30 250 T -40 395"
+                    stroke="url(#vineFadeEnd)"
+                    strokeWidth="2.5"
                     strokeLinecap="round"
+                    className={`transition-all duration-700 ease-out ${
+                      isHovered ? "stroke-dashoffset-0" : "stroke-dashoffset-350"
+                    }`}
                   />
-
-                  {/* Left curving branch -> HSC 2020 */}
-                  <path
-                    d="M 190 42 C 155 46, 128 64, 108 74"
-                    stroke="url(#leftBranchGrad)"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="190" cy="42" r="3" fill="#1E4D3B" fillOpacity="0.8" />
-
-                  {/* Right curving branch -> SSC 2018 */}
-                  <path
-                    d="M 196 112 C 234 116, 260 132, 282 144"
-                    stroke="url(#rightBranchGrad)"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                  <circle cx="196" cy="112" r="3" fill="#1E4D3B" fillOpacity="0.65" />
                 </svg>
 
-                {/* Left Branch Node: HSC 2020 */}
+                {/* Upper Node: HSC 2020 (Positioned outside the card's left boundary) */}
                 <div
-                  className={`absolute left-2 top-[48px] w-[178px] transition-all duration-300 ${
-                    isHovered ? "translate-y-0 opacity-100 delay-75" : "-translate-y-4 opacity-0"
+                  className={`absolute -left-12 top-[85px] w-[225px] transition-all duration-500 ease-out ${
+                    isHovered
+                      ? "translate-x-0 opacity-100 delay-100"
+                      : "translate-x-4 opacity-0"
                   }`}
                 >
-                  <div className="rounded-lg border border-[#1E4D3B]/35 bg-card/85 px-3 py-2 shadow-md backdrop-blur-md transition-transform duration-300 hover:scale-[1.05]">
-                    <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
-                      <span className="font-semibold tracking-wider text-foreground transition-colors hover:text-primary">
-                        HSC · 2020
+                  <div className="rounded-xl border border-border/80 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-md transition-transform duration-300 hover:scale-105">
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <span className="font-semibold text-foreground/90">HSC · 2020</span>
+                      <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                        GPA 5.00
                       </span>
-                      <span className="text-[9.5px] text-foreground/75">GPA 5.00</span>
                     </div>
                     <a
                       href="https://www.bafss.edu.bd/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-0.5 block text-[10.5px] font-medium leading-tight text-foreground/90 underline decoration-foreground/30 underline-offset-2 transition-all duration-300 hover:scale-[1.03] hover:text-primary hover:decoration-primary"
+                      className="mt-0.5 block text-[11.5px] font-medium leading-tight text-foreground/95 underline decoration-foreground/30 underline-offset-3 transition-colors hover:text-primary hover:decoration-primary"
                     >
                       BAF Shaheen College Shamshernagar
                     </a>
                   </div>
                 </div>
 
-                {/* Right Branch Node: SSC 2018 */}
+                {/* Lower Node: SSC 2018 (Positioned below and left of HSC, never occluded) */}
                 <div
-                  className={`absolute right-2 top-[118px] w-[178px] transition-all duration-300 ${
-                    isHovered ? "translate-y-0 opacity-100 delay-150" : "-translate-y-4 opacity-0"
+                  className={`absolute -left-6 top-[195px] w-[225px] transition-all duration-500 ease-out ${
+                    isHovered
+                      ? "translate-x-0 opacity-100 delay-200"
+                      : "translate-y-2 opacity-0"
                   }`}
                 >
-                  <div className="rounded-lg border border-[#1E4D3B]/35 bg-card/85 px-3 py-2 shadow-md backdrop-blur-md transition-transform duration-300 hover:scale-[1.05]">
-                    <div className="flex items-center justify-between font-mono text-[10px] text-muted-foreground">
-                      <span className="font-semibold tracking-wider text-foreground transition-colors hover:text-primary">
-                        SSC · 2018
+                  <div className="rounded-xl border border-border/80 bg-card/95 px-4 py-2.5 shadow-xl backdrop-blur-md transition-transform duration-300 hover:scale-105">
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      <span className="font-semibold text-foreground/90">SSC · 2018</span>
+                      <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                        GPA 5.00
                       </span>
-                      <span className="text-[9.5px] text-foreground/75">GPA 5.00</span>
                     </div>
                     <a
                       href="https://www.bafss.edu.bd/"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-0.5 block text-[10.5px] font-medium leading-tight text-foreground/90 underline decoration-foreground/30 underline-offset-2 transition-all duration-300 hover:scale-[1.03] hover:text-primary hover:decoration-primary"
+                      className="mt-0.5 block text-[11.5px] font-medium leading-tight text-foreground/95 underline decoration-foreground/30 underline-offset-3 transition-colors hover:text-primary hover:decoration-primary"
                     >
                       BAF Shaheen College Shamshernagar
                     </a>
@@ -227,8 +187,8 @@ export function AboutSummary() {
                 </div>
               </div>
 
-              {/* Polaroid-style Card (Stays above branches) */}
-              <div className="relative z-10 overflow-hidden rounded-xl border border-border/60 bg-card/95 p-3.5 pb-5 shadow-2xl backdrop-blur-sm">
+              {/* Polaroid-style Card */}
+              <div className="relative z-10 overflow-hidden rounded-xl border border-border/70 bg-card/95 p-3.5 pb-5 shadow-2xl backdrop-blur-sm">
                 <div className="mb-2.5 flex items-center justify-between px-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                   <a
                     href="https://mist.ac.bd/"
@@ -240,7 +200,7 @@ export function AboutSummary() {
                     AE // MIST
                   </a>
                   <span className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#1E4D3B]" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
                     Class of 2025
                   </span>
                 </div>
