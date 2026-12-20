@@ -1,7 +1,18 @@
+import { useMemo, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, ArrowRight, GraduationCap } from "lucide-react";
+import {
+  FileText,
+  ArrowRight,
+  GraduationCap,
+  ChevronDown,
+  ChevronUp,
+  Folder,
+  ArrowLeft,
+} from "lucide-react";
 import { Link } from "react-router-dom";
+
+const THESIS_PDF = "/thesis/Farhan_Thesis_2025.pdf";
 
 const highlights = [
   "CFD Analysis",
@@ -11,51 +22,286 @@ const highlights = [
   "MIST B.Sc. Thesis",
 ];
 
+/* Files are read straight from the asset folders, so every filename,
+   extension and spelling stays exactly as it is on disk. */
+const practicalFiles = import.meta.glob(
+  "../assets/practicle work/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
+  { eager: true, query: "?url", import: "default" },
+) as Record<string, string>;
+
+const conventionalFiles = import.meta.glob(
+  "../assets/Conventional/**/*.{jpg,jpeg,png,webp,mp4,JPG,JPEG,PNG,WEBP,MP4}",
+  { eager: true, query: "?url", import: "default" },
+) as Record<string, string>;
+
+const tubercleFiles = import.meta.glob(
+  "../assets/Tubercle/**/*.{jpg,jpeg,png,webp,mp4,JPG,JPEG,PNG,WEBP,MP4}",
+  { eager: true, query: "?url", import: "default" },
+) as Record<string, string>;
+
+type Item = { src: string; fileName: string; caption: string };
+type Group = { title: string; items: Item[] };
+type FolderData = {
+  id: string;
+  title: string;
+  subtitle: string;
+  groups: Group[];
+  total: number;
+};
+
+const isVideo = (src: string) => src.toLowerCase().split("?")[0].endsWith(".mp4");
+
+function practicalCaption(fileName: string): string {
+  const n = fileName.toLowerCase();
+  if (n.includes("solidworks")) return "SOLIDWORKS model of the tubercle wing, designed by me.";
+  if (n.includes("part make")) return "Fabricating a tubercle wing part by hand.";
+  if (n.includes("making time")) return "Making the bio-inspired tubercle wing model.";
+  if (n.includes("real model")) return "The finished physical tubercle wing model.";
+  if (n.startsWith("conventional") && n.includes("pressure"))
+    return "Conventional wing in the wind tunnel with pressure tapping connected.";
+  if (n.startsWith("conventional")) return "Conventional wing during wind tunnel testing.";
+  if (n.includes("pressure")) return "Tubercle wing with pressure tapping pipes for measurement.";
+  if (n.includes("wind tunnel test")) return "Tubercle wing during wind tunnel testing.";
+  return "The tubercle wing model.";
+}
+
+function buildGroups(
+  files: Record<string, string>,
+  rootFolder: string,
+  caption: (fileName: string) => string,
+): Group[] {
+  const map = new Map<string, Item[]>();
+  for (const [path, src] of Object.entries(files)) {
+    const parts = path.split("/");
+    const fileName = parts[parts.length - 1];
+    const rootIndex = parts.indexOf(rootFolder);
+    const sub = parts.slice(rootIndex + 1, -1).join(" / ");
+    const list = map.get(sub) ?? [];
+    list.push({ src, fileName, caption: caption(fileName) });
+    map.set(sub, list);
+  }
+  const collator = new Intl.Collator(undefined, { numeric: true });
+  return [...map.entries()]
+    .sort(([a], [b]) => collator.compare(a, b))
+    .map(([title, items]) => ({
+      title,
+      items: items.sort((a, b) => collator.compare(a.fileName, b.fileName)),
+    }));
+}
+
+const countItems = (groups: Group[]) => groups.reduce((sum, g) => sum + g.items.length, 0);
+
+function useFolders(): FolderData[] {
+  return useMemo(() => {
+    const practical = buildGroups(practicalFiles, "practicle work", practicalCaption);
+    const conventional = buildGroups(conventionalFiles, "Conventional", () => "Ansys simulation result.");
+    const tubercle = buildGroups(tubercleFiles, "Tubercle", () => "Ansys simulation result.");
+    return [
+      {
+        id: "practical",
+        title: "Practical Work",
+        subtitle: "Real photos: model making, SOLIDWORKS and wind tunnel testing",
+        groups: practical,
+        total: countItems(practical),
+      },
+      {
+        id: "conventional",
+        title: "Conventional Wing",
+        subtitle: "Ansys simulation visuals (sample angles)",
+        groups: conventional,
+        total: countItems(conventional),
+      },
+      {
+        id: "tubercle",
+        title: "Tubercle Wing",
+        subtitle: "Ansys simulation visuals (sample angles)",
+        groups: tubercle,
+        total: countItems(tubercle),
+      },
+    ];
+  }, []);
+}
+
+function MediaView({ item, className }: { item: Item; className?: string }) {
+  if (isVideo(item.src)) {
+    return <video src={item.src} muted loop playsInline preload="metadata" className={className} />;
+  }
+  return <img src={item.src} alt={item.caption} loading="lazy" className={className} />;
+}
+
+function FolderCard({ folder, onOpen }: { folder: FolderData; onOpen: () => void }) {
+  const peek = folder.groups.flatMap((g) => g.items).slice(0, 3);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className="group relative rounded-md border border-border/60 bg-background/70 p-5 text-left transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/50 hover:shadow-elegant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      {/* Teaser: partially cropped, semi-transparent peek of the contents */}
+      <div
+        className="relative mb-4 h-36 overflow-hidden rounded-md"
+        style={{
+          WebkitMaskImage: "linear-gradient(to bottom, black 35%, transparent 100%)",
+          maskImage: "linear-gradient(to bottom, black 35%, transparent 100%)",
+        }}
+      >
+        {peek.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-xs text-muted-foreground">
+            Files will be added soon
+          </div>
+        ) : (
+          peek.map((item, index) => (
+            <div
+              key={item.src}
+              className="absolute top-3 transition-transform duration-300 ease-out group-hover:-translate-y-2"
+              style={{
+                left: `${index * 28}%`,
+                transform: `rotate(${(index - 1) * 4}deg)`,
+                zIndex: index,
+              }}
+            >
+              <MediaView
+                item={item}
+                className="h-32 w-40 rounded-md border border-border/60 object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-90"
+              />
+            </div>
+          ))
+        )}
+      </div>
+      <div className="flex items-center gap-2">
+        <Folder className="h-4 w-4 text-primary" />
+        <h4 className="font-montserrat text-base font-normal text-foreground">{folder.title}</h4>
+      </div>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">{folder.subtitle}</p>
+      <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-primary/80">
+        {folder.total} files · Open folder
+      </p>
+    </button>
+  );
+}
+
+function FolderView({ folder, onBack }: { folder: FolderData; onBack: () => void }) {
+  const isSimulation = folder.id !== "practical";
+  return (
+    <div className="mt-2">
+      <button
+        type="button"
+        onClick={onBack}
+        className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
+      >
+        <ArrowLeft className="h-4 w-4" /> Back to folders
+      </button>
+      <h4 className="font-montserrat text-xl font-light text-foreground">{folder.title}</h4>
+      <p className="mb-6 mt-1 text-sm text-muted-foreground">{folder.subtitle}</p>
+
+      {isSimulation ? (
+        <p className="mb-6 rounded-md border border-dashed border-border p-3 text-xs leading-5 text-muted-foreground">
+          Only a sample of the angle-of-attack data is shown here (0°, 6°, 15° and 24°, each at
+          20 ms and 30 ms), not the complete 3°-step sweep across the full range.
+        </p>
+      ) : null}
+
+      {folder.groups.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Files will be added soon.</p>
+      ) : (
+        <div className="space-y-8">
+          {folder.groups.map((group) => (
+            <div key={group.title || "root"}>
+              {group.title ? (
+                <p className="mb-3 font-mono text-xs uppercase tracking-widest text-primary/80">
+                  {group.title}
+                </p>
+              ) : null}
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {group.items.map((item) => (
+                  <figure
+                    key={item.src}
+                    className="group/img relative z-0 transition-all duration-300 ease-out hover:z-50 hover:-translate-y-1 hover:scale-[1.6]"
+                  >
+                    <a
+                      href={item.src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={item.fileName}
+                      className="block overflow-hidden rounded-md border border-border/60 bg-card shadow-sm transition-shadow duration-300 group-hover/img:border-primary/60 group-hover/img:shadow-2xl"
+                    >
+                      <MediaView item={item} className="aspect-video w-full object-cover" />
+                    </a>
+                    {!isSimulation ? (
+                      <figcaption className="mt-1.5 text-xs leading-5 text-muted-foreground group-hover/img:rounded group-hover/img:bg-background/95 group-hover/img:px-1.5">
+                        {item.caption}
+                      </figcaption>
+                    ) : null}
+                  </figure>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ThesisSection() {
+  const [expanded, setExpanded] = useState(false);
+  const [openFolder, setOpenFolder] = useState<string | null>(null);
+  const folders = useFolders();
+  const active = folders.find((f) => f.id === openFolder) ?? null;
+
   return (
     <section
       id="thesis"
-      className="relative py-24 bg-gradient-to-b from-background via-background to-background overflow-hidden"
+      className="relative overflow-visible bg-gradient-to-b from-background via-background to-background py-24"
     >
-      <div className="relative max-w-5xl mx-auto px-6 lg:px-8">
+      <div className="relative mx-auto max-w-5xl px-6 lg:px-8">
         {/* Section heading */}
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6">
+        <div className="mb-12 text-center">
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5">
             <GraduationCap className="h-4 w-4 text-primary" />
-            <span className="text-xs uppercase tracking-[0.2em] text-primary font-medium">
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-primary">
               Undergraduate Thesis
             </span>
           </div>
-          <h2 className="text-3xl lg:text-4xl font-light font-montserrat text-foreground tracking-[0.04em]">
+          <h2 className="font-montserrat text-3xl font-light tracking-[0.04em] text-foreground lg:text-4xl">
             Thesis
           </h2>
-          <div className="w-24 h-px bg-gradient-to-r from-transparent via-primary to-transparent mx-auto mt-6" />
+          <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-primary to-transparent" />
         </div>
 
         {/* Thesis card */}
-        <div className="group relative">
-          {/* Glow border */}
-          <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/40 via-accent/40 to-accent/40 rounded-md blur opacity-40 group-hover:opacity-80 transition duration-500" />
+        <div className="group relative transition-transform duration-500 ease-out hover:-translate-y-2">
+          <div className="absolute -inset-0.5 rounded-md bg-gradient-to-r from-primary/40 via-accent/40 to-accent/40 opacity-40 blur transition duration-500 group-hover:opacity-80" />
 
-          <div className="relative bg-background/90 backdrop-blur-sm border border-border/60 rounded-md p-8 lg:p-12 shadow-elegant">
-            {/* Top gradient accent */}
-            <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+          <div className="relative rounded-md border border-border/60 bg-background/90 p-8 shadow-elegant backdrop-blur-sm lg:p-12">
+            <div className="absolute left-8 right-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 
-            <h3
-              className="text-2xl lg:text-3xl font-light font-montserrat text-foreground leading-[1.4] tracking-[0.02em] mb-8"
-            >
+            <h3 className="mb-8 font-montserrat text-2xl font-light leading-[1.4] tracking-[0.02em] text-foreground lg:text-3xl">
               Analyzing Aero-Structural Behavior of{" "}
-              <span className="bg-gradient-to-r from-primary via-accent to-accent bg-clip-text text-transparent font-normal">
+              <span className="bg-gradient-to-r from-primary via-accent to-accent bg-clip-text font-normal text-transparent">
                 Conventional Aircraft Wings
               </span>{" "}
               Through Computational Approach and Experimental Validation
             </h3>
 
-            <div className="border-l-2 border-primary/40 pl-6 mb-8">
-              <p className="text-xs uppercase tracking-[0.25em] text-primary/80 mb-3 font-medium">
+            {/* Abstract with faded bottom and Read More */}
+            <div className="mb-6 border-l-2 border-primary/40 pl-6">
+              <p className="mb-3 text-xs font-medium uppercase tracking-[0.25em] text-primary/80">
                 Abstract
               </p>
-              <p className="text-base lg:text-[17px] text-muted-foreground/90 font-light leading-[1.9] tracking-[0.01em]">
+              <p
+                className={`overflow-hidden text-base font-light leading-[1.9] tracking-[0.01em] text-muted-foreground/90 transition-[max-height] duration-500 lg:text-[17px] ${
+                  expanded ? "max-h-[600px]" : "max-h-24"
+                }`}
+                style={
+                  expanded
+                    ? undefined
+                    : {
+                        WebkitMaskImage: "linear-gradient(to bottom, black 40%, transparent 100%)",
+                        maskImage: "linear-gradient(to bottom, black 40%, transparent 100%)",
+                      }
+                }
+              >
                 Aircraft wings are essential for lift generation and control during flight.
                 This thesis presents a comprehensive investigation of aero-structural
                 characteristics of conventional aircraft wings using Computational Fluid
@@ -64,45 +310,79 @@ export function ThesisSection() {
                 structural integrity. Experimental validation is conducted through wind
                 tunnel testing to confirm simulation outcomes and design improvements.
               </p>
+              <button
+                type="button"
+                onClick={() => setExpanded((value) => !value)}
+                aria-expanded={expanded}
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-accent"
+              >
+                {expanded ? "Show Less" : "Read More (Full Thesis)"}
+                {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </button>
             </div>
 
             {/* Highlights */}
-            <div className="flex flex-wrap gap-2.5 mb-10">
+            <div className="mb-8 flex flex-wrap gap-2.5">
               {highlights.map((item) => (
                 <Badge
                   key={item}
-                  className="bg-secondary/70 text-muted-foreground border border-border px-4 py-1.5 text-xs font-light tracking-wide hover:bg-primary/10 hover:border-primary/40 hover:text-primary transition-all duration-300"
+                  className="border border-border bg-secondary/70 px-4 py-1.5 text-xs font-light tracking-wide text-muted-foreground transition-all duration-300 hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
                 >
                   {item}
                 </Badge>
               ))}
             </div>
 
+            {/* Expanded details */}
+            {expanded && (
+              <div className="mb-8 space-y-8 border-t border-border/60 pt-8">
+                <div>
+                  <p className="mb-3 text-xs font-medium uppercase tracking-[0.25em] text-primary/80">
+                    My Role and Team Contributions
+                  </p>
+                  <p className="text-sm leading-7 text-muted-foreground">
+                    I was the core CAD designer of this thesis: I designed the SOLIDWORKS models and
+                    ran the ANSYS simulations. It was a team effort. One teammate was strong on the
+                    research side, contributing ideas and research support, and another contributed
+                    meaningfully to the practical wind tunnel and experimental work.
+                  </p>
+                </div>
+
+                <div>
+                  <Button asChild variant="hero" size="lg" className="tracking-wide">
+                    <a href={THESIS_PDF} target="_blank" rel="noopener noreferrer">
+                      <FileText className="h-4 w-4" />
+                      Open Full Thesis (PDF)
+                    </a>
+                  </Button>
+                </div>
+
+                <div>
+                  <p className="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-primary/80">
+                    Thesis Files
+                  </p>
+                  {active ? (
+                    <FolderView folder={active} onBack={() => setOpenFolder(null)} />
+                  ) : (
+                    <div className="grid gap-5 sm:grid-cols-3">
+                      {folders.map((folder) => (
+                        <FolderCard
+                          key={folder.id}
+                          folder={folder}
+                          onOpen={() => setOpenFolder(folder.id)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button
-                asChild
-                variant="hero"
-                size="lg"
-                className="tracking-wide"
-              >
-                <a
-                  href="/thesis/Farhan_Thesis_2025.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <FileText className="h-4 w-4" />
-                  View Thesis
-                </a>
-              </Button>
-              <Button
-                asChild
-                variant="outline-primary"
-                size="lg"
-                className="tracking-wide"
-              >
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <Button asChild variant="outline-primary" size="lg" className="tracking-wide">
                 <Link to="/portfolio#featured-research">
-                  View My Work
+                  Thesis Work
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
