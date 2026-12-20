@@ -18,7 +18,7 @@ export function PublicationsSection() {
     <section id="publications" className="scroll-mt-24 bg-background py-24" aria-labelledby="publications-heading">
       <div className="mx-auto max-w-6xl space-y-8 px-6 lg:px-8">
         <header>
-          <p className="mb-3 font-mono text-xs uppercase text-primary">03 — Research Record</p>
+         
           <div className="flex items-center gap-3">
             <FileText className="h-6 w-6 shrink-0 text-primary" />
             <h2 id="publications-heading" className="font-display text-4xl font-semibold text-foreground lg:text-5xl">
