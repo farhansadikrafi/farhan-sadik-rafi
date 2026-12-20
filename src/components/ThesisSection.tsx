@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { RefObject } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { MouseEvent as ReactMouseEvent } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,12 +11,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Folder,
-  ArrowLeft,
   X,
 } from "lucide-react";
 
-// public/thesis/Farhan_Thesis_2025.pdf — BASE_URL keeps this correct on Lovable and Vercel.
+// public/thesis/Farhan_Thesis_2025.pdf. BASE_URL keeps this correct on Lovable and Vercel.
 const THESIS_PDF = `${import.meta.env.BASE_URL}thesis/Farhan_Thesis_2025.pdf`;
+
+// Id of the Publications section. If it has no id, the section right after Thesis is used.
+const PUBLICATIONS_ID = "publications";
 
 const highlights = [
   "CFD Analysis",
@@ -27,11 +29,9 @@ const highlights = [
 ];
 
 /* Every image/video inside a sub-folder of src/assets is read straight from disk
-   by Vite, so filenames, spelling and extensions stay exactly as they are in the
-   repo. Vite turns each file into a correct URL at build time, so the same code
-   works in Lovable preview and on Vercel with no hand-written paths.
-   Folders are recognised by name (case-insensitive), so small spelling
-   differences in the practical-work folder name ("practicle work") do not break loading. */
+   by Vite, so filenames, spelling and extensions stay exactly as they are in the repo.
+   Folders are recognised by name (case-insensitive), so small spelling differences in
+   the practical-work folder name ("practicle work") do not break loading. */
 const allAssetModules = import.meta.glob(
   "../assets/*/**/*.{jpg,jpeg,png,webp,gif,avif,mp4,webm,mov,JPG,JPEG,PNG,WEBP,GIF,AVIF,MP4,WEBM,MOV}",
   { eager: true, import: "default" },
@@ -43,7 +43,15 @@ const toUrl = (mod: unknown): string => {
   return typeof maybe === "string" ? maybe : "";
 };
 
-type Item = { id: string; src: string; fileName: string; caption: string };
+type Item = {
+  id: string;
+  /* Same file, several ways to reach it. The first one is what Vite resolved at build
+     time (used on Vercel). The next ones are tried only if the first one fails to load
+     (used by the Lovable dev preview). The file itself is never renamed or moved. */
+  candidates: string[];
+  fileName: string;
+  caption: string;
+};
 type Group = { title: string; items: Item[] };
 type FolderData = {
   id: string;
@@ -54,7 +62,7 @@ type FolderData = {
 };
 type LightboxState = { items: Item[]; index: number };
 
-const isVideo = (src: string) => /\.(mp4|webm|mov)$/i.test(src.split("?")[0]);
+const isVideo = (item: Item) => /\.(mp4|webm|mov)$/i.test((item.candidates[0] ?? "").split("?")[0]);
 
 function practicalCaption(fileName: string): string {
   const n = fileName.toLowerCase();
@@ -86,10 +94,11 @@ function buildAll(): Record<FolderKind, Group[]> {
     conventional: new Map(),
     tubercle: new Map(),
   };
+  const base = import.meta.env.BASE_URL ?? "/";
 
   for (const [path, mod] of Object.entries(allAssetModules)) {
-    const src = toUrl(mod);
-    if (!src) continue;
+    const resolved = toUrl(mod);
+    if (!resolved) continue;
     const parts = path.split("/");
     const fileName = parts[parts.length - 1];
     const rootIndex = parts.findIndex((p, i) => i >= 2 && i < parts.length - 1 && kindOf(p) !== null);
@@ -97,10 +106,15 @@ function buildAll(): Record<FolderKind, Group[]> {
     const kind = kindOf(parts[rootIndex]) as FolderKind;
     const sub = parts.slice(rootIndex + 1, -1).join(" / ");
     const caption = kind === "practical" ? practicalCaption(fileName) : "Ansys simulation result.";
+
+    // "../assets/x/y.jpg" -> "/src/assets/x/y.jpg", the address the Vite dev server (Lovable preview) serves.
+    const devUrl = encodeURI(`${base}src/${parts.slice(1).join("/")}`);
+    const candidates = [...new Set([resolved, devUrl])];
+
     const list = maps[kind].get(sub) ?? [];
     // Same file found twice (for example under a second "simulations" folder): show it once.
     if (list.some((existing) => existing.fileName === fileName)) continue;
-    list.push({ id: path, src, fileName, caption });
+    list.push({ id: path, candidates, fileName, caption });
     maps[kind].set(sub, list);
   }
 
@@ -151,14 +165,40 @@ function useFolders(): FolderData[] {
   }, []);
 }
 
-/* Freezes the page while the viewer is open. On close it restores the exact scroll
-   position, and if that position is ever outside the Thesis section (for example
-   after a layout change) it brings the Thesis section back into view instead, so
-   the page can never end up down in the footer. */
-function useScrollLock(locked: boolean, sectionRef: RefObject<HTMLElement | null>) {
-  useEffect(() => {
+/* ------------------------------ scroll helpers ------------------------------ */
+
+// Instant jump, even if the site has smooth scrolling turned on globally.
+function jumpScroll(top: number) {
+  const html = document.documentElement;
+  const previous = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
+  window.scrollTo(0, Math.max(0, top));
+  html.style.scrollBehavior = previous;
+}
+
+// Height of a fixed or sticky top bar, so a section is not hidden underneath it.
+function stickyOffset(): number {
+  const bar = document.querySelector("header, nav") as HTMLElement | null;
+  if (!bar) return 0;
+  const position = window.getComputedStyle(bar).position;
+  return position === "fixed" || position === "sticky" ? bar.getBoundingClientRect().height : 0;
+}
+
+// The Publications section: by id if it has one, otherwise whatever comes right after Thesis.
+function getPublicationsTarget(section: HTMLElement | null): HTMLElement | null {
+  const byId = document.getElementById(PUBLICATIONS_ID);
+  if (byId) return byId;
+  let node: Element | null = section;
+  while (node && !node.nextElementSibling) node = node.parentElement;
+  return (node?.nextElementSibling as HTMLElement | null) ?? null;
+}
+
+/* Freezes the page while the viewer is open. When it closes, the page jumps straight
+   to the Publications section (never the footer). If there is no Publications section
+   to jump to, the exact previous scroll position is restored instead. */
+function useScrollLock(locked: boolean, getTarget: () => HTMLElement | null) {
+  useLayoutEffect(() => {
     if (!locked) return;
-    const html = document.documentElement;
     const body = document.body;
     const savedY = window.scrollY;
     const opener = document.activeElement as HTMLElement | null;
@@ -168,7 +208,6 @@ function useScrollLock(locked: boolean, sectionRef: RefObject<HTMLElement | null
       width: body.style.width,
       left: body.style.left,
       right: body.style.right,
-      behavior: html.style.scrollBehavior,
     };
 
     body.style.position = "fixed";
@@ -178,12 +217,12 @@ function useScrollLock(locked: boolean, sectionRef: RefObject<HTMLElement | null
     body.style.width = "100%";
 
     const settle = () => {
-      window.scrollTo(0, savedY);
-      const section = sectionRef.current;
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
-      const outside = rect.bottom <= 0 || rect.top >= window.innerHeight;
-      if (outside) section.scrollIntoView({ behavior: "auto", block: "start" });
+      const target = getTarget();
+      if (target) {
+        jumpScroll(target.getBoundingClientRect().top + window.scrollY - stickyOffset());
+      } else {
+        jumpScroll(savedY);
+      }
     };
 
     return () => {
@@ -192,20 +231,37 @@ function useScrollLock(locked: boolean, sectionRef: RefObject<HTMLElement | null
       body.style.left = prev.left;
       body.style.right = prev.right;
       body.style.width = prev.width;
-      html.style.scrollBehavior = "auto";
+      jumpScroll(savedY);
       settle();
       opener?.focus?.({ preventScroll: true });
-      window.requestAnimationFrame(() => {
-        settle();
-        html.style.scrollBehavior = prev.behavior;
-      });
+      // Once more after the browser has laid everything out again.
+      window.requestAnimationFrame(settle);
     };
-  }, [locked, sectionRef]);
+  }, [locked, getTarget]);
 }
 
-function MediaView({ item, className }: { item: Item; className?: string }) {
+/* ------------------------------ media + viewer ------------------------------ */
+
+function MediaView({
+  item,
+  className,
+  full = false,
+}: {
+  item: Item;
+  className?: string;
+  full?: boolean;
+}) {
+  const [attempt, setAttempt] = useState(0);
   const [failed, setFailed] = useState(false);
-  if (failed) {
+  const src = item.candidates[attempt] ?? "";
+
+  // Try the next address for the same file; only show the placeholder when all of them fail.
+  const handleError = () => {
+    if (attempt + 1 < item.candidates.length) setAttempt(attempt + 1);
+    else setFailed(true);
+  };
+
+  if (failed || !src) {
     return (
       <div
         className={`${className ?? ""} flex items-center justify-center bg-muted p-2 text-center text-[10px] text-muted-foreground`}
@@ -214,27 +270,33 @@ function MediaView({ item, className }: { item: Item; className?: string }) {
       </div>
     );
   }
-  if (isVideo(item.src)) {
-    return (
+
+  if (isVideo(item)) {
+    return full ? (
+      <video key={src} src={src} controls autoPlay playsInline className={className} onError={handleError} />
+    ) : (
       <video
-        src={item.src}
+        key={src}
+        src={src}
         muted
         loop
         playsInline
         preload="metadata"
         className={className}
-        onError={() => setFailed(true)}
+        onError={handleError}
       />
     );
   }
+
   return (
     <img
-      src={item.src}
+      key={src}
+      src={src}
       alt={item.caption}
-      loading="lazy"
+      loading={full ? "eager" : "lazy"}
       decoding="async"
       className={className}
-      onError={() => setFailed(true)}
+      onError={handleError}
     />
   );
 }
@@ -308,15 +370,12 @@ function Lightbox({
         className="flex max-h-full max-w-6xl flex-col items-center gap-3"
         onClick={(event) => event.stopPropagation()}
       >
-        {isVideo(item.src) ? (
-          <video src={item.src} controls autoPlay className="max-h-[80vh] max-w-full rounded-md" />
-        ) : (
-          <img
-            src={item.src}
-            alt={item.caption}
-            className="max-h-[80vh] max-w-full rounded-md object-contain"
-          />
-        )}
+        <MediaView
+          key={item.id}
+          item={item}
+          full
+          className="max-h-[80vh] max-w-full rounded-md object-contain"
+        />
         <figcaption className="text-center text-sm text-white/80">
           <span className="block">{item.caption}</span>
           <span className="mt-1 block font-mono text-xs text-white/50">
@@ -343,37 +402,33 @@ function Lightbox({
   );
 }
 
-/* Hovering a folder card opens it after a very short pause (so a mouse that is only
-   passing over the cards does not open one by accident). Click and keyboard still work,
-   which is what touch screens use. */
+/* ------------------------------ folders ------------------------------ */
+
+/* Mouse: just point at a folder card and its files appear below it, no click needed.
+   Touch and keyboard: tap / press Enter to open (tap again to close). */
 function FolderCard({
   folder,
-  onOpen,
-  canHoverOpen,
+  active,
+  onHover,
+  onActivate,
 }: {
   folder: FolderData;
-  onOpen: () => void;
-  canHoverOpen: () => boolean;
+  active: boolean;
+  onHover: () => void;
+  onActivate: () => void;
 }) {
-  const timer = useRef<number | undefined>(undefined);
-  const cancel = () => window.clearTimeout(timer.current);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
   const peek = folder.groups.flatMap((g) => g.items).slice(0, 3);
   return (
     <button
       type="button"
-      onClick={() => {
-        cancel();
-        onOpen();
+      aria-expanded={active}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") onHover();
       }}
-      onMouseEnter={() => {
-        if (!canHoverOpen()) return;
-        cancel();
-        timer.current = window.setTimeout(onOpen, 120);
-      }}
-      onMouseLeave={cancel}
-      className="group/folder relative rounded-md border border-border/60 bg-background/70 p-5 text-left transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/50 hover:shadow-elegant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      onClick={onActivate}
+      className={`group/folder relative rounded-md border bg-background/70 p-5 text-left transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/50 hover:shadow-elegant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        active ? "border-primary/60 shadow-elegant" : "border-border/60"
+      }`}
     >
       {/* Teaser: partially cropped peek of the contents */}
       <div
@@ -412,33 +467,24 @@ function FolderCard({
       </div>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">{folder.subtitle}</p>
       <p className="mt-3 font-mono text-[11px] uppercase tracking-widest text-primary/80">
-        {folder.total} files · Open folder
+        {folder.total} files
       </p>
     </button>
   );
 }
 
-function FolderView({
+function FolderPanel({
   folder,
-  onBack,
   onOpenItem,
 }: {
   folder: FolderData;
-  onBack: () => void;
   onOpenItem: (items: Item[], index: number) => void;
 }) {
   const isSimulation = folder.id !== "practical";
   const flat = useMemo(() => folder.groups.flatMap((g) => g.items), [folder]);
 
   return (
-    <div className="mt-2">
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-primary"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to folders
-      </button>
+    <div className="mt-6 rounded-lg border border-border/50 bg-background/50 p-5 animate-in fade-in-0 duration-200">
       <h4 className="font-montserrat text-xl font-light text-foreground">{folder.title}</h4>
       <p className="mb-6 mt-1 text-sm text-muted-foreground">{folder.subtitle}</p>
 
@@ -465,14 +511,14 @@ function FolderView({
                 {group.items.map((item) => (
                   <figure
                     key={item.id}
-                    className="group/img relative z-0 transition-all duration-300 ease-out hover:z-50 hover:-translate-y-1 hover:scale-[1.12]"
+                    className="group/img relative z-0 origin-center transition-transform duration-200 ease-out hover:z-50 hover:scale-[1.35]"
                   >
                     <button
                       type="button"
                       onClick={() => onOpenItem(flat, flat.indexOf(item))}
                       title={item.fileName}
                       aria-label={`Open ${item.fileName} full screen`}
-                      className="block w-full cursor-zoom-in overflow-hidden rounded-md border border-border/60 bg-card shadow-sm transition-shadow duration-300 group-hover/img:border-primary/60 group-hover/img:shadow-2xl"
+                      className="block w-full cursor-zoom-in overflow-hidden rounded-md border border-border/60 bg-card shadow-sm transition-shadow duration-200 group-hover/img:border-primary/60 group-hover/img:shadow-2xl"
                     >
                       <MediaView item={item} className="aspect-video w-full object-cover" />
                     </button>
@@ -494,11 +540,12 @@ function FolderView({
   );
 }
 
+/* ------------------------------ main component ------------------------------ */
+
 export function ThesisSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  // After "Back to folders" the mouse is often resting on a card; this stops that
-  // card from instantly re-opening the folder you just left.
-  const hoverBlockedUntil = useRef(0);
+  const filesRef = useRef<HTMLDivElement | null>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
 
   const [expanded, setExpanded] = useState(false);
   const [openFolder, setOpenFolder] = useState<string | null>(null);
@@ -506,22 +553,76 @@ export function ThesisSection() {
   const folders = useFolders();
   const active = folders.find((f) => f.id === openFolder) ?? null;
 
-  useScrollLock(lightbox !== null, sectionRef);
+  // Latest values for event handlers that must not go stale.
+  const openFolderRef = useRef<string | null>(null);
+  const lightboxOpenRef = useRef(false);
+  openFolderRef.current = openFolder;
+  lightboxOpenRef.current = lightbox !== null;
+
+  const getReturnTarget = useCallback(() => getPublicationsTarget(sectionRef.current), []);
+  useScrollLock(lightbox !== null, getReturnTarget);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   const openItem = useCallback(
     (items: Item[], index: number) => setLightbox({ items, index }),
     [],
   );
-  const closeLightbox = useCallback(() => setLightbox(null), []);
+
+  // Closing the viewer also closes the folder, and the scroll lock then jumps to Publications.
+  const closeLightbox = useCallback(() => {
+    setLightbox(null);
+    setOpenFolder(null);
+  }, []);
+
   const changeLightbox = useCallback(
     (index: number) => setLightbox((state) => (state ? { ...state, index } : state)),
     [],
   );
-  const canHoverOpen = useCallback(() => Date.now() >= hoverBlockedUntil.current, []);
-  const backToFolders = useCallback(() => {
-    hoverBlockedUntil.current = Date.now() + 700;
-    setOpenFolder(null);
+
+  const cancelClose = useCallback(() => window.clearTimeout(closeTimer.current), []);
+
+  /* Collapsing the folder makes the page shorter. The Publications section is kept at the
+     same place on screen while that happens, so nothing jumps and the footer never slides up. */
+  const closeFolder = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    if (openFolderRef.current === null) return;
+    const anchor = getPublicationsTarget(sectionRef.current);
+    const before = anchor ? anchor.getBoundingClientRect().top : null;
+    flushSync(() => setOpenFolder(null));
+    if (anchor && before !== null) {
+      const delta = anchor.getBoundingClientRect().top - before;
+      if (Math.abs(delta) > 1) jumpScroll(window.scrollY + delta);
+    }
   }, []);
+
+  const showFolder = useCallback((id: string) => {
+    window.clearTimeout(closeTimer.current);
+    setOpenFolder(id);
+  }, []);
+
+  const activateFolder = useCallback(
+    (id: string) => {
+      const canHover = window.matchMedia?.("(hover: hover)").matches ?? false;
+      if (!canHover && openFolderRef.current === id) closeFolder();
+      else showFolder(id);
+    },
+    [closeFolder, showFolder],
+  );
+
+  // Pointer leaves the whole "Thesis Files" area -> close the open folder almost at once.
+  const handleAreaLeave = useCallback(
+    (event: ReactMouseEvent<HTMLDivElement>) => {
+      if (lightboxOpenRef.current) return;
+      // Moving onto the page scrollbar is not "leaving": people drag it to scroll the files.
+      if (event.clientX >= document.documentElement.clientWidth) return;
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = window.setTimeout(() => {
+        if (!lightboxOpenRef.current) closeFolder();
+      }, 120);
+    },
+    [closeFolder],
+  );
 
   return (
     <section
@@ -545,8 +646,7 @@ export function ThesisSection() {
         </div>
 
         {/* Thesis card: grows on hover and shrinks right back when the mouse leaves.
-            Only transform changes, so the page layout never moves and the Publications
-            section below is never pushed down. */}
+            Only transform changes, so the page layout never moves. */}
         <div className="group/card relative z-10 origin-center transition-transform duration-300 ease-out will-change-transform hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100">
           <div className="absolute -inset-0.5 rounded-md bg-gradient-to-r from-primary/40 via-accent/40 to-accent/40 opacity-40 blur transition duration-300 group-hover/card:opacity-80" />
 
@@ -634,24 +734,31 @@ export function ThesisSection() {
                   </Button>
                 </div>
 
-                <div>
+                {/* Thesis Files: the three folder cards stay put; the files of the folder you
+                    point at appear underneath, and disappear when the pointer leaves this area. */}
+                <div
+                  ref={filesRef}
+                  onMouseEnter={cancelClose}
+                  onMouseLeave={handleAreaLeave}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape" && !lightboxOpenRef.current) closeFolder();
+                  }}
+                >
                   <p className="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-primary/80">
                     Thesis Files
                   </p>
-                  {active ? (
-                    <FolderView folder={active} onBack={backToFolders} onOpenItem={openItem} />
-                  ) : (
-                    <div className="grid gap-5 sm:grid-cols-3">
-                      {folders.map((folder) => (
-                        <FolderCard
-                          key={folder.id}
-                          folder={folder}
-                          canHoverOpen={canHoverOpen}
-                          onOpen={() => setOpenFolder(folder.id)}
-                        />
-                      ))}
-                    </div>
-                  )}
+                  <div className="grid gap-5 sm:grid-cols-3">
+                    {folders.map((folder) => (
+                      <FolderCard
+                        key={folder.id}
+                        folder={folder}
+                        active={openFolder === folder.id}
+                        onHover={() => showFolder(folder.id)}
+                        onActivate={() => activateFolder(folder.id)}
+                      />
+                    ))}
+                  </div>
+                  {active ? <FolderPanel key={active.id} folder={active} onOpenItem={openItem} /> : null}
                 </div>
               </div>
             )}
