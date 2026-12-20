@@ -55,47 +55,20 @@ import bsclStation from "@/assets/bscl-gazipur-station.jpg";
 import bsclGroup from "@/assets/bscl-gazipur-group.jpg";
 
 /**
- * Safe asset loader for the US-Bangla files.
- * Uses a relative glob and tolerant filename matching, so it works in both
- * Vercel and Lovable builds. If a file is missing, the page shows a
- * "will be added soon" placeholder instead of breaking.
+ * US-Bangla files are served from the /public folder using root-relative
+ * paths, so they do not depend on bundler imports. The file names must match
+ * the files inside the public folder exactly.
  */
-const localAssets = import.meta.glob("../assets/*.{jpg,jpeg,png,webp,mp4,pdf,JPG,JPEG,PNG,WEBP,MP4,PDF}", {
-  eager: true,
-}) as Record<string, string | { default: string }>;
-
-// Matches names ignoring case, spaces, dashes, underscores and the extension.
-const normalizeName = (name: string) =>
-  name.toLowerCase().replace(/\.[^.]+$/, "").replace(/[^a-z0-9]+/g, "");
-
-const assetIndex: Record<string, string> = {};
-for (const [path, mod] of Object.entries(localAssets)) {
-  const base = path.split("/").pop() ?? path;
-  const url = typeof mod === "string" ? mod : mod?.default ?? "";
-  if (url) assetIndex[normalizeName(base)] = url;
-}
-
-function asset(fileName: string): string {
-  const url = assetIndex[normalizeName(fileName)] ?? "";
-  if (!url && import.meta.env.DEV) {
-    console.warn(`[MilestonesSection] File not found in src/assets: "${fileName}"`);
-  }
-  return url;
-}
-
-// Exact file names inside src/assets. If you rename a file, change it here only.
 const usBanglaFiles = {
-  certificate: "us-bangla-certificate.jpeg",
-  airportPass:
-    "for internship airport pass all of aircraft carrier and ranway it means overall airport for 1 month.jpg",
-  firstDay: "1st day of intership in airport.jpg",
-  boeingEngine: "boing 787 aircraft engine front side and me.jpg",
-  ndtTesting: "ndt testing time.jpg",
-  testing: "testing time but i dont know test name.jpg",
-  videoMaintenanceTest: "aircraft maitainance test going time.mp4",
-  videoRunway: "aircraft_maintance see going time in airport run way.mp4",
-  videoGroundCrew: "Biman_Dash8-Q400_Maintenance_Ground_Crew.mp4",
-  videoPropeller: "Biman_Dash8-Q400_Propeller_Spin.mp4",
+  airportPass: "/us-bangla-airport-pass.jpg",
+  firstDay: "/us-bangla-first-day.jpg",
+  boeingEngine: "/us-bangla-boeing-787-engine.jpg",
+  ndtTesting: "/us-bangla-ndt-testing.jpg",
+  testing: "/us-bangla-testing.jpg",
+  videoMaintenanceTest: "/us-bangla-maintenance-test.mp4",
+  videoRunway: "/us-bangla-runway.mp4",
+  videoGroundCrew: "/us-bangla-ground-crew.mp4",
+  videoPropeller: "/us-bangla-propeller.mp4",
 };
 
 const blockClass = "rounded-xl border bg-card p-6 shadow-sm transition-all duration-300";
@@ -261,41 +234,41 @@ const internships: Internship[] = [
     description:
       "Hands-on exposure to aircraft maintenance procedures and airline engineering operations. Gained practical exposure in airport operations, including hangar maintenance protocols, line servicing, and Non-Destructive Testing (NDT) procedures used to ensure airworthiness.",
     url: "https://www.usbair.com",
-    certificate: asset(usBanglaFiles.certificate),
+    certificate: "",
     featuredPhoto: {
-      src: asset(usBanglaFiles.airportPass),
+      src: usBanglaFiles.airportPass,
       title: "Airport Pass",
       caption:
         "One-month airport pass giving access to the aircraft apron and runway area, covering the whole airport operations environment during the internship.",
     },
     photos: [
-      { src: asset(usBanglaFiles.firstDay), caption: "First day of the internship at the airport." },
-      { src: asset(usBanglaFiles.boeingEngine), caption: "In front of a Boeing 787 engine." },
+      { src: usBanglaFiles.firstDay, caption: "First day of the internship at the airport." },
+      { src: usBanglaFiles.boeingEngine, caption: "In front of a Boeing 787 engine." },
       {
-        src: asset(usBanglaFiles.ndtTesting),
+        src: usBanglaFiles.ndtTesting,
         caption: "Non-Destructive Testing (NDT) session during the internship.",
       },
       {
-        src: asset(usBanglaFiles.testing),
+        src: usBanglaFiles.testing,
         caption: "Component testing session during the internship.",
       },
     ],
     videosLabel: "Videos",
     videos: [
       {
-        src: asset(usBanglaFiles.videoMaintenanceTest),
+        src: usBanglaFiles.videoMaintenanceTest,
         caption: "Aircraft maintenance testing in progress during the internship.",
       },
       {
-        src: asset(usBanglaFiles.videoRunway),
+        src: usBanglaFiles.videoRunway,
         caption: "Aircraft maintenance activity observed at the airport runway area.",
       },
       {
-        src: asset(usBanglaFiles.videoGroundCrew),
+        src: usBanglaFiles.videoGroundCrew,
         caption: "Dash 8-Q400 maintenance work by the ground crew.",
       },
       {
-        src: asset(usBanglaFiles.videoPropeller),
+        src: usBanglaFiles.videoPropeller,
         caption: "Dash 8-Q400 propeller spinning.",
       },
     ],
@@ -962,19 +935,6 @@ export function MilestonesSection() {
                   {/* Expandable Proof Area */}
                   {isOpen && (
                     <div className="mt-6 space-y-5 rounded-lg border border-border/50 bg-background/50 p-4 overflow-visible">
-                      {item.featuredPhoto ? (
-                        <div className="max-w-xs space-y-2">
-                          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
-                            <Award className="h-4 w-4 text-primary" /> Certificate
-                          </p>
-                          <CertificateView
-                            file={item.certificate}
-                            caption={item.certificateCaption}
-                            label={`${item.title} Certificate`}
-                          />
-                        </div>
-                      ) : null}
-
                       <div className="space-y-2">
                         <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                           <ImageIcon className="h-4 w-4 text-primary" /> Experience Photos
