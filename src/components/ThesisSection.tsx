@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -7,8 +8,11 @@ import {
   GraduationCap,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Folder,
   ArrowLeft,
+  X,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -48,6 +52,7 @@ type FolderData = {
   groups: Group[];
   total: number;
 };
+type LightboxState = { items: Item[]; index: number };
 
 const isVideo = (src: string) => src.toLowerCase().split("?")[0].endsWith(".mp4");
 
@@ -122,11 +127,149 @@ function useFolders(): FolderData[] {
   }, []);
 }
 
+/* Locks page scroll while the modal is open and restores the exact scroll
+   position on close, so the page never jumps to the footer. */
+function useScrollLock(locked: boolean) {
+  useEffect(() => {
+    if (!locked) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const savedY = window.scrollY;
+    const prevOverflow = html.style.overflow;
+    const prevPadding = body.style.paddingRight;
+    const prevBehavior = html.style.scrollBehavior;
+    const scrollbarGap = window.innerWidth - html.clientWidth;
+
+    html.style.overflow = "hidden";
+    if (scrollbarGap > 0) body.style.paddingRight = `${scrollbarGap}px`;
+
+    return () => {
+      html.style.overflow = prevOverflow;
+      body.style.paddingRight = prevPadding;
+      html.style.scrollBehavior = "auto";
+      window.scrollTo(0, savedY);
+      window.requestAnimationFrame(() => {
+        window.scrollTo(0, savedY);
+        html.style.scrollBehavior = prevBehavior;
+      });
+    };
+  }, [locked]);
+}
+
 function MediaView({ item, className }: { item: Item; className?: string }) {
   if (isVideo(item.src)) {
     return <video src={item.src} muted loop playsInline preload="metadata" className={className} />;
   }
   return <img src={item.src} alt={item.caption} loading="lazy" className={className} />;
+}
+
+function Lightbox({
+  state,
+  onClose,
+  onChange,
+}: {
+  state: LightboxState;
+  onClose: () => void;
+  onChange: (index: number) => void;
+}) {
+  const { items, index } = state;
+  const item = items[index];
+  const hasMany = items.length > 1;
+
+  const prev = useCallback(
+    () => onChange((index - 1 + items.length) % items.length),
+    [index, items.length, onChange],
+  );
+  const next = useCallback(
+    () => onChange((index + 1) % items.length),
+    [index, items.length, onChange],
+  );
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      else if (event.key === "ArrowLeft" && hasMany) prev();
+      else if (event.key === "ArrowRight" && hasMany) next();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, prev, next, hasMany]);
+
+  if (!item) return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={item.fileName}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4"
+      onClick={onClose}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+      >
+        <X className="h-6 w-6" />
+      </button>
+
+      {hasMany ? (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            prev();
+          }}
+          aria-label="Previous"
+          className="absolute left-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+        >
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+      ) : null}
+
+      <figure
+        className="flex max-h-full max-w-6xl flex-col items-center gap-3"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {isVideo(item.src) ? (
+          <video
+            src={item.src}
+            controls
+            autoPlay
+            className="max-h-[80vh] max-w-full rounded-md"
+          />
+        ) : (
+          <img
+            src={item.src}
+            alt={item.caption}
+            className="max-h-[80vh] max-w-full rounded-md object-contain"
+          />
+        )}
+        <figcaption className="text-center text-sm text-white/80">
+          <span className="block">{item.caption}</span>
+          <span className="mt-1 block font-mono text-xs text-white/50">
+            {item.fileName} · {index + 1} / {items.length}
+          </span>
+        </figcaption>
+      </figure>
+
+      {hasMany ? (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            next();
+          }}
+          aria-label="Next"
+          className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20"
+        >
+          <ChevronRight className="h-6 w-6" />
+        </button>
+      ) : null}
+    </div>,
+    document.body,
+  );
 }
 
 function FolderCard({ folder, onOpen }: { folder: FolderData; onOpen: () => void }) {
@@ -180,8 +323,18 @@ function FolderCard({ folder, onOpen }: { folder: FolderData; onOpen: () => void
   );
 }
 
-function FolderView({ folder, onBack }: { folder: FolderData; onBack: () => void }) {
+function FolderView({
+  folder,
+  onBack,
+  onOpenItem,
+}: {
+  folder: FolderData;
+  onBack: () => void;
+  onOpenItem: (items: Item[], index: number) => void;
+}) {
   const isSimulation = folder.id !== "practical";
+  const flat = useMemo(() => folder.groups.flatMap((g) => g.items), [folder]);
+
   return (
     <div className="mt-2">
       <button
@@ -196,8 +349,9 @@ function FolderView({ folder, onBack }: { folder: FolderData; onBack: () => void
 
       {isSimulation ? (
         <p className="mb-6 rounded-md border border-dashed border-border p-3 text-xs leading-5 text-muted-foreground">
-          Only a sample of the angle-of-attack data is shown here (0°, 6°, 15° and 24°, each at
-          20 ms and 30 ms), not the complete 3°-step sweep across the full range.
+          Only a sample subset of the angle-of-attack data is shown here (0°, 6°, 15° and 24°, with
+          the 20 ms and 30 ms variants as labelled in the folders), not the complete 3° step sweep
+          across the full range.
         </p>
       ) : null}
 
@@ -218,15 +372,15 @@ function FolderView({ folder, onBack }: { folder: FolderData; onBack: () => void
                     key={item.src}
                     className="group/img relative z-0 transition-all duration-300 ease-out hover:z-50 hover:-translate-y-1 hover:scale-[1.6]"
                   >
-                    <a
-                      href={item.src}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => onOpenItem(flat, flat.indexOf(item))}
                       title={item.fileName}
-                      className="block overflow-hidden rounded-md border border-border/60 bg-card shadow-sm transition-shadow duration-300 group-hover/img:border-primary/60 group-hover/img:shadow-2xl"
+                      aria-label={`Open ${item.fileName} full screen`}
+                      className="block w-full cursor-zoom-in overflow-hidden rounded-md border border-border/60 bg-card shadow-sm transition-shadow duration-300 group-hover/img:border-primary/60 group-hover/img:shadow-2xl"
                     >
                       <MediaView item={item} className="aspect-video w-full object-cover" />
-                    </a>
+                    </button>
                     {!isSimulation ? (
                       <figcaption className="mt-1.5 text-xs leading-5 text-muted-foreground group-hover/img:rounded group-hover/img:bg-background/95 group-hover/img:px-1.5">
                         {item.caption}
@@ -246,8 +400,21 @@ function FolderView({ folder, onBack }: { folder: FolderData; onBack: () => void
 export function ThesisSection() {
   const [expanded, setExpanded] = useState(false);
   const [openFolder, setOpenFolder] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const folders = useFolders();
   const active = folders.find((f) => f.id === openFolder) ?? null;
+
+  useScrollLock(lightbox !== null);
+
+  const openItem = useCallback(
+    (items: Item[], index: number) => setLightbox({ items, index }),
+    [],
+  );
+  const closeLightbox = useCallback(() => setLightbox(null), []);
+  const changeLightbox = useCallback(
+    (index: number) => setLightbox((state) => (state ? { ...state, index } : state)),
+    [],
+  );
 
   return (
     <section
@@ -362,7 +529,11 @@ export function ThesisSection() {
                     Thesis Files
                   </p>
                   {active ? (
-                    <FolderView folder={active} onBack={() => setOpenFolder(null)} />
+                    <FolderView
+                      folder={active}
+                      onBack={() => setOpenFolder(null)}
+                      onOpenItem={openItem}
+                    />
                   ) : (
                     <div className="grid gap-5 sm:grid-cols-3">
                       {folders.map((folder) => (
@@ -390,6 +561,10 @@ export function ThesisSection() {
           </div>
         </div>
       </div>
+
+      {lightbox ? (
+        <Lightbox state={lightbox} onClose={closeLightbox} onChange={changeLightbox} />
+      ) : null}
     </section>
   );
 }
