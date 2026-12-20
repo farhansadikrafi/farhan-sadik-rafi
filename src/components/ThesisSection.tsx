@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   FileText,
-  ArrowRight,
   GraduationCap,
   ChevronDown,
   ChevronUp,
@@ -14,7 +13,6 @@ import {
   ArrowLeft,
   X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 
 const THESIS_PDF = "/thesis/Farhan_Thesis_2025.pdf";
 
@@ -26,24 +24,22 @@ const highlights = [
   "MIST B.Sc. Thesis",
 ];
 
-/* Files are read straight from the asset folders, so every filename,
-   extension and spelling stays exactly as it is on disk. */
-const practicalFiles = import.meta.glob(
-  "../assets/practicle work/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}",
-  { eager: true, query: "?url", import: "default" },
-) as Record<string, string>;
+/* Every image/video inside a sub-folder of src/assets is read straight from disk,
+   so filenames, spelling and extensions stay exactly as they are in the repo.
+   Folders are recognised by name (case-insensitive), so small spelling
+   differences in the practical-work folder name do not break loading. */
+const allAssetModules = import.meta.glob(
+  "../assets/*/**/*.{jpg,jpeg,png,webp,gif,mp4,JPG,JPEG,PNG,WEBP,GIF,MP4}",
+  { eager: true },
+) as Record<string, unknown>;
 
-const conventionalFiles = import.meta.glob(
-  "../assets/Conventional/**/*.{jpg,jpeg,png,webp,mp4,JPG,JPEG,PNG,WEBP,MP4}",
-  { eager: true, query: "?url", import: "default" },
-) as Record<string, string>;
+const toUrl = (mod: unknown): string => {
+  if (typeof mod === "string") return mod;
+  const maybe = (mod as { default?: unknown } | null)?.default;
+  return typeof maybe === "string" ? maybe : "";
+};
 
-const tubercleFiles = import.meta.glob(
-  "../assets/Tubercle/**/*.{jpg,jpeg,png,webp,mp4,JPG,JPEG,PNG,WEBP,MP4}",
-  { eager: true, query: "?url", import: "default" },
-) as Record<string, string>;
-
-type Item = { src: string; fileName: string; caption: string };
+type Item = { id: string; src: string; fileName: string; caption: string };
 type Group = { title: string; items: Item[] };
 type FolderData = {
   id: string;
@@ -70,97 +66,159 @@ function practicalCaption(fileName: string): string {
   return "The tubercle wing model.";
 }
 
-function buildGroups(
-  files: Record<string, string>,
-  rootFolder: string,
-  caption: (fileName: string) => string,
-): Group[] {
-  const map = new Map<string, Item[]>();
-  for (const [path, src] of Object.entries(files)) {
+type FolderKind = "practical" | "conventional" | "tubercle";
+
+const kindOf = (segment: string): FolderKind | null => {
+  const s = segment.toLowerCase();
+  if (s.startsWith("pract")) return "practical";
+  if (s === "conventional") return "conventional";
+  if (s.startsWith("tuber")) return "tubercle";
+  return null;
+};
+
+function buildAll(): Record<FolderKind, Group[]> {
+  const maps: Record<FolderKind, Map<string, Item[]>> = {
+    practical: new Map(),
+    conventional: new Map(),
+    tubercle: new Map(),
+  };
+
+  for (const [path, mod] of Object.entries(allAssetModules)) {
+    const src = toUrl(mod);
+    if (!src) continue;
     const parts = path.split("/");
     const fileName = parts[parts.length - 1];
-    const rootIndex = parts.indexOf(rootFolder);
+    const rootIndex = parts.findIndex((p, i) => i >= 2 && i < parts.length - 1 && kindOf(p) !== null);
+    if (rootIndex === -1) continue;
+    const kind = kindOf(parts[rootIndex]) as FolderKind;
     const sub = parts.slice(rootIndex + 1, -1).join(" / ");
-    const list = map.get(sub) ?? [];
-    list.push({ src, fileName, caption: caption(fileName) });
-    map.set(sub, list);
+    const caption = kind === "practical" ? practicalCaption(fileName) : "Ansys simulation result.";
+    const list = maps[kind].get(sub) ?? [];
+    list.push({ id: path, src, fileName, caption });
+    maps[kind].set(sub, list);
   }
+
   const collator = new Intl.Collator(undefined, { numeric: true });
-  return [...map.entries()]
-    .sort(([a], [b]) => collator.compare(a, b))
-    .map(([title, items]) => ({
-      title,
-      items: items.sort((a, b) => collator.compare(a.fileName, b.fileName)),
-    }));
+  const toGroups = (map: Map<string, Item[]>): Group[] =>
+    [...map.entries()]
+      .sort(([a], [b]) => collator.compare(a, b))
+      .map(([title, items]) => ({
+        title,
+        items: items.sort((a, b) => collator.compare(a.fileName, b.fileName)),
+      }));
+
+  return {
+    practical: toGroups(maps.practical),
+    conventional: toGroups(maps.conventional),
+    tubercle: toGroups(maps.tubercle),
+  };
 }
 
 const countItems = (groups: Group[]) => groups.reduce((sum, g) => sum + g.items.length, 0);
 
 function useFolders(): FolderData[] {
   return useMemo(() => {
-    const practical = buildGroups(practicalFiles, "practicle work", practicalCaption);
-    const conventional = buildGroups(conventionalFiles, "Conventional", () => "Ansys simulation result.");
-    const tubercle = buildGroups(tubercleFiles, "Tubercle", () => "Ansys simulation result.");
+    const all = buildAll();
     return [
       {
         id: "practical",
         title: "Practical Work",
         subtitle: "Real photos: model making, SOLIDWORKS and wind tunnel testing",
-        groups: practical,
-        total: countItems(practical),
+        groups: all.practical,
+        total: countItems(all.practical),
       },
       {
         id: "conventional",
         title: "Conventional Wing",
         subtitle: "Ansys simulation visuals (sample angles)",
-        groups: conventional,
-        total: countItems(conventional),
+        groups: all.conventional,
+        total: countItems(all.conventional),
       },
       {
         id: "tubercle",
         title: "Tubercle Wing",
         subtitle: "Ansys simulation visuals (sample angles)",
-        groups: tubercle,
-        total: countItems(tubercle),
+        groups: all.tubercle,
+        total: countItems(all.tubercle),
       },
     ];
   }, []);
 }
 
-/* Locks page scroll while the modal is open and restores the exact scroll
-   position on close, so the page never jumps to the footer. */
+/* Freezes the page while the viewer is open and restores the exact scroll
+   position (and focus, without scrolling) on close, so the page never jumps. */
 function useScrollLock(locked: boolean) {
   useEffect(() => {
     if (!locked) return;
     const html = document.documentElement;
     const body = document.body;
     const savedY = window.scrollY;
-    const prevOverflow = html.style.overflow;
-    const prevPadding = body.style.paddingRight;
-    const prevBehavior = html.style.scrollBehavior;
-    const scrollbarGap = window.innerWidth - html.clientWidth;
+    const opener = document.activeElement as HTMLElement | null;
+    const prev = {
+      position: body.style.position,
+      top: body.style.top,
+      width: body.style.width,
+      left: body.style.left,
+      right: body.style.right,
+      behavior: html.style.scrollBehavior,
+    };
 
-    html.style.overflow = "hidden";
-    if (scrollbarGap > 0) body.style.paddingRight = `${scrollbarGap}px`;
+    body.style.position = "fixed";
+    body.style.top = `-${savedY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
 
     return () => {
-      html.style.overflow = prevOverflow;
-      body.style.paddingRight = prevPadding;
+      body.style.position = prev.position;
+      body.style.top = prev.top;
+      body.style.left = prev.left;
+      body.style.right = prev.right;
+      body.style.width = prev.width;
       html.style.scrollBehavior = "auto";
       window.scrollTo(0, savedY);
+      opener?.focus?.({ preventScroll: true });
       window.requestAnimationFrame(() => {
         window.scrollTo(0, savedY);
-        html.style.scrollBehavior = prevBehavior;
+        html.style.scrollBehavior = prev.behavior;
       });
     };
   }, [locked]);
 }
 
 function MediaView({ item, className }: { item: Item; className?: string }) {
-  if (isVideo(item.src)) {
-    return <video src={item.src} muted loop playsInline preload="metadata" className={className} />;
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div
+        className={`${className ?? ""} flex items-center justify-center bg-muted p-2 text-center text-[10px] text-muted-foreground`}
+      >
+        {item.fileName}
+      </div>
+    );
   }
-  return <img src={item.src} alt={item.caption} loading="lazy" className={className} />;
+  if (isVideo(item.src)) {
+    return (
+      <video
+        src={item.src}
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        className={className}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+  return (
+    <img
+      src={item.src}
+      alt={item.caption}
+      loading="lazy"
+      className={className}
+      onError={() => setFailed(true)}
+    />
+  );
 }
 
 function Lightbox({
@@ -233,12 +291,7 @@ function Lightbox({
         onClick={(event) => event.stopPropagation()}
       >
         {isVideo(item.src) ? (
-          <video
-            src={item.src}
-            controls
-            autoPlay
-            className="max-h-[80vh] max-w-full rounded-md"
-          />
+          <video src={item.src} controls autoPlay className="max-h-[80vh] max-w-full rounded-md" />
         ) : (
           <img
             src={item.src}
@@ -278,7 +331,7 @@ function FolderCard({ folder, onOpen }: { folder: FolderData; onOpen: () => void
     <button
       type="button"
       onClick={onOpen}
-      className="group relative rounded-md border border-border/60 bg-background/70 p-5 text-left transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/50 hover:shadow-elegant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="group/folder relative rounded-md border border-border/60 bg-background/70 p-5 text-left transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/50 hover:shadow-elegant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {/* Teaser: partially cropped, semi-transparent peek of the contents */}
       <div
@@ -295,8 +348,8 @@ function FolderCard({ folder, onOpen }: { folder: FolderData; onOpen: () => void
         ) : (
           peek.map((item, index) => (
             <div
-              key={item.src}
-              className="absolute top-3 transition-transform duration-300 ease-out group-hover:-translate-y-2"
+              key={item.id}
+              className="absolute top-3 transition-transform duration-300 ease-out group-hover/folder:-translate-y-2"
               style={{
                 left: `${index * 28}%`,
                 transform: `rotate(${(index - 1) * 4}deg)`,
@@ -305,7 +358,7 @@ function FolderCard({ folder, onOpen }: { folder: FolderData; onOpen: () => void
             >
               <MediaView
                 item={item}
-                className="h-32 w-40 rounded-md border border-border/60 object-cover opacity-60 transition-opacity duration-300 group-hover:opacity-90"
+                className="h-32 w-40 rounded-md border border-border/60 object-cover opacity-60 transition-opacity duration-300 group-hover/folder:opacity-90"
               />
             </div>
           ))
@@ -369,7 +422,7 @@ function FolderView({
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {group.items.map((item) => (
                   <figure
-                    key={item.src}
+                    key={item.id}
                     className="group/img relative z-0 transition-all duration-300 ease-out hover:z-50 hover:-translate-y-1 hover:scale-[1.6]"
                   >
                     <button
@@ -381,11 +434,13 @@ function FolderView({
                     >
                       <MediaView item={item} className="aspect-video w-full object-cover" />
                     </button>
-                    {!isSimulation ? (
-                      <figcaption className="mt-1.5 text-xs leading-5 text-muted-foreground group-hover/img:rounded group-hover/img:bg-background/95 group-hover/img:px-1.5">
-                        {item.caption}
-                      </figcaption>
-                    ) : null}
+                    <figcaption className="mt-1.5 text-xs leading-5 text-muted-foreground group-hover/img:rounded group-hover/img:bg-background/95 group-hover/img:px-1.5">
+                      {isSimulation ? (
+                        <span className="font-mono text-[10px]">{item.fileName}</span>
+                      ) : (
+                        item.caption
+                      )}
+                    </figcaption>
                   </figure>
                 ))}
               </div>
@@ -436,9 +491,9 @@ export function ThesisSection() {
           <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-primary to-transparent" />
         </div>
 
-        {/* Thesis card */}
-        <div className="group relative transition-transform duration-500 ease-out hover:-translate-y-2">
-          <div className="absolute -inset-0.5 rounded-md bg-gradient-to-r from-primary/40 via-accent/40 to-accent/40 opacity-40 blur transition duration-500 group-hover:opacity-80" />
+        {/* Thesis card: scales smoothly on hover (transform only, so layout never shifts) */}
+        <div className="group/card relative z-10 origin-center transition-transform duration-500 ease-out will-change-transform hover:scale-[1.02]">
+          <div className="absolute -inset-0.5 rounded-md bg-gradient-to-r from-primary/40 via-accent/40 to-accent/40 opacity-40 blur transition duration-500 group-hover/card:opacity-80" />
 
           <div className="relative rounded-md border border-border/60 bg-background/90 p-8 shadow-elegant backdrop-blur-sm lg:p-12">
             <div className="absolute left-8 right-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
@@ -489,7 +544,7 @@ export function ThesisSection() {
             </div>
 
             {/* Highlights */}
-            <div className="mb-8 flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2.5">
               {highlights.map((item) => (
                 <Badge
                   key={item}
@@ -502,7 +557,7 @@ export function ThesisSection() {
 
             {/* Expanded details */}
             {expanded && (
-              <div className="mb-8 space-y-8 border-t border-border/60 pt-8">
+              <div className="mt-8 space-y-8 border-t border-border/60 pt-8">
                 <div>
                   <p className="mb-3 text-xs font-medium uppercase tracking-[0.25em] text-primary/80">
                     My Role and Team Contributions
@@ -548,16 +603,6 @@ export function ThesisSection() {
                 </div>
               </div>
             )}
-
-            {/* Buttons */}
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <Button asChild variant="outline-primary" size="lg" className="tracking-wide">
-                <Link to="/portfolio#featured-research">
-                  Thesis Work
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
           </div>
         </div>
       </div>
