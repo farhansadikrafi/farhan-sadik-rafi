@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { LucideIcon } from "lucide-react";
 import {
   Plane,
@@ -82,6 +83,15 @@ const popOutClass =
 const popOutVideoClass =
   "group relative z-0 transition-all duration-300 ease-out hover:z-50 hover:scale-[1.25] hover:-translate-y-2";
 const certBoxWidth = "w-full max-w-[210px] shrink-0 lg:w-52";
+
+/**
+ * Milestone card lift. Only `transform` changes, so layout, siblings and image sizes never move.
+ * The invisible ::after strip keeps the hover area under the card's ORIGINAL bottom edge, so the
+ * card cannot flicker (lift -> pointer slips out -> drop -> lift ...) when the pointer sits on its edge.
+ * `hover:z-20` keeps a lifted card (and its pop-out images) above the cards that follow it.
+ */
+const liftClass =
+  "relative z-0 ease-out hover:z-20 hover:-translate-y-1.5 motion-reduce:hover:translate-y-0 after:absolute after:inset-x-0 after:top-full after:h-3 after:content-['']";
 
 type Media = { src: string; caption: string };
 type DocFile = { label: string; file: string };
@@ -357,6 +367,231 @@ function clearOwnHash() {
 
 const isPdf = (path: string) => path.toLowerCase().endsWith(".pdf");
 
+/* ------------------------------ smooth return on mouse leave ------------------------------ */
+
+// Short pause before the return starts, so a quick "out and straight back in" does nothing.
+const LEAVE_DELAY_MS = 90;
+
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " ", "Spacebar"]);
+
+const prefersReducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+// Instant jump, even if the site has smooth scrolling turned on globally.
+function jumpScroll(top: number) {
+  const html = document.documentElement;
+  const previous = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto";
+  window.scrollTo(0, Math.max(0, top));
+  html.style.scrollBehavior = previous;
+}
+
+// Height of a fixed or sticky top bar, so a section is never left hidden underneath it.
+function stickyOffset(): number {
+  const bar = document.querySelector("header, nav") as HTMLElement | null;
+  if (!bar) return 0;
+  const position = window.getComputedStyle(bar).position;
+  return position === "fixed" || position === "sticky" ? bar.getBoundingClientRect().height : 0;
+}
+
+/* Our own eased scroll animation (so it can be cancelled at any frame).
+   - onDone: the animation arrived.
+   - onInterrupt: the user took over (wheel / touch / click / scroll keys), so we stop at once.
+   Returns a function that silently cancels it. */
+function animateScrollTo(targetY: number, onDone: () => void, onInterrupt: () => void): () => void {
+  const html = document.documentElement;
+  const maxY = Math.max(0, html.scrollHeight - window.innerHeight);
+  const to = Math.min(Math.max(0, Math.round(targetY)), maxY);
+  const from = window.scrollY;
+  const distance = to - from;
+
+  if (Math.abs(distance) < 2) {
+    onDone();
+    return () => {};
+  }
+  if (prefersReducedMotion()) {
+    jumpScroll(to);
+    onDone();
+    return () => {};
+  }
+
+  const duration = Math.min(700, Math.max(280, Math.abs(distance) * 0.35));
+  const previousBehavior = html.style.scrollBehavior;
+  html.style.scrollBehavior = "auto"; // otherwise a global CSS "smooth" would fight every frame
+  const startedAt = performance.now();
+  let frame = 0;
+  let stopped = false;
+
+  const finishUp = () => {
+    stopped = true;
+    window.cancelAnimationFrame(frame);
+    html.style.scrollBehavior = previousBehavior;
+    window.removeEventListener("wheel", interrupt);
+    window.removeEventListener("touchstart", interrupt);
+    window.removeEventListener("pointerdown", interrupt);
+    window.removeEventListener("keydown", onKey);
+  };
+
+  function interrupt() {
+    if (stopped) return;
+    finishUp();
+    onInterrupt();
+  }
+
+  function onKey(event: KeyboardEvent) {
+    if (SCROLL_KEYS.has(event.key)) interrupt();
+  }
+
+  window.addEventListener("wheel", interrupt, { passive: true });
+  window.addEventListener("touchstart", interrupt, { passive: true });
+  window.addEventListener("pointerdown", interrupt);
+  window.addEventListener("keydown", onKey);
+
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  const step = (now: number) => {
+    if (stopped) return;
+    const t = Math.min(1, (now - startedAt) / duration);
+    window.scrollTo(0, from + distance * ease(t));
+    if (t < 1) {
+      frame = window.requestAnimationFrame(step);
+    } else {
+      finishUp();
+      onDone();
+    }
+  };
+  frame = window.requestAnimationFrame(step);
+
+  return () => {
+    if (!stopped) finishUp();
+  };
+}
+
+type Anchor = { id: string; offset: number };
+type Pending = { id: string; collapse: () => void };
+
+/* Remembers where a card sat on screen when its panel opened. When the pointer leaves, the page
+   first scrolls smoothly back to that exact view and only THEN collapses the panel, so the page
+   never gets shorter underneath a moving viewport (no jump to the footer or to other sections). */
+function useSmoothReset() {
+  const anchorRef = useRef<Anchor | null>(null);
+  const pendingRef = useRef<Pending | null>(null);
+  const timerRef = useRef<number | undefined>(undefined);
+  const stopAnimRef = useRef<(() => void) | null>(null);
+
+  // Cancel the delay timer and the running animation (does not touch the queued collapse).
+  const stop = useCallback(() => {
+    window.clearTimeout(timerRef.current);
+    timerRef.current = undefined;
+    stopAnimRef.current?.();
+    stopAnimRef.current = null;
+  }, []);
+
+  // Run the queued collapse now, keeping the element `keepId` still on screen.
+  const runCollapse = useCallback((keepId: string | null) => {
+    const pending = pendingRef.current;
+    pendingRef.current = null;
+    stopAnimRef.current = null;
+    if (!pending) return;
+    const keepEl = keepId ? document.getElementById(keepId) : null;
+    const before = keepEl ? keepEl.getBoundingClientRect().top : null;
+    flushSync(pending.collapse);
+    if (anchorRef.current?.id === pending.id) anchorRef.current = null;
+    if (keepEl && before !== null) {
+      const delta = keepEl.getBoundingClientRect().top - before;
+      if (Math.abs(delta) > 1) jumpScroll(window.scrollY + delta);
+    }
+  }, []);
+
+  // A panel is about to open: remember where its card is on screen right now.
+  const remember = useCallback((id: string) => {
+    const el = document.getElementById(id);
+    anchorRef.current = el ? { id, offset: el.getBoundingClientRect().top } : null;
+  }, []);
+
+  const forget = useCallback((id: string) => {
+    if (anchorRef.current?.id === id) anchorRef.current = null;
+  }, []);
+
+  // Collapse whatever is queued right now (used when the pointer moves on to a different card).
+  const settle = useCallback(
+    (keepId: string | null) => {
+      if (!pendingRef.current) return;
+      stop();
+      runCollapse(keepId);
+    },
+    [stop, runCollapse],
+  );
+
+  // Pointer entered card `id`. If it is the card waiting to reset, keep it open;
+  // if another card was waiting, finish that one immediately.
+  const enter = useCallback(
+    (id: string) => {
+      if (pendingRef.current?.id === id) {
+        stop();
+        pendingRef.current = null;
+      } else {
+        settle(id);
+      }
+    },
+    [stop, settle],
+  );
+
+  // Pointer left card `id`: scroll back smoothly, then collapse.
+  const reset = useCallback(
+    (id: string, collapse: () => void) => {
+      stop(); // rapid toggles: always restart from a clean state
+      pendingRef.current = { id, collapse };
+
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = undefined;
+        const el = document.getElementById(id);
+        if (!el) {
+          runCollapse(id);
+          return;
+        }
+
+        const anchor = anchorRef.current?.id === id ? anchorRef.current : null;
+        const rect = el.getBoundingClientRect();
+        let target: number | null = null;
+
+        if (anchor) {
+          target = rect.top + window.scrollY - anchor.offset;
+        } else {
+          // No remembered position (e.g. opened by a link): only move if the card is out of view.
+          const bar = stickyOffset();
+          const hidden = rect.top < bar || rect.top > window.innerHeight - 80;
+          if (hidden) target = rect.top + window.scrollY - bar - 24;
+        }
+
+        if (target === null) {
+          runCollapse(id);
+          return;
+        }
+
+        stopAnimRef.current = animateScrollTo(
+          target,
+          () => runCollapse(id),
+          () => runCollapse(id),
+        );
+      }, LEAVE_DELAY_MS);
+    },
+    [stop, runCollapse],
+  );
+
+  useEffect(
+    () => () => {
+      stop();
+    },
+    [stop],
+  );
+
+  return useMemo(
+    () => ({ remember, forget, settle, enter, reset }),
+    [remember, forget, settle, enter, reset],
+  );
+}
+
 function CopyLinkButton({ hashId, label = "Link" }: { hashId: string; label?: string }) {
   const [copied, setCopied] = useState(false);
 
@@ -616,6 +851,7 @@ export function MilestonesSection() {
   const [dbfHover, setDbfHover] = useState<"projects" | "certificates" | null>(null);
   const [openProof, setOpenProof] = useState<string | null>(null);
   const [hoverProof, setHoverProof] = useState<string | null>(null);
+  const ctl = useSmoothReset();
 
   useEffect(() => {
     let timer: number | undefined;
@@ -646,23 +882,36 @@ export function MilestonesSection() {
 
   const activeDbfPanel = dbfHover ?? dbfPanel;
 
+  const hoverDbf = (panel: "projects" | "certificates") => {
+    ctl.settle("milestone-dbf");
+    if (activeDbfPanel === null) ctl.remember("milestone-dbf");
+    setDbfHover(panel);
+  };
+
   const toggleDbf = (panel: "projects" | "certificates") => {
+    ctl.settle("milestone-dbf");
     if (dbfPanel === panel) {
       setDbfPanel(null);
       clearOwnHash();
+      ctl.forget("milestone-dbf");
     } else {
+      if (activeDbfPanel === null) ctl.remember("milestone-dbf");
       setDbfPanel(panel);
       writeHash(panel === "projects" ? "milestone-dbf" : "dbf-certificates");
     }
   };
 
   const toggleProof = (id: string) => {
+    const elId = `internship-${id}`;
+    ctl.settle(elId);
     if (openProof === id) {
       setOpenProof(null);
       clearOwnHash();
+      ctl.forget(elId);
     } else {
+      if (hoverProof !== id) ctl.remember(elId);
       setOpenProof(id);
-      writeHash(`internship-${id}`);
+      writeHash(elId);
     }
   };
 
@@ -678,11 +927,19 @@ export function MilestonesSection() {
         {/* AIAA DBF SECTION */}
         <section
           id="milestone-dbf"
-          className={`${blockClass} scroll-mt-24 overflow-visible`}
+          className={`${blockClass} ${liftClass} scroll-mt-24 overflow-visible`}
           aria-labelledby="dbf-heading"
+          onMouseEnter={() => ctl.enter("milestone-dbf")}
           onMouseLeave={() => {
-            setDbfHover(null);
-            setDbfPanel(null);
+            if (activeDbfPanel === null) {
+              setDbfHover(null);
+              setDbfPanel(null);
+              return;
+            }
+            ctl.reset("milestone-dbf", () => {
+              setDbfHover(null);
+              setDbfPanel(null);
+            });
           }}
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -741,7 +998,7 @@ export function MilestonesSection() {
               variant="outline"
               className={proofClass}
               aria-expanded={activeDbfPanel === "projects"}
-              onMouseEnter={() => setDbfHover("projects")}
+              onMouseEnter={() => hoverDbf("projects")}
               onClick={() => toggleDbf("projects")}
             >
               <Folder className="mr-2 h-4 w-4" />
@@ -756,7 +1013,7 @@ export function MilestonesSection() {
               variant="outline"
               className={proofClass}
               aria-expanded={activeDbfPanel === "certificates"}
-              onMouseEnter={() => setDbfHover("certificates")}
+              onMouseEnter={() => hoverDbf("certificates")}
               onClick={() => toggleDbf("certificates")}
             >
               <Award className="mr-2 h-4 w-4" />
@@ -866,15 +1123,20 @@ export function MilestonesSection() {
           <div className="space-y-6">
             {internships.map((item) => {
               const Icon = item.icon;
+              const elId = `internship-${item.id}`;
               const isOpen = openProof === item.id || hoverProof === item.id;
               return (
                 <article
                   key={item.id}
-                  id={`internship-${item.id}`}
-                  className={`${rowClass} scroll-mt-24 overflow-visible`}
+                  id={elId}
+                  className={`${rowClass} ${liftClass} scroll-mt-24 overflow-visible`}
+                  onMouseEnter={() => ctl.enter(elId)}
                   onMouseLeave={() => {
-                    setHoverProof(null);
-                    setOpenProof((prev) => (prev === item.id ? null : prev));
+                    if (!isOpen) return;
+                    ctl.reset(elId, () => {
+                      setHoverProof(null);
+                      setOpenProof((prev) => (prev === item.id ? null : prev));
+                    });
                   }}
                 >
                   <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -887,7 +1149,7 @@ export function MilestonesSection() {
                             {item.title}
                           </h4>
                         </div>
-                        <CopyLinkButton hashId={`internship-${item.id}`} label="Link" />
+                        <CopyLinkButton hashId={elId} label="Link" />
                       </div>
                       <p className="font-mono text-base font-medium text-primary">{item.role}</p>
                       <p className="font-mono text-xs text-muted-foreground">{item.duration}</p>
@@ -919,7 +1181,11 @@ export function MilestonesSection() {
                       variant="outline"
                       className={proofClass}
                       aria-expanded={isOpen}
-                      onMouseEnter={() => setHoverProof(item.id)}
+                      onMouseEnter={() => {
+                        ctl.settle(elId);
+                        if (!isOpen) ctl.remember(elId);
+                        setHoverProof(item.id);
+                      }}
                       onClick={() => toggleProof(item.id)}
                     >
                       <Folder className="mr-2 h-4 w-4" />
