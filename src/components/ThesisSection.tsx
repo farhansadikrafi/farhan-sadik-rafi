@@ -17,9 +17,6 @@ import {
 // public/thesis/Farhan_Thesis_2025.pdf. BASE_URL keeps this correct on Lovable and Vercel.
 const THESIS_PDF = `${import.meta.env.BASE_URL}thesis/Farhan_Thesis_2025.pdf`;
 
-// Id of the Publications section. If it has no id, the section right after Thesis is used.
-const PUBLICATIONS_ID = "publications";
-
 const highlights = [
   "CFD Analysis",
   "FEA Simulation",
@@ -46,8 +43,9 @@ const toUrl = (mod: unknown): string => {
 type Item = {
   id: string;
   /* Same file, several ways to reach it. The first one is what Vite resolved at build
-     time (used on Vercel). The next ones are tried only if the first one fails to load
-     (used by the Lovable dev preview). The file itself is never renamed or moved. */
+     time (used on Vercel and in production). The next ones are tried only if the first
+     one fails to load (used by the Lovable dev preview). The file itself is never
+     renamed or moved. */
   candidates: string[];
   fileName: string;
   caption: string;
@@ -139,7 +137,7 @@ const countItems = (groups: Group[]) => groups.reduce((sum, g) => sum + g.items.
 function useFolders(): FolderData[] {
   return useMemo(() => {
     const all = buildAll();
-    return [
+    const folders: FolderData[] = [
       {
         id: "practical",
         title: "Practical Work",
@@ -162,6 +160,14 @@ function useFolders(): FolderData[] {
         total: countItems(all.tubercle),
       },
     ];
+    // Diagnostic: 0 here means the files never reached this build (not committed / not pushed).
+    console.info("[ThesisSection] asset files found by Vite:", {
+      total: Object.keys(allAssetModules).length,
+      practical: folders[0].total,
+      conventional: folders[1].total,
+      tubercle: folders[2].total,
+    });
+    return folders;
   }, []);
 }
 
@@ -184,19 +190,57 @@ function stickyOffset(): number {
   return position === "fixed" || position === "sticky" ? bar.getBoundingClientRect().height : 0;
 }
 
-// The Publications section: by id if it has one, otherwise whatever comes right after Thesis.
-function getPublicationsTarget(section: HTMLElement | null): HTMLElement | null {
-  const byId = document.getElementById(PUBLICATIONS_ID);
-  if (byId) return byId;
-  let node: Element | null = section;
-  while (node && !node.nextElementSibling) node = node.parentElement;
-  return (node?.nextElementSibling as HTMLElement | null) ?? null;
+const canHover = () => window.matchMedia?.("(hover: hover) and (pointer: fine)").matches ?? false;
+const prefersReducedMotion = () =>
+  window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+
+/* Scrolls smoothly to `top`, then calls `done` once the page has really arrived
+   (or after a safety timeout). Returns a function that cancels the pending `done`.
+   The content is only collapsed AFTER the scroll, so the page never gets shorter
+   underneath a moving viewport (that is what used to throw you to the footer). */
+function scrollSmoothThen(top: number, done: () => void): () => void {
+  const target = Math.max(0, Math.round(top));
+  const noop = () => {};
+
+  if (Math.abs(window.scrollY - target) < 3) {
+    done();
+    return noop;
+  }
+  if (prefersReducedMotion()) {
+    jumpScroll(target);
+    done();
+    return noop;
+  }
+
+  let frame = 0;
+  let finished = false;
+  const startedAt = performance.now();
+  window.scrollTo({ top: target, behavior: "smooth" });
+
+  const tick = () => {
+    if (finished) return;
+    const maxY = document.documentElement.scrollHeight - window.innerHeight;
+    const arrived =
+      Math.abs(window.scrollY - target) < 3 || (target > maxY && window.scrollY >= maxY - 2);
+    if (arrived || performance.now() - startedAt > 1000) {
+      finished = true;
+      done();
+      return;
+    }
+    frame = window.requestAnimationFrame(tick);
+  };
+  frame = window.requestAnimationFrame(tick);
+
+  return () => {
+    if (finished) return;
+    finished = true;
+    window.cancelAnimationFrame(frame);
+  };
 }
 
-/* Freezes the page while the viewer is open. When it closes, the page jumps straight
-   to the Publications section (never the footer). If there is no Publications section
-   to jump to, the exact previous scroll position is restored instead. */
-function useScrollLock(locked: boolean, getTarget: () => HTMLElement | null) {
+/* Freezes the page while the viewer is open and puts you back at the exact same
+   scroll position when it closes. No jumping to other sections. */
+function useScrollLock(locked: boolean) {
   useLayoutEffect(() => {
     if (!locked) return;
     const body = document.body;
@@ -208,6 +252,7 @@ function useScrollLock(locked: boolean, getTarget: () => HTMLElement | null) {
       width: body.style.width,
       left: body.style.left,
       right: body.style.right,
+      overflowY: body.style.overflowY,
     };
 
     body.style.position = "fixed";
@@ -215,15 +260,7 @@ function useScrollLock(locked: boolean, getTarget: () => HTMLElement | null) {
     body.style.left = "0";
     body.style.right = "0";
     body.style.width = "100%";
-
-    const settle = () => {
-      const target = getTarget();
-      if (target) {
-        jumpScroll(target.getBoundingClientRect().top + window.scrollY - stickyOffset());
-      } else {
-        jumpScroll(savedY);
-      }
-    };
+    body.style.overflowY = "scroll"; // keeps the scrollbar gutter, so nothing shifts sideways
 
     return () => {
       body.style.position = prev.position;
@@ -231,13 +268,13 @@ function useScrollLock(locked: boolean, getTarget: () => HTMLElement | null) {
       body.style.left = prev.left;
       body.style.right = prev.right;
       body.style.width = prev.width;
+      body.style.overflowY = prev.overflowY;
       jumpScroll(savedY);
-      settle();
       opener?.focus?.({ preventScroll: true });
       // Once more after the browser has laid everything out again.
-      window.requestAnimationFrame(settle);
+      window.requestAnimationFrame(() => jumpScroll(savedY));
     };
-  }, [locked, getTarget]);
+  }, [locked]);
 }
 
 /* ------------------------------ media + viewer ------------------------------ */
@@ -425,6 +462,10 @@ function FolderCard({
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") onHover();
       }}
+      onPointerMove={(event) => {
+        // Also opens when the page moved under a resting pointer (no new "enter" event then).
+        if (event.pointerType === "mouse" && !active) onHover();
+      }}
       onClick={onActivate}
       className={`group/folder relative rounded-md border bg-background/70 p-5 text-left transition-all duration-300 ease-out hover:-translate-y-2 hover:border-primary/50 hover:shadow-elegant focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
         active ? "border-primary/60 shadow-elegant" : "border-border/60"
@@ -544,8 +585,10 @@ function FolderPanel({
 
 export function ThesisSection() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const filesRef = useRef<HTMLDivElement | null>(null);
   const closeTimer = useRef<number | undefined>(undefined);
+  const stopScrollRef = useRef<(() => void) | null>(null);
 
   const [expanded, setExpanded] = useState(false);
   const [openFolder, setOpenFolder] = useState<string | null>(null);
@@ -554,26 +597,40 @@ export function ThesisSection() {
   const active = folders.find((f) => f.id === openFolder) ?? null;
 
   // Latest values for event handlers that must not go stale.
+  const expandedRef = useRef(false);
   const openFolderRef = useRef<string | null>(null);
   const lightboxOpenRef = useRef(false);
+  expandedRef.current = expanded;
   openFolderRef.current = openFolder;
   lightboxOpenRef.current = lightbox !== null;
 
-  const getReturnTarget = useCallback(() => getPublicationsTarget(sectionRef.current), []);
-  useScrollLock(lightbox !== null, getReturnTarget);
+  // Where the section header sat on screen when the card opened (so we can return to it).
+  const anchorRef = useRef<{ offset: number } | null>(null);
+  // True while a "scroll back, then collapse" animation is running.
+  const returningRef = useRef(false);
+  // True when the card was opened by pointing at it (not by the button).
+  const expandedByHoverRef = useRef(false);
+  // After pressing "Show Less" with a mouse, stay closed until the pointer leaves the card.
+  const manualClosedRef = useRef(false);
 
-  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+  useScrollLock(lightbox !== null);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(closeTimer.current);
+      stopScrollRef.current?.();
+    },
+    [],
+  );
 
   const openItem = useCallback(
     (items: Item[], index: number) => setLightbox({ items, index }),
     [],
   );
 
-  // Closing the viewer also closes the folder, and the scroll lock then jumps to Publications.
-  const closeLightbox = useCallback(() => {
-    setLightbox(null);
-    setOpenFolder(null);
-  }, []);
+  // Closing the viewer restores the exact scroll position (see useScrollLock) and keeps the
+  // folder open, so the page layout is unchanged and nothing jumps.
+  const closeLightbox = useCallback(() => setLightbox(null), []);
 
   const changeLightbox = useCallback(
     (index: number) => setLightbox((state) => (state ? { ...state, index } : state)),
@@ -582,40 +639,148 @@ export function ThesisSection() {
 
   const cancelClose = useCallback(() => window.clearTimeout(closeTimer.current), []);
 
-  /* Collapsing the folder makes the page shorter. The Publications section is kept at the
-     same place on screen while that happens, so nothing jumps and the footer never slides up. */
+  /* ---------- whole card: hover to open, leave to go back to where it started ---------- */
+
+  const rememberHeader = useCallback(() => {
+    const section = sectionRef.current;
+    anchorRef.current = section ? { offset: section.getBoundingClientRect().top } : null;
+  }, []);
+
+  const expandCard = useCallback(() => {
+    if (expandedRef.current) return;
+    if (returningRef.current || manualClosedRef.current || !canHover()) return;
+    rememberHeader();
+    expandedByHoverRef.current = true;
+    setExpanded(true);
+  }, [rememberHeader]);
+
+  /* Scroll back so the section header is exactly where it was when the card opened,
+     and only then collapse everything (card + open folder). */
+  const collapseCard = useCallback(() => {
+    window.clearTimeout(closeTimer.current);
+    if (!expandedRef.current || returningRef.current) return;
+
+    const finish = () => {
+      returningRef.current = false;
+      stopScrollRef.current = null;
+      anchorRef.current = null;
+      flushSync(() => {
+        setOpenFolder(null);
+        setExpanded(false);
+      });
+    };
+
+    const section = sectionRef.current;
+    const anchor = anchorRef.current;
+    if (!section || !anchor) {
+      finish();
+      return;
+    }
+
+    returningRef.current = true;
+    const target = section.getBoundingClientRect().top + window.scrollY - anchor.offset;
+    stopScrollRef.current = scrollSmoothThen(target, finish);
+  }, []);
+
+  const handleCardLeave = useCallback(
+    (event?: { clientX: number }) => {
+      manualClosedRef.current = false;
+      if (lightboxOpenRef.current) return;
+      // Moving onto the page scrollbar is not "leaving": people drag it to scroll the files.
+      if (event && event.clientX >= document.documentElement.clientWidth) return;
+      collapseCard();
+    },
+    [collapseCard],
+  );
+
+  // Button: the way to open/close on touch screens and with the keyboard.
+  const toggleExpanded = useCallback(() => {
+    if (expandedRef.current) {
+      manualClosedRef.current = true;
+      collapseCard();
+    } else {
+      manualClosedRef.current = false;
+      expandedByHoverRef.current = false;
+      rememberHeader();
+      setExpanded(true);
+    }
+  }, [collapseCard, rememberHeader]);
+
+  // Safety net: if the card was opened by hovering and the pointer is somewhere else
+  // (for example after closing the full-screen viewer), close it on the next mouse move.
+  useEffect(() => {
+    if (!expanded) return;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || !expandedByHoverRef.current) return;
+      if (lightboxOpenRef.current || returningRef.current) return;
+      const card = cardRef.current;
+      if (!card || card.contains(event.target as Node)) return;
+      handleCardLeave(event);
+    };
+    document.addEventListener("pointermove", onMove);
+    return () => document.removeEventListener("pointermove", onMove);
+  }, [expanded, handleCardLeave]);
+
+  /* ---------- folders: hover to open, leave to go back to the parent view ---------- */
+
+  /* Closing a folder makes the page shorter. If the "Thesis Files" cards are out of view
+     (you had scrolled down into the files), first scroll back up to them, then close. */
   const closeFolder = useCallback(() => {
     window.clearTimeout(closeTimer.current);
-    if (openFolderRef.current === null) return;
-    const anchor = getPublicationsTarget(sectionRef.current);
-    const before = anchor ? anchor.getBoundingClientRect().top : null;
-    flushSync(() => setOpenFolder(null));
-    if (anchor && before !== null) {
-      const delta = anchor.getBoundingClientRect().top - before;
-      if (Math.abs(delta) > 1) jumpScroll(window.scrollY + delta);
+    if (openFolderRef.current === null || returningRef.current) return;
+
+    const files = filesRef.current;
+    if (!files) {
+      setOpenFolder(null);
+      return;
     }
+
+    const collapse = () => {
+      const before = files.getBoundingClientRect().top;
+      flushSync(() => setOpenFolder(null));
+      const delta = files.getBoundingClientRect().top - before;
+      if (Math.abs(delta) > 1) jumpScroll(window.scrollY + delta);
+    };
+
+    const bar = stickyOffset();
+    const rect = files.getBoundingClientRect();
+    const outOfView = rect.top < bar + 8 || rect.top > window.innerHeight - 160;
+    if (!outOfView) {
+      collapse();
+      return;
+    }
+
+    returningRef.current = true;
+    const target = rect.top + window.scrollY - bar - 24;
+    stopScrollRef.current = scrollSmoothThen(target, () => {
+      returningRef.current = false;
+      stopScrollRef.current = null;
+      collapse();
+    });
   }, []);
 
   const showFolder = useCallback((id: string) => {
+    if (returningRef.current) return;
     window.clearTimeout(closeTimer.current);
     setOpenFolder(id);
   }, []);
 
   const activateFolder = useCallback(
     (id: string) => {
-      const canHover = window.matchMedia?.("(hover: hover)").matches ?? false;
-      if (!canHover && openFolderRef.current === id) closeFolder();
+      if (!canHover() && openFolderRef.current === id) closeFolder();
       else showFolder(id);
     },
     [closeFolder, showFolder],
   );
 
-  // Pointer leaves the whole "Thesis Files" area -> close the open folder almost at once.
+  // Pointer leaves the "Thesis Files" area but stays inside the card: close the folder soon.
+  // If it leaves the whole card, the card's own mouse-leave handles everything.
   const handleAreaLeave = useCallback(
     (event: ReactMouseEvent<HTMLDivElement>) => {
-      if (lightboxOpenRef.current) return;
-      // Moving onto the page scrollbar is not "leaving": people drag it to scroll the files.
+      if (lightboxOpenRef.current || returningRef.current) return;
       if (event.clientX >= document.documentElement.clientWidth) return;
+      const next = event.relatedTarget;
+      if (!(next instanceof Node) || !cardRef.current?.contains(next)) return;
       window.clearTimeout(closeTimer.current);
       closeTimer.current = window.setTimeout(() => {
         if (!lightboxOpenRef.current) closeFolder();
@@ -645,9 +810,15 @@ export function ThesisSection() {
           <div className="mx-auto mt-6 h-px w-24 bg-gradient-to-r from-transparent via-primary to-transparent" />
         </div>
 
-        {/* Thesis card: grows on hover and shrinks right back when the mouse leaves.
-            Only transform changes, so the page layout never moves. */}
-        <div className="group/card relative z-10 origin-center transition-transform duration-300 ease-out will-change-transform hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100">
+        {/* Thesis card: opens on hover, grows slightly, and on leave the page scrolls back to
+            where the section started before everything collapses. */}
+        <div
+          ref={cardRef}
+          onMouseEnter={expandCard}
+          onMouseMove={expandCard}
+          onMouseLeave={handleCardLeave}
+          className="group/card relative z-10 origin-center transition-transform duration-300 ease-out will-change-transform hover:scale-[1.03] motion-reduce:transition-none motion-reduce:hover:scale-100"
+        >
           <div className="absolute -inset-0.5 rounded-md bg-gradient-to-r from-primary/40 via-accent/40 to-accent/40 opacity-40 blur transition duration-300 group-hover/card:opacity-80" />
 
           <div className="relative rounded-md border border-border/60 bg-background/90 p-8 shadow-elegant backdrop-blur-sm lg:p-12">
@@ -661,7 +832,7 @@ export function ThesisSection() {
               Through Computational Approach and Experimental Validation
             </h3>
 
-            {/* Abstract with faded bottom and Read More */}
+            {/* Abstract with faded bottom and Read More (the button is for touch / keyboard) */}
             <div className="mb-6 border-l-2 border-primary/40 pl-6">
               <p className="mb-3 text-xs font-medium uppercase tracking-[0.25em] text-primary/80">
                 Abstract
@@ -689,7 +860,7 @@ export function ThesisSection() {
               </p>
               <button
                 type="button"
-                onClick={() => setExpanded((value) => !value)}
+                onClick={toggleExpanded}
                 aria-expanded={expanded}
                 className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-accent"
               >
