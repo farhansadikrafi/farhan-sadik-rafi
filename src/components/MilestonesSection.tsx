@@ -1002,7 +1002,7 @@ export function MilestonesSection() {
               onClick={() => toggleDbf("projects")}
             >
               <Folder className="mr-2 h-4 w-4" />
-              View My DBF Projects
+              Engineering Projects & Reports
               {activeDbfPanel === "projects" ? (
                 <ChevronUp className="ml-2 h-4 w-4" />
               ) : (
@@ -1017,7 +1017,7 @@ export function MilestonesSection() {
               onClick={() => toggleDbf("certificates")}
             >
               <Award className="mr-2 h-4 w-4" />
-              View My DBF Certificate
+               DBF Certificate
               {activeDbfPanel === "certificates" ? (
                 <ChevronUp className="ml-2 h-4 w-4" />
               ) : (
@@ -1115,7 +1115,7 @@ export function MilestonesSection() {
               id="internships-heading"
               className="font-display text-2xl font-semibold text-foreground"
             >
-              2 Aviation Industry Internships
+               Aviation Industry Internships
             </h3>
             <CopyLinkButton hashId="milestone-internships" label="Link" />
           </div>
@@ -1189,7 +1189,7 @@ export function MilestonesSection() {
                       onClick={() => toggleProof(item.id)}
                     >
                       <Folder className="mr-2 h-4 w-4" />
-                      View My Proof
+                      Internship Visuals
                       {isOpen ? (
                         <ChevronUp className="ml-2 h-4 w-4" />
                       ) : (
