@@ -3,13 +3,14 @@
 @tailwind utilities;
 
 /* Aerospace Engineering Portfolio Design System
-   All colors MUST be HSL. Default dark aerospace theme with optional .light override.
+   All colors MUST be HSL. Default dark aerospace theme with .light override.
 */
 
 @layer base {
   :root,
-  .dark {
-    /* Core Dark Aerospace Theme (Default - Unchanged) */
+  :root.dark,
+  html.dark {
+    /* Core Dark Aerospace Theme */
     --background: 212 63% 7%;
     --foreground: 211 38% 94%;
 
@@ -65,7 +66,7 @@
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
-    /* Sidebar (keeping existing) */
+    /* Sidebar */
     --sidebar-background: 220 20% 8%;
     --sidebar-foreground: 210 15% 92%;
     --sidebar-primary: 205 85% 55%;
@@ -80,8 +81,11 @@
     --steel-blue: 207 44% 49%;
   }
 
+  html.light,
   .light {
-    /* Balanced Light Mode Override (keeps aerospace accent identity) */
+    color-scheme: light;
+
+    /* Balanced Light Mode Override */
     --background: 210 33% 98%;
     --foreground: 214 52% 13%;
 
@@ -132,6 +136,17 @@
     --sidebar-accent-foreground: 214 52% 13%;
     --sidebar-border: 214 25% 84%;
     --sidebar-ring: 207 78% 45%;
+
+    --navy: 212 48% 24%;
+    --steel-blue: 207 52% 44%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
   }
 }
 
@@ -257,16 +272,6 @@
 
 .animate-shimmer {
   animation: shimmer 3s ease-in-out infinite;
-}
-
-@layer base {
-  * {
-    @apply border-border;
-  }
-
-  body {
-    @apply bg-background text-foreground;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
