@@ -3,12 +3,13 @@
 @tailwind utilities;
 
 /* Aerospace Engineering Portfolio Design System
-   All colors MUST be HSL. Professional dark theme with aerospace aesthetics.
+   All colors MUST be HSL. Default dark aerospace theme with optional .light override.
 */
 
 @layer base {
-  :root {
-    /* Core Dark Aerospace Theme */
+  :root,
+  .dark {
+    /* Core Dark Aerospace Theme (Default - Unchanged) */
     --background: 212 63% 7%;
     --foreground: 211 38% 94%;
 
@@ -49,17 +50,17 @@
     --aerospace-dark: 220 25% 5%;
     --aerospace-surface: 220 20% 8%;
     --aerospace-surface-hover: 220 15% 12%;
-    
+
     /* Gradients */
     --gradient-aerospace: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
     --gradient-dark: linear-gradient(180deg, hsl(var(--background)), hsl(var(--card)));
     --gradient-surface: linear-gradient(135deg, hsl(var(--card)), hsl(var(--secondary)));
-    
+
     /* Shadows */
     --shadow-aerospace: 0 10px 40px -10px hsl(205 85% 55% / 0.3);
     --shadow-elegant: 0 20px 60px -10px hsl(220 25% 5% / 0.5);
     --shadow-card: 0 8px 32px -4px hsl(220 25% 5% / 0.4);
-    
+
     /* Animation */
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -77,6 +78,60 @@
     /* Professional Navy + Steel Blue tokens */
     --navy: 210 100% 12%;
     --steel-blue: 207 44% 49%;
+  }
+
+  .light {
+    /* Balanced Light Mode Override (keeps aerospace accent identity) */
+    --background: 210 33% 98%;
+    --foreground: 214 52% 13%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 214 52% 13%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 214 52% 13%;
+
+    --primary: 209 56% 42%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 212 32% 92%;
+    --secondary-foreground: 214 52% 15%;
+
+    --muted: 212 28% 93%;
+    --muted-foreground: 215 18% 40%;
+
+    --accent: 188 78% 36%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 25% 84%;
+    --input: 214 25% 84%;
+    --ring: 209 56% 42%;
+
+    --aerospace-primary: 207 78% 45%;
+    --aerospace-secondary: 188 78% 36%;
+    --aerospace-dark: 214 52% 13%;
+    --aerospace-surface: 210 29% 95%;
+    --aerospace-surface-hover: 212 26% 90%;
+
+    --gradient-aerospace: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+    --gradient-dark: linear-gradient(180deg, hsl(var(--background)), hsl(var(--card)));
+    --gradient-surface: linear-gradient(135deg, hsl(var(--card)), hsl(var(--secondary)));
+
+    --shadow-aerospace: 0 10px 30px -12px hsl(207 78% 45% / 0.22);
+    --shadow-elegant: 0 16px 40px -16px hsl(214 52% 13% / 0.14);
+    --shadow-card: 0 6px 24px -6px hsl(214 52% 13% / 0.1);
+
+    --sidebar-background: 210 33% 97%;
+    --sidebar-foreground: 214 52% 13%;
+    --sidebar-primary: 207 78% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 212 28% 92%;
+    --sidebar-accent-foreground: 214 52% 13%;
+    --sidebar-border: 214 25% 84%;
+    --sidebar-ring: 207 78% 45%;
   }
 }
 
@@ -123,7 +178,7 @@
     perspective: 1000px;
     transform-style: preserve-3d;
   }
-  
+
   .photo-3d-container:hover {
     transform: rotateY(-5deg) rotateX(5deg);
   }

@@ -1,7 +1,7 @@
-import { useState, useEffect, type MouseEvent } from "react";
+import { useState, useEffect, useRef, type MouseEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Sun, Moon } from "lucide-react";
 import profileAvatar from "@/assets/rafi.jpeg";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/lib/language";
@@ -11,6 +11,11 @@ type NavLinkItem = {
   href: string;
   section: string;
 };
+
+type ThemeMode = "light" | "dark";
+
+const THEME_STORAGE_KEY = "theme";
+const HOVER_DELAY_MS = 5000;
 
 const navLinks: NavLinkItem[] = [
   { name: "Home", href: "/", section: "home" },
@@ -22,6 +27,36 @@ const navLinks: NavLinkItem[] = [
 ];
 
 const homeSections = ["home", "thesis", "publications", "milestones", "skills", "contact"];
+
+function getInitialTheme(): ThemeMode {
+  if (typeof window === "undefined") return "dark";
+
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+
+  if (window.matchMedia) {
+    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      return "dark";
+    }
+    if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+      return "light";
+    }
+  }
+
+  return "dark";
+}
+
+function applyThemeToDocument(theme: ThemeMode) {
+  const root = document.documentElement;
+  root.classList.toggle("dark", theme === "dark");
+  root.dataset.theme = theme;
+}
 
 function scrollToSection(sectionId: string) {
   const element = document.getElementById(sectionId);
@@ -36,6 +71,9 @@ export function Navbar() {
   const [isRevealed, setIsRevealed] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>("home");
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
+  const hoverTimerRef = useRef<number | null>(null);
+
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -46,6 +84,43 @@ export function Navbar() {
     Skills: "nav.skills",
     "Professional Milestones": "nav.milestones",
     Contact: "nav.contact",
+  };
+
+  useEffect(() => {
+    applyThemeToDocument(theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current !== null) {
+        window.clearTimeout(hoverTimerRef.current);
+      }
+    };
+  }, []);
+
+  const clearHoverTimer = () => {
+    if (hoverTimerRef.current !== null) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  };
+
+  const toggleTheme = () => {
+    clearHoverTimer();
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
+
+  const handleThemeMouseEnter = () => {
+    clearHoverTimer();
+    hoverTimerRef.current = window.setTimeout(() => {
+      setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+      hoverTimerRef.current = null;
+    }, HOVER_DELAY_MS);
   };
 
   // Track the active section while scrolling on the home page
@@ -109,6 +184,7 @@ export function Navbar() {
       className="navigation-reveal group/nav fixed inset-x-0 top-0 z-50 h-16"
       onMouseEnter={() => setIsRevealed(true)}
       onMouseLeave={() => {
+        clearHoverTimer();
         setIsRevealed(false);
         setIsOpen(false);
       }}
@@ -183,6 +259,23 @@ export function Navbar() {
                   {t(navLabelKey[link.name])}
                 </Link>
               ))}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+                title={
+                  theme === "dark"
+                    ? "Click to switch to Light mode (or hover 5s)"
+                    : "Click to switch to Dark mode (or hover 5s)"
+                }
+                onClick={toggleTheme}
+                onMouseEnter={handleThemeMouseEnter}
+                onMouseLeave={clearHoverTimer}
+                className="text-white/90 hover:text-white hover:bg-white/10"
+              >
+                {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              </Button>
               <LanguageSwitcher />
             </div>
 
@@ -217,6 +310,16 @@ export function Navbar() {
                     {t(navLabelKey[link.name])}
                   </Link>
                 ))}
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  onMouseEnter={handleThemeMouseEnter}
+                  onMouseLeave={clearHoverTimer}
+                  className="flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition-all duration-300"
+                >
+                  <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+                  {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                </button>
                 <LanguageSwitcher mobile />
               </div>
             </div>
