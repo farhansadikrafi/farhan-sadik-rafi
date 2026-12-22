@@ -5,6 +5,7 @@ import { Menu, X, Sun, Moon } from "lucide-react";
 import profileAvatar from "@/assets/rafi.jpeg";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useLanguage } from "@/lib/language";
+import { useTheme } from "@/App";
 
 type NavLinkItem = {
   name: string;
@@ -12,9 +13,6 @@ type NavLinkItem = {
   section: string;
 };
 
-type ThemeMode = "light" | "dark";
-
-const THEME_STORAGE_KEY = "theme";
 const HOVER_DELAY_MS = 5000;
 
 const navLinks: NavLinkItem[] = [
@@ -27,36 +25,6 @@ const navLinks: NavLinkItem[] = [
 ];
 
 const homeSections = ["home", "thesis", "publications", "milestones", "skills", "contact"];
-
-function getInitialTheme(): ThemeMode {
-  if (typeof window === "undefined") return "dark";
-
-  try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === "light" || saved === "dark") {
-      return saved;
-    }
-  } catch {
-    // Ignore storage access errors
-  }
-
-  if (window.matchMedia) {
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      return "dark";
-    }
-    if (window.matchMedia("(prefers-color-scheme: light)").matches) {
-      return "light";
-    }
-  }
-
-  return "dark";
-}
-
-function applyThemeToDocument(theme: ThemeMode) {
-  const root = document.documentElement;
-  root.classList.toggle("dark", theme === "dark");
-  root.dataset.theme = theme;
-}
 
 function scrollToSection(sectionId: string) {
   const element = document.getElementById(sectionId);
@@ -71,12 +39,13 @@ export function Navbar() {
   const [isRevealed, setIsRevealed] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>("home");
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
   const hoverTimerRef = useRef<number | null>(null);
 
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
+
   const navLabelKey: Record<string, Parameters<typeof t>[0]> = {
     Home: "nav.home",
     Thesis: "nav.thesis",
@@ -85,15 +54,6 @@ export function Navbar() {
     "Professional Milestones": "nav.milestones",
     Contact: "nav.contact",
   };
-
-  useEffect(() => {
-    applyThemeToDocument(theme);
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage access errors
-    }
-  }, [theme]);
 
   useEffect(() => {
     return () => {
@@ -110,20 +70,19 @@ export function Navbar() {
     }
   };
 
-  const toggleTheme = () => {
+  const handleToggleTheme = () => {
     clearHoverTimer();
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+    toggleTheme();
   };
 
   const handleThemeMouseEnter = () => {
     clearHoverTimer();
     hoverTimerRef.current = window.setTimeout(() => {
-      setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+      toggleTheme();
       hoverTimerRef.current = null;
     }, HOVER_DELAY_MS);
   };
 
-  // Track the active section while scrolling on the home page
   useEffect(() => {
     if (location.pathname !== "/") {
       setActiveSection(null);
@@ -146,7 +105,7 @@ export function Navbar() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // initial check
+    handleScroll();
     let frameId: number | undefined;
     if (location.hash) {
       frameId = window.requestAnimationFrame(() => scrollToSection(location.hash.slice(1)));
@@ -159,13 +118,11 @@ export function Navbar() {
   }, [location.pathname, location.hash]);
 
   const handleNavClick = (e: MouseEvent<HTMLAnchorElement>, link: NavLinkItem) => {
-    setIsOpen(false); // close the mobile menu
-
+    setIsOpen(false);
     e.preventDefault();
     const sectionId = link.section;
 
     if (location.pathname !== "/") {
-      // Go to the home page first, then scroll to the section
       navigate(link.href);
     } else {
       scrollToSection(sectionId);
@@ -212,7 +169,6 @@ export function Navbar() {
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            {/* Logo */}
             <Link to="/" className="group/logo flex items-center gap-3">
               {avatarFailed ? (
                 <span
@@ -243,7 +199,6 @@ export function Navbar() {
               </div>
             </Link>
 
-            {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-0.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               {navLinks.map((link) => (
                 <Link
@@ -269,7 +224,7 @@ export function Navbar() {
                     ? "Click to switch to Light mode (or hover 5s)"
                     : "Click to switch to Dark mode (or hover 5s)"
                 }
-                onClick={toggleTheme}
+                onClick={handleToggleTheme}
                 onMouseEnter={handleThemeMouseEnter}
                 onMouseLeave={clearHoverTimer}
                 className="text-white/90 hover:text-white hover:bg-white/10"
@@ -279,7 +234,6 @@ export function Navbar() {
               <LanguageSwitcher />
             </div>
 
-            {/* Mobile Menu Button */}
             <Button
               variant="ghost"
               size="icon"
@@ -292,7 +246,6 @@ export function Navbar() {
             </Button>
           </div>
 
-          {/* Mobile Navigation */}
           {isOpen && (
             <div className="md:hidden py-4 border-t border-white/20 animate-in slide-in-from-top-2 duration-200 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               <div className="flex flex-col gap-2">
@@ -312,7 +265,7 @@ export function Navbar() {
                 ))}
                 <button
                   type="button"
-                  onClick={toggleTheme}
+                  onClick={handleToggleTheme}
                   onMouseEnter={handleThemeMouseEnter}
                   onMouseLeave={clearHoverTimer}
                   className="flex items-center justify-between px-4 py-3 rounded-lg text-sm font-medium text-white/90 hover:text-white hover:bg-white/10 transition-all duration-300"
