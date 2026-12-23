@@ -9,6 +9,7 @@ import solidworksXMold from "@/assets/certificates/solidworks-xmold.asset.json";
 import solidworksXShape from "@/assets/certificates/solidworks-xshape.asset.json";
 import solidworksPdm from "@/assets/certificates/solidworks-pdm-current.asset.json";
 import solidworks3DExperienceSwymer from "@/assets/certificates/solidworks-3dexperience-swymer.asset.json";
+import collaborativeDesigner from "@/assets/certificates/collaborative-designer.asset.json";
 
 export const certificates = [
   { name: "DraftSight Associate — 2D Design and Drafting", id: "C-R4NGPDSW5A", pdf: draftsight.url },
@@ -22,5 +23,9 @@ export const certificates = [
   { name: "SOLIDWORKS xShape Associate", id: "C-9EJA3HGKPR", pdf: solidworksXShape.url },
   { name: "SOLIDWORKS PDM Associate", id: "C-VWY6743LUD", pdf: solidworksPdm.url },
   { name: "SOLIDWORKS 3DEXPERIENCE Swymer Associate", id: "C-KZQULDB3FJ", pdf: solidworks3DExperienceSwymer.url },
+  {
+    name: "Collaborative Designer for SOLIDWORKS Associate",
+    id: "C-XDEW3GFN42",
+    pdf: collaborativeDesigner.url,
+  },
 ];
-

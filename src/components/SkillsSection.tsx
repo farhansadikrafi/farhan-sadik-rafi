@@ -1,23 +1,68 @@
+import { useState } from "react";
 import { Award, ExternalLink, ImagePlus, Plane, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { certificates } from "@/lib/certificates";
 
 const specialties = [
-  "Aircraft Design",
-  "Aerodynamics",
-  "Computational Fluid Dynamics",
-  "Finite Element Analysis",
-  "Structural Analysis",
-  "Flight Mechanics",
-  "CAD Modeling",
-  "UAV Development",
-  "MATLAB Programming",
-  "Engineering Simulation",
-  "Technical Documentation",
+  {
+    name: "Aircraft Design",
+    description:
+      "Conceptual sizing, airfoil selection, configuration layout, and performance balancing for fixed-wing and UAV platforms.",
+  },
+  {
+    name: "Aerodynamics",
+    description:
+      "Evaluating lift, drag, stall behavior, and flow separation across subsonic and bio-inspired wing geometries.",
+  },
+  {
+    name: "Computational Fluid Dynamics",
+    description:
+      "Running ANSYS Fluent and flow simulations to visualize pressure contours, velocity fields, and aerodynamic forces.",
+  },
+  {
+    name: "Finite Element Analysis",
+    description:
+      "Assessing structural stress, deformation, modal behavior, and safety factors under realistic aerodynamic loads.",
+  },
+  {
+    name: "Structural Analysis",
+    description:
+      "Analyzing load paths, material strength, and composite behavior for airframe and aerospace components.",
+  },
+  {
+    name: "Flight Mechanics",
+    description:
+      "Studying aircraft stability, control effectiveness, trim conditions, and overall flight-performance envelopes.",
+  },
+  {
+    name: "CAD Modeling",
+    description:
+      "Designing detailed 3D parts, assemblies, and engineering drawings using SOLIDWORKS for manufacturing and simulation.",
+  },
+  {
+    name: "UAV Development",
+    description:
+      "End-to-end design, fabrication, integration, and flight testing of unmanned aerial vehicles for competitive missions.",
+  },
+  {
+    name: "MATLAB Programming",
+    description:
+      "Numerical modeling, data post-processing, aerodynamic calculations, and engineering script automation.",
+  },
+  {
+    name: "Engineering Simulation",
+    description:
+      "Validating theoretical concepts through coupled multiphysics workflows before physical prototyping or wind-tunnel tests.",
+  },
+  {
+    name: "Technical Documentation",
+    description:
+      "Authoring structured engineering reports, design specs, research papers, and clear verification records.",
+  },
 ];
 
 const certificateCardClass =
-  "flex min-w-0 flex-col border border-secondary bg-card/70 p-5 transition-colors hover:border-primary/60";
+  "group relative flex min-w-0 flex-col border border-secondary bg-card/70 p-5 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-primary/60 hover:bg-card hover:shadow-lg hover:shadow-primary/10";
 
 function FeaModelImagePlaceholder() {
   return (
@@ -33,11 +78,16 @@ function FeaModelImagePlaceholder() {
 }
 
 export function SkillsSection() {
+  const [hoveredCertId, setHoveredCertId] = useState<string | null>(null);
+
   return (
-    <section className="bg-background py-24" aria-labelledby="skills-heading">
+    <section
+      id="skills-section"
+      className="scroll-mt-20 bg-background py-24 [overflow-anchor:none]"
+      aria-labelledby="skills-heading"
+    >
       <div className="mx-auto max-w-6xl space-y-16 px-6 lg:px-8">
         <header>
-          <p className="mb-3 font-mono text-xs uppercase text-primary">03 — Capabilities</p>
           <h2 id="skills-heading" className="font-display text-4xl font-semibold text-foreground lg:text-5xl">
             Skills & Technical Credentials
           </h2>
@@ -54,25 +104,53 @@ export function SkillsSection() {
             </h3>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {certificates.map((certificate, index) => (
-              <article key={certificate.id} className={certificateCardClass}>
-                <p className="font-mono text-[10px] uppercase text-muted-foreground">
-                  Credential {String(index + 1).padStart(2, "0")}
-                </p>
-                <h4 className="mt-3 flex-1 font-display text-base font-semibold leading-6 text-foreground">
-                  {certificate.name}
-                </h4>
-                <p className="my-4 break-words font-mono text-xs text-primary">
-                  Verification ID: {certificate.id}
-                </p>
-                <Button asChild variant="outline" size="sm" className="justify-between border-primary/50 text-foreground hover:bg-primary hover:text-primary-foreground">
-                  <a href={certificate.pdf} target="_blank" rel="noopener noreferrer" aria-label={`View proof for ${certificate.name}`}>
-                    View Proof
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                </Button>
-              </article>
-            ))}
+            {certificates.map((certificate, index) => {
+              const isExpanded = hoveredCertId === certificate.id;
+
+              return (
+                <article
+                  key={certificate.id}
+                  onMouseEnter={() => setHoveredCertId(certificate.id)}
+                  onMouseLeave={() => setHoveredCertId(null)}
+                  className={certificateCardClass}
+                >
+                  <p className="font-mono text-[10px] uppercase text-muted-foreground">
+                    Credential {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <h4 className="mt-3 flex-1 font-display text-base font-semibold leading-6 text-foreground">
+                    {certificate.name}
+                  </h4>
+
+                  <div
+                    className={`grid transition-all duration-300 ease-out ${
+                      isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="my-4 break-words font-mono text-xs text-primary">
+                        Verification ID: {certificate.id}
+                      </p>
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="w-full justify-between border-primary/50 text-foreground hover:bg-primary hover:text-primary-foreground"
+                      >
+                        <a
+                          href={certificate.pdf}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open credential for ${certificate.name}`}
+                        >
+                          Open Credential
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -141,11 +219,20 @@ export function SkillsSection() {
           <h3 id="specialties-heading" className="mb-5 font-display text-xl font-semibold text-foreground">
             Engineering Specialties
           </h3>
-          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             {specialties.map((specialty) => (
-              <li key={specialty} className="flex items-center gap-3 text-sm text-muted-foreground">
-                <span aria-hidden="true" className="h-px w-5 shrink-0 bg-primary" />
-                {specialty}
+              <li
+                key={specialty.name}
+                tabIndex={0}
+                className="group relative flex flex-col gap-1.5 rounded-sm border border-transparent p-2 transition-colors hover:border-secondary hover:bg-secondary/20 focus:border-primary/50 focus:outline-none"
+              >
+                <div className="flex items-center gap-3 text-sm font-medium text-foreground">
+                  <span aria-hidden="true" className="h-px w-5 shrink-0 bg-primary transition-all duration-300 group-hover:w-7" />
+                  {specialty.name}
+                </div>
+                <p className="pl-8 text-xs leading-5 text-muted-foreground opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus:opacity-100">
+                  {specialty.description}
+                </p>
               </li>
             ))}
           </ul>
