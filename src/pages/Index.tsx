@@ -1,6 +1,7 @@
 import { HeroSection } from "@/components/HeroSection";
 import { MilestonesSection } from "@/components/MilestonesSection";
 import { PublicationsSection } from "@/components/PublicationsSection";
+import { ResearchAndDesignProjectsSection } from "@/components/ResearchAndDesignProjectsSection";
 import { ThesisSection } from "@/components/ThesisSection";
 import { SkillsSection } from "@/components/SkillsSection";
 import { ContactSection } from "@/components/ContactSection";
@@ -13,20 +14,31 @@ const Index = () => {
     <>
       <Navbar />
       <main className="font-body scroll-smooth">
-      <section id="home">
-        <HeroSection />
-      </section>
-       <AboutSummary />
-      <ThesisSection />
-      <PublicationsSection />
-      <section id="skills">
-        <SkillsSection />
-        <MilestonesSection />
-      </section>
-      <section id="contact">
-        <ContactSection />
-      </section>
-      <Footer />
+        <section id="home">
+          <HeroSection />
+        </section>
+        <section id="about">
+          <AboutSummary />
+        </section>
+        <section id="thesis">
+          <ThesisSection />
+        </section>
+        <section id="publications">
+          <PublicationsSection />
+        </section>
+        <section id="projects">
+          <ResearchAndDesignProjectsSection />
+        </section>
+        <section id="milestones">
+          <MilestonesSection />
+        </section>
+        <section id="skills">
+          <SkillsSection />
+        </section>
+        <section id="contact">
+          <ContactSection />
+        </section>
+        <Footer />
       </main>
     </>
   );
