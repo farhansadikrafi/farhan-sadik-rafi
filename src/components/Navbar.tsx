@@ -11,20 +11,32 @@ type NavLinkItem = {
   name: string;
   href: string;
   section: string;
+  labelKey?: string;
 };
 
 const HOVER_DELAY_MS = 5000;
 
 const navLinks: NavLinkItem[] = [
-  { name: "Home", href: "/", section: "home" },
-  { name: "Thesis", href: "/#thesis", section: "thesis" },
-  { name: "Publications", href: "/#publications", section: "publications" },
-  { name: "Skills", href: "/#skills", section: "skills" },
-  { name: "Professional Milestones", href: "/#milestones", section: "milestones" },
-  { name: "Contact", href: "/#contact", section: "contact" },
+  { name: "Home", href: "/", section: "home", labelKey: "nav.home" },
+  { name: "About", href: "/#about", section: "about", labelKey: "nav.about" },
+  { name: "Thesis", href: "/#thesis", section: "thesis", labelKey: "nav.thesis" },
+  { name: "Publications", href: "/#publications", section: "publications", labelKey: "nav.publications" },
+  { name: "Research & Design...", href: "/#projects", section: "projects", labelKey: "nav.projects" },
+  { name: "Milestones", href: "/#milestones", section: "milestones", labelKey: "nav.milestones" },
+  { name: "Skills", href: "/#skills", section: "skills", labelKey: "nav.skills" },
+  { name: "Contact", href: "/#contact", section: "contact", labelKey: "nav.contact" },
 ];
 
-const homeSections = ["home", "thesis", "publications", "milestones", "skills", "contact"];
+const homeSections = [
+  "home",
+  "about",
+  "thesis",
+  "publications",
+  "projects",
+  "milestones",
+  "skills",
+  "contact",
+];
 
 function scrollToSection(sectionId: string) {
   const element = document.getElementById(sectionId);
@@ -46,13 +58,10 @@ export function Navbar() {
   const { t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
 
-  const navLabelKey: Record<string, Parameters<typeof t>[0]> = {
-    Home: "nav.home",
-    Thesis: "nav.thesis",
-    Publications: "nav.publications",
-    Skills: "nav.skills",
-    "Professional Milestones": "nav.milestones",
-    Contact: "nav.contact",
+  const getNavLabel = (link: NavLinkItem) => {
+    if (!link.labelKey) return link.name;
+    const translated = t(link.labelKey as Parameters<typeof t>[0]);
+    return translated && translated !== link.labelKey ? translated : link.name;
   };
 
   useEffect(() => {
@@ -202,16 +211,17 @@ export function Navbar() {
             <div className="hidden md:flex items-center gap-0.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]">
               {navLinks.map((link) => (
                 <Link
-                  key={link.name}
+                  key={link.section}
                   to={link.href}
+                  title={link.section === "projects" ? "Research & Design Projects" : link.name}
                   onClick={(e) => handleNavClick(e, link)}
-                  className={`px-2 py-2 rounded-lg text-xs font-medium transition-all duration-300 lg:px-3 lg:text-sm ${
+                  className={`whitespace-nowrap px-2 py-2 rounded-lg text-xs font-medium transition-all duration-300 lg:px-2.5 lg:text-sm ${
                     isActive(link)
                       ? "text-white bg-white/10 border-b-2 border-primary"
                       : "text-white/90 hover:text-white hover:bg-white/10"
                   }`}
                 >
-                  {t(navLabelKey[link.name])}
+                  {getNavLabel(link)}
                 </Link>
               ))}
               <Button
@@ -251,7 +261,7 @@ export function Navbar() {
               <div className="flex flex-col gap-2">
                 {navLinks.map((link) => (
                   <Link
-                    key={link.name}
+                    key={link.section}
                     to={link.href}
                     onClick={(e) => handleNavClick(e, link)}
                     className={`px-4 py-3 rounded-lg text-sm font-medium transition-all duration-300 ${
@@ -260,7 +270,7 @@ export function Navbar() {
                         : "text-white/90 hover:text-white hover:bg-white/10"
                     }`}
                   >
-                    {t(navLabelKey[link.name])}
+                    {getNavLabel(link)}
                   </Link>
                 ))}
                 <button
