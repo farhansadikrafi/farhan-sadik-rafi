@@ -22,8 +22,8 @@ const roverImages: RoverImage[] = [
   { id: '2', src: aasImg, alt: 'Rover Front View', viewName: 'Front View' },
   { id: '3', src: bbsImg, alt: 'Rover Left View', viewName: 'Left View' },
   { id: '4', src: dddImg, alt: 'Rover Top View', viewName: 'Top View' },
-  { id: '5', src: fffImg, alt: 'Rover Side View', viewName: 'Side View' },
-  { id: '6', src: gggImg, alt: 'Rover Chassis View', viewName: 'Chassis View' },
+  { id: '5', src: fffImg, alt: 'Rover Side View', viewName: 'Isometric View' },
+  { id: '6', src: gggImg, alt: 'Rover Chassis View', viewName: 'Chassis Underside View' },
 ];
 
 export const ResearchAndDesignProjectsSection: React.FC = () => {
@@ -183,7 +183,7 @@ export const ResearchAndDesignProjectsSection: React.FC = () => {
                 <div className="space-y-5">
                   <div className="rounded-xl p-4 bg-blue-500/[0.06] dark:bg-blue-400/[0.08] border border-blue-500/20">
                     <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                      SolidWorks Lead Designer — Full Rover CAD Ownership
+                      Lead SolidWorks Mechanical Designer — sole architect responsible for end-to-end parametric modeling, kinematic linkages, and structural balance of the entire rover.
                     </p>
                     <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300 mt-1 leading-relaxed">
                       Every CAD view below was engineered and modeled by me in SolidWorks.
