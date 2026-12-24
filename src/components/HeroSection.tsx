@@ -1,10 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Download, ExternalLink } from "lucide-react";
+import { ArrowRight, Download } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AnimatedWingVisual } from "@/components/AnimatedWingVisual";
-import totalDeformation from "@/assets/total-deformation.asset.json";
-import staticDeformation from "@/assets/simulations/static-total-deformation.asset.json";
-import modalDeformation from "@/assets/simulations/modal-17841.asset.json";
 import { certificates } from "@/lib/certificates";
 
 type MetricKey = "certs" | "papers" | "uav" | "internships";
@@ -37,7 +34,7 @@ export function HeroSection() {
         <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
           <div className="animate-fade-up space-y-6">
             <div className="space-y-5">
-              <h1 className="max-w-2xl font-display text-3xl font-medium leading-tight text-foreground sm:text-4xl">
+              <h1 className="max-w-2xl font-montserrat text-3xl font-medium leading-tight text-foreground sm:text-4xl">
                 Farhan Sadik Rafi
                 <span className="mt-3 block text-xl font-semibold leading-snug text-foreground sm:text-2xl">
                   Aeronautical Engineer (Aerospace Engineer) &amp; Computational Researcher
@@ -73,11 +70,10 @@ export function HeroSection() {
 
           <div className="animate-fade-in lg:pl-2" style={{ animationDelay: "160ms" }}>
             <Button asChild variant="ghost" className="group relative block h-auto w-full overflow-hidden whitespace-normal rounded-none bg-transparent p-0 text-left hover:bg-transparent focus-visible:ring-primary">
-              <a
-                href="/thesis/Farhan_Thesis_2025.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open full thesis PDF: bio-inspired modal wing"
+              <Link
+                to="/#thesis"
+                onClick={() => scrollToSection("thesis")}
+                aria-label="Go to the thesis section: bio-inspired modal wing"
               >
                 <div className="relative aspect-[4/3] sm:aspect-[3/2]">
                   <div className="absolute inset-x-0 bottom-12 top-0 flex items-center">
@@ -85,30 +81,17 @@ export function HeroSection() {
                   </div>
                   <div className="absolute inset-x-0 bottom-0 z-10 flex min-h-12 items-center justify-between gap-3 px-4 py-3 font-mono text-[10px] sm:px-6">
                     <span className="text-muted-foreground">MODAL WING · ILLUSTRATIVE FLOW</span>
-                    <span className="flex items-center gap-2 text-foreground">
-                      OPEN FULL THESIS
-                      <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
-                    </span>
                   </div>
                 </div>
-              </a>
+              </Link>
             </Button>
             <div className="mt-2 flex flex-wrap gap-1">
-            <Button asChild variant="ghost" size="sm" className="rounded-sm font-mono text-[10px] text-muted-foreground hover:text-foreground">
-              <a href={staticDeformation.url} target="_blank" rel="noopener noreferrer">
-                Original Static Deformation <ExternalLink className="h-3 w-3" />
-              </a>
-            </Button>
-            <Button asChild variant="ghost" size="sm" className="rounded-sm font-mono text-[10px] text-muted-foreground hover:text-foreground">
-              <a href={modalDeformation.url} target="_blank" rel="noopener noreferrer">
-                Original Modal Deformation <ExternalLink className="h-3 w-3" />
-              </a>
-            </Button>
-            <Button asChild variant="ghost" size="sm" className="rounded-sm font-mono text-[10px] text-muted-foreground hover:text-foreground">
-              <a href={totalDeformation.url} target="_blank" rel="noopener noreferrer">
-                Previous Modal Study <ExternalLink className="h-3 w-3" />
-              </a>
-            </Button>
+              <Button asChild size="lg" className="rounded-sm bg-foreground px-6 font-display text-xs font-bold uppercase text-background shadow-none hover:bg-primary hover:text-primary-foreground">
+                <Link to="/#thesis" onClick={() => scrollToSection("thesis")}>
+                  Explore Thesis
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
             </div>
           </div>
         </div>
