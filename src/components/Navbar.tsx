@@ -3,28 +3,25 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import profileAvatar from "@/assets/rafi.jpeg";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { useLanguage } from "@/lib/language";
 import { useTheme } from "@/App";
 
 type NavLinkItem = {
   name: string;
   href: string;
   section: string;
-  labelKey?: string;
 };
 
 const HOVER_DELAY_MS = 5000;
 
 const navLinks: NavLinkItem[] = [
-  { name: "Home", href: "/", section: "home", labelKey: "nav.home" },
-  { name: "About", href: "/#about", section: "about", labelKey: "nav.about" },
-  { name: "Thesis", href: "/#thesis", section: "thesis", labelKey: "nav.thesis" },
-  { name: "Publications", href: "/#publications", section: "publications", labelKey: "nav.publications" },
-  { name: "Research & Design...", href: "/#projects", section: "projects", labelKey: "nav.projects" },
-  { name: "Milestones", href: "/#milestones", section: "milestones", labelKey: "nav.milestones" },
-  { name: "Skills", href: "/#skills", section: "skills", labelKey: "nav.skills" },
-  { name: "Contact", href: "/#contact", section: "contact", labelKey: "nav.contact" },
+  { name: "Home", href: "/", section: "home" },
+  { name: "About", href: "/#about", section: "about" },
+  { name: "Thesis", href: "/#thesis", section: "thesis" },
+  { name: "Publications", href: "/#publications", section: "publications" },
+  { name: "Research & Design...", href: "/#projects", section: "projects" },
+  { name: "Milestones", href: "/#milestones", section: "milestones" },
+  { name: "Skills", href: "/#skills", section: "skills" },
+  { name: "Contact", href: "/#contact", section: "contact" },
 ];
 
 const homeSections = [
@@ -55,14 +52,7 @@ export function Navbar() {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const { t } = useLanguage();
   const { theme, toggleTheme } = useTheme();
-
-  const getNavLabel = (link: NavLinkItem) => {
-    if (!link.labelKey) return link.name;
-    const translated = t(link.labelKey as Parameters<typeof t>[0]);
-    return translated && translated !== link.labelKey ? translated : link.name;
-  };
 
   useEffect(() => {
     return () => {
@@ -145,9 +135,11 @@ export function Navbar() {
     return false;
   };
 
+  const showBackdropBlur = isRevealed || isOpen;
+
   return (
     <header
-      className="navigation-reveal group/nav fixed inset-x-0 top-0 z-50 h-16"
+      className="navigation-reveal group/nav fixed inset-x-0 top-0 z-50 min-h-16"
       onMouseEnter={() => setIsRevealed(true)}
       onMouseLeave={() => {
         clearHoverTimer();
@@ -155,6 +147,22 @@ export function Navbar() {
         setIsOpen(false);
       }}
     >
+      {/* Top-anchored edge-less fade blur (no bottom border/boundary) */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none fixed inset-x-0 top-0 -z-10 transition-opacity duration-300 motion-reduce:transition-none ${
+          isOpen ? "h-96" : "h-36"
+        } bg-gradient-to-b from-black/45 via-black/15 to-transparent backdrop-blur-md opacity-0 group-hover/nav:opacity-100 group-focus-within/nav:opacity-100 ${
+          showBackdropBlur ? "opacity-100" : ""
+        }`}
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.65) 45%, rgba(0,0,0,0) 100%)",
+          maskImage:
+            "linear-gradient(to bottom, rgba(0,0,0,1) 0%, rgba(0,0,0,0.65) 45%, rgba(0,0,0,0) 100%)",
+        }}
+      />
+
       <Button
         variant="ghost"
         size="icon"
@@ -221,7 +229,7 @@ export function Navbar() {
                       : "text-white/90 hover:text-white hover:bg-white/10"
                   }`}
                 >
-                  {getNavLabel(link)}
+                  {link.name}
                 </Link>
               ))}
               <Button
@@ -241,7 +249,6 @@ export function Navbar() {
               >
                 {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
               </Button>
-              <LanguageSwitcher />
             </div>
 
             <Button
@@ -270,7 +277,7 @@ export function Navbar() {
                         : "text-white/90 hover:text-white hover:bg-white/10"
                     }`}
                   >
-                    {getNavLabel(link)}
+                    {link.name}
                   </Link>
                 ))}
                 <button
@@ -283,7 +290,6 @@ export function Navbar() {
                   <span>{theme === "dark" ? "Light Mode" : "Dark Mode"}</span>
                   {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                 </button>
-                <LanguageSwitcher mobile />
               </div>
             </div>
           )}
