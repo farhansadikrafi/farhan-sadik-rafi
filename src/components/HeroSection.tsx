@@ -85,14 +85,6 @@ export function HeroSection() {
                 </div>
               </Link>
             </Button>
-            <div className="mt-2 flex flex-wrap gap-1">
-              <Button asChild size="lg" className="rounded-sm bg-foreground px-6 font-display text-xs font-bold uppercase text-background shadow-none hover:bg-primary hover:text-primary-foreground">
-                <Link to="/#thesis" onClick={() => scrollToSection("thesis")}>
-                  Explore Thesis
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-            </div>
           </div>
         </div>
 
