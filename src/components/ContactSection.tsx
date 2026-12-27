@@ -31,8 +31,8 @@ const contactInfo = [
   {
     icon: Linkedin,
     title: "LinkedIn",
-    description: "linkedin.com/in/farhan-rafi-a0a0b8261",
-    href: "https://www.linkedin.com/in/farhan-rafi-a0a0b8261"
+    description: "linkedin.com/in/farhan-sadik-rafi",
+    href: "https://www.linkedin.com/in/farhan-sadik-rafi"
   }
 ];
 
