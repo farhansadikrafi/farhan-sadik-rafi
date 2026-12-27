@@ -28,12 +28,13 @@ const contactInfo = [
     description: "Dhaka, Bangladesh",
     href: "https://www.google.com/maps/search/?api=1&query=Dhaka"
   },
-  {
-    icon: Linkedin,
-    title: "LinkedIn",
-    description: "linkedin.com/in/farhan-sadik-rafi",
-    href: "https://www.linkedin.com/in/farhan-sadik-rafi"
+ {
+    icon: MessageCircle,
+    title: "WhatsApp",
+    description: "Chat on WhatsApp",
+    href: "https://wa.me/8801612684172"
   }
+
 ];
 
 export function ContactSection() {
@@ -186,20 +187,12 @@ export function ContactSection() {
                   asChild
                   className="bg-primary hover:bg-primary text-foreground transition-all duration-300 hover:scale-110"
                 >
-                  <a href="https://www.linkedin.com/in/farhan-rafi-a0a0b8261" target="_blank" rel="noopener noreferrer">
+                  <a href="https://www.linkedin.com/in/farhan-sadik-rafi" target="_blank" rel="noopener noreferrer">
                     <Linkedin className="h-5 w-5 mr-2" />
                     LinkedIn
                   </a>
                 </Button>
-                <Button 
-                  asChild
-                  className="bg-accent hover:bg-accent text-foreground transition-all duration-300 hover:scale-110"
-                >
-                  <a href="https://wa.me/8801612684172" target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="h-5 w-5 mr-2" />
-                    WhatsApp
-                  </a>
-                </Button>
+                
                 <Button 
                   asChild
                   className="bg-gradient-to-r from-primary to-accent hover:from-primary hover:to-accent text-foreground transition-all duration-300 hover:scale-110"
