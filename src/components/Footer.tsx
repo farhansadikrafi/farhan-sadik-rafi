@@ -13,7 +13,7 @@ const socialLinks = [
   },
   {
     name: "LinkedIn",
-    href: "https://www.linkedin.com/in/farhan-rafi-a0a0b8261",
+    href: "https://www.linkedin.com/in/farhan-sadik-rafi",
     icon: Linkedin,
   },
   {
@@ -26,6 +26,12 @@ const socialLinks = [
     href: "https://www.researchgate.net/profile/Farhan-Rafi-8",
     icon: GraduationCap,
   },
+    {
+    name: "ORCID",
+    href: "https://orcid.org/0009-0003-4096-877X",
+    icon: GraduationCap,
+  },
+
 ];
 
 export function Footer() {
@@ -65,9 +71,10 @@ export function Footer() {
           </div>
 
           {/* Copyright */}
-          <div className="text-sm text-muted-foreground tracking-wide">
-            © 2026 Farhan Sadik Rafi. All Rights Reserved.
-          </div>
+         <div className="text-sm text-muted-foreground tracking-wide">
+  © {new Date().getFullYear()} Farhan Sadik Rafi
+</div>
+
         </div>
       </div>
     </footer>
