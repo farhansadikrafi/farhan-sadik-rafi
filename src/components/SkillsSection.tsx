@@ -62,7 +62,13 @@ const specialties = [
 ];
 
 const certificateCardClass =
-  "group relative flex min-h-[196px] flex-col border border-secondary bg-card/60 p-5 transition-colors duration-200 hover:border-primary/60 hover:bg-card focus-within:border-primary/60";
+  "group relative flex min-h-[196px] flex-col overflow-hidden border p-5 transition-all duration-200";
+
+const associateCardClass =
+  "border-secondary bg-card/60 hover:border-primary/60 hover:bg-card focus-within:border-primary/60";
+
+const professionalCardClass =
+  "border-amber-400/70 bg-gradient-to-br from-amber-300/20 via-amber-500/5 to-card shadow-xl shadow-amber-500/20 ring-1 ring-inset ring-amber-200/30 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-amber-400/30 focus-within:border-amber-300";
 
 function FeaModelImagePlaceholder() {
   return (
@@ -109,13 +115,14 @@ export function SkillsSection() {
               id="certifications-heading"
               className="font-display text-2xl font-semibold tracking-tight text-foreground"
             >
-              {certificates.length} Professional SOLIDWORKS Certifications
+              {certificates.length} SOLIDWORKS & DraftSight Certifications
             </h3>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {certificates.map((certificate, index) => {
               const cardKey = `${certificate.id}-${index}`;
               const isExpanded = activeCertKey === cardKey;
+              const isProfessional = certificate.featured === true || certificate.tier === "professional";
 
               return (
                 <article
@@ -128,22 +135,53 @@ export function SkillsSection() {
                       setActiveCertKey((prev) => (prev === cardKey ? null : prev));
                     }
                   }}
-                  className={certificateCardClass}
+                  className={`${certificateCardClass} ${
+                    isProfessional ? professionalCardClass : associateCardClass
+                  }`}
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    Credential {String(index + 1).padStart(2, "0")}
-                  </p>
-                  <h4 className="mt-3 flex-1 font-display text-base font-semibold leading-6 text-foreground">
+                  {isProfessional ? (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-200 to-transparent"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-amber-300/20 blur-2xl"
+                      />
+                    </>
+                  ) : null}
+
+                  <div className="relative flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      Credential {String(index + 1).padStart(2, "0")}
+                    </p>
+                    {isProfessional ? (
+                      <span className="inline-flex items-center gap-1 border border-amber-300/60 bg-gradient-to-r from-amber-300/25 to-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-100 shadow-sm shadow-amber-500/20">
+                        <Award className="h-3 w-3" aria-hidden="true" />
+                        Professional
+                      </span>
+                    ) : null}
+                  </div>
+                  <h4
+                    className={`relative mt-3 flex-1 font-display text-base font-semibold leading-6 ${
+                      isProfessional ? "text-amber-50" : "text-foreground"
+                    }`}
+                  >
                     {certificate.name}
                   </h4>
 
                   <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                    className={`relative grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
                       isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="my-3 break-words font-mono text-xs text-primary">
+                      <p
+                        className={`my-3 break-words font-mono text-xs ${
+                          isProfessional ? "text-amber-200" : "text-primary"
+                        }`}
+                      >
                         Verification ID: {certificate.id}
                       </p>
                       {certificate.pdf ? (
@@ -151,7 +189,11 @@ export function SkillsSection() {
                           asChild
                           variant="outline"
                           size="sm"
-                          className="w-full justify-between border-primary/50 text-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                          className={`w-full justify-between text-foreground transition-colors ${
+                            isProfessional
+                              ? "border-amber-300/60 hover:bg-amber-300 hover:text-black"
+                              : "border-primary/50 hover:bg-primary hover:text-primary-foreground"
+                          }`}
                         >
                           <a
                             href={certificate.pdf}
