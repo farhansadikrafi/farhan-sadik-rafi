@@ -150,7 +150,7 @@ export function SkillsSection() {
                         src="/certificates/cswp%20badge.png"
                         alt=""
                         aria-hidden="true"
-                        className="h-16 w-16 shrink-0 object-contain transition-transform duration-300 ease-out hover:-translate-y-1.5 sm:h-20 sm:w-20"
+                        className="relative z-10 h-16 w-16 shrink-0 object-contain transition-all duration-300 ease-out hover:-translate-y-3 hover:scale-110 hover:drop-shadow-[0_12px_10px_rgba(0,0,0,0.55)] sm:h-20 sm:w-20"
                       />
                     ) : null}
 
