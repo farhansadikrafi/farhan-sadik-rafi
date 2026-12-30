@@ -146,12 +146,12 @@ export function SkillsSection() {
 
                   <div className="flex items-start gap-4">
                     {isProfessional ? (
-                      <span
+                      <img
+                        src="/certificates/cswp%20badge.png"
+                        alt=""
                         aria-hidden="true"
-                        className="flex h-12 w-12 shrink-0 items-center justify-center border border-primary/50 bg-primary/10"
-                      >
-                        <Award className="h-6 w-6 text-primary" />
-                      </span>
+                        className="h-16 w-16 shrink-0 object-contain transition-transform duration-300 ease-out hover:-translate-y-1.5 sm:h-20 sm:w-20"
+                      />
                     ) : null}
 
                     <div className="min-w-0 flex-1">
