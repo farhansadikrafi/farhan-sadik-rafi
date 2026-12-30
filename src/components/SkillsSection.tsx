@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Award, ExternalLink, ImagePlus, Plane, Wind } from "lucide-react";
+import { Award, ExternalLink, ImagePlus, Plane, Plus, Wind } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { certificates } from "@/lib/certificates";
 
@@ -62,13 +62,13 @@ const specialties = [
 ];
 
 const certificateCardClass =
-  "group relative flex min-h-[196px] flex-col overflow-hidden border p-5 transition-all duration-200";
+  "group relative cursor-pointer overflow-hidden border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/15 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary";
 
 const associateCardClass =
-  "border-secondary bg-card/60 hover:border-primary/60 hover:bg-card focus-within:border-primary/60";
+  "border-secondary bg-card/60 p-4 hover:border-primary/70 hover:bg-card focus-within:border-primary/70";
 
 const professionalCardClass =
-  "border-amber-400/70 bg-gradient-to-br from-amber-300/20 via-amber-500/5 to-card shadow-xl shadow-amber-500/20 ring-1 ring-inset ring-amber-200/30 hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-amber-400/30 focus-within:border-amber-300";
+  "border-primary/60 bg-gradient-to-r from-primary/15 via-card to-card py-5 pl-7 pr-5 shadow-md shadow-primary/10 hover:border-primary focus-within:border-primary sm:col-span-2 lg:col-span-4";
 
 function FeaModelImagePlaceholder() {
   return (
@@ -118,7 +118,7 @@ export function SkillsSection() {
               {certificates.length} SOLIDWORKS & DraftSight Certifications
             </h3>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {certificates.map((certificate, index) => {
               const cardKey = `${certificate.id}-${index}`;
               const isExpanded = activeCertKey === cardKey;
@@ -127,6 +127,7 @@ export function SkillsSection() {
               return (
                 <article
                   key={cardKey}
+                  tabIndex={0}
                   onMouseEnter={() => setActiveCertKey(cardKey)}
                   onMouseLeave={() => setActiveCertKey((prev) => (prev === cardKey ? null : prev))}
                   onFocus={() => setActiveCertKey(cardKey)}
@@ -140,74 +141,89 @@ export function SkillsSection() {
                   }`}
                 >
                   {isProfessional ? (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-200 to-transparent"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-amber-300/20 blur-2xl"
-                      />
-                    </>
+                    <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1.5 bg-primary" />
                   ) : null}
 
-                  <div className="relative flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                      Credential {String(index + 1).padStart(2, "0")}
-                    </p>
+                  <div className="flex items-start gap-4">
                     {isProfessional ? (
-                      <span className="inline-flex items-center gap-1 border border-amber-300/60 bg-gradient-to-r from-amber-300/25 to-amber-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-100 shadow-sm shadow-amber-500/20">
-                        <Award className="h-3 w-3" aria-hidden="true" />
-                        Professional
+                      <span
+                        aria-hidden="true"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center border border-primary/50 bg-primary/10"
+                      >
+                        <Award className="h-6 w-6 text-primary" />
                       </span>
                     ) : null}
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                          Credential {String(index + 1).padStart(2, "0")}
+                        </p>
+                        {isProfessional ? (
+                          <span className="bg-primary px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">
+                            Professional
+                          </span>
+                        ) : null}
+                      </div>
+                      <h4
+                        className={`mt-2 font-display font-semibold text-foreground ${
+                          isProfessional ? "text-lg leading-7 sm:text-xl" : "text-sm leading-5"
+                        }`}
+                      >
+                        {certificate.name}
+                      </h4>
+                    </div>
+
+                    <Plus
+                      aria-hidden="true"
+                      className={`h-4 w-4 shrink-0 text-primary transition-transform duration-200 ${
+                        isExpanded ? "rotate-45" : ""
+                      }`}
+                    />
                   </div>
-                  <h4
-                    className={`relative mt-3 flex-1 font-display text-base font-semibold leading-6 ${
-                      isProfessional ? "text-amber-50" : "text-foreground"
-                    }`}
-                  >
-                    {certificate.name}
-                  </h4>
 
                   <div
-                    className={`relative grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                    className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
                       isExpanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p
-                        className={`my-3 break-words font-mono text-xs ${
-                          isProfessional ? "text-amber-200" : "text-primary"
-                        }`}
+                      <div
+                        className={
+                          isProfessional ? "flex flex-wrap items-center justify-between gap-3 pt-4" : "pt-3"
+                        }
                       >
-                        Verification ID: {certificate.id}
-                      </p>
-                      {certificate.pdf ? (
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className={`w-full justify-between text-foreground transition-colors ${
-                            isProfessional
-                              ? "border-amber-300/60 hover:bg-amber-300 hover:text-black"
-                              : "border-primary/50 hover:bg-primary hover:text-primary-foreground"
-                          }`}
-                        >
-                          <a
-                            href={certificate.pdf}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label={`Open credential for ${certificate.name}`}
+                        <p className="break-words font-mono text-xs text-primary">
+                          Verification ID: {certificate.id}
+                        </p>
+                        {certificate.pdf ? (
+                          <Button
+                            asChild
+                            variant="outline"
+                            size="sm"
+                            className={`justify-between gap-3 border-primary/50 text-foreground transition-colors hover:bg-primary hover:text-primary-foreground ${
+                              isProfessional ? "w-fit" : "mt-3 w-full"
+                            }`}
                           >
-                            OPEN CREDENTIAL
-                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        </Button>
-                      ) : null}
+                            <a
+                              href={certificate.pdf}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Open credential for ${certificate.name}`}
+                            >
+                              OPEN CREDENTIAL
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            </a>
+                          </Button>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
+
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 h-0.5 w-8 bg-primary transition-all duration-300 group-hover:w-full group-focus-within:w-full"
+                  />
                 </article>
               );
             })}
